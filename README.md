@@ -27,7 +27,7 @@ information.
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
 | `Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r` | The original flux images (Applesauce A2R, imaged by 4am) |
-| `disk_images/`, `macbinary/`, `resources/` | The decoded 800K disks, the files as MacBinary, and every resource extracted |
+| `disk_images/`, `macbinary/`, `resources/` | The decoded 800K disks (`tools/a2r2dsk.py`), and the files on them as MacBinary II plus every resource extracted (`tools/extract_disks.py`) |
 | `images/`, `sprites/`, `viewer/`, `sounds/` | Rendered graphics and levels (`images/levels/levels.txt` has every level as an ASCII grid), the sprite browser, the interactive level viewer, and the sounds as WAV |
 | `Gauntlet.gpr` + `Gauntlet.rep/` | The Ghidra project (both builds named and commented from the source) |
 

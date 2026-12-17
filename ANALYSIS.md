@@ -353,7 +353,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
 ## 7. Folder contents
 
 - **`disk_images/`:** `disk1.dsk`, `disk2.dsk` (raw 819,200‑byte images) plus `.tags` (12‑byte sector tags).
-- **`macbinary/`:** each file as MacBinary.
+- **`macbinary/`:** each file as MacBinary II (`tools/extract_disks.py` writes it and `resources/` from `disk_images/`).
 - **`resources/`:** every resource dumped raw (`TYPE_ID.bin`).
 - **`images/`:**
   - `bw/` and `color/`: every sprite and tile sheet.
@@ -365,6 +365,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
 - **Ghidra project** (`Gauntlet.gpr`, `Gauntlet.rep/`): `Gauntlet_BW_Mac.bin` and `Gauntlet_Color_Mac.bin`, both analysed with the `68000:BE:32:Macintosh` language and named from the source. They are flat 68000 images of the builds: each CODE segment at n·$10000, A5 = $200000, and the jump table patched to its loaded form. `tools/build_flat.py resources/d1_Gauntlet <out.bin>` recreates an image, plus its jump‑table symbol list, for a fresh import; `tools/ghidra/SetupMacApp.java` sets it up. The first pass's function exports and B&W→Color name matches (`bw_funcs.tsv`, `color_funcs.tsv`, `*_calls.tsv`, `color_names.tsv`) are in `skeleton/colormap/`; `tools/colormap.py` reads them to regenerate `docs/COLOR_MAP.md`.
 - **`tools/`:**
   - `a2r2dsk.py`: A2R flux → GCR → .dsk, with a PLL.
+  - `extract_disks.py`: .dsk → `macbinary/` and `resources/` (both reproduced byte for byte).
   - `rsrc.py`: MacBinary and resource‑fork parser.
   - The renderers and `gsnd2wav.py`.
   - `disasm/`: the disassembler and level‑decoder scripts. `dis.py <dir of CODE_n.bin> <out dir>` writes annotated objdump listings (trap names and jump‑table calls resolved; needs `m68k-elf-objdump`). The listings are no longer kept: the Ghidra project and the source replace them.
