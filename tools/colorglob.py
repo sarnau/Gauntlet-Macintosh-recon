@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Global/JT offset correspondence B&W -> Color from the procedure pairs of skeleton/colormap/procmap.json.
+"""Global/JT offset correspondence B&W -> Color from the procedure pairs of research/recreation/colormap/procmap.json.
 
 For 'loose' pairs (identical instruction sequences) every A5 displacement pairs up exactly; for
 'similar' pairs the instruction lists are aligned with difflib and only equal-mnemonic matches count.
-Writes skeleton/colormap/a5map.json: {"glob": {bw_off: {color_off: count}}, "jt": {bw_jt: {color_jt: n}},
+Writes research/recreation/colormap/a5map.json: {"glob": {bw_off: {color_off: count}}, "jt": {bw_jt: {color_jt: n}},
 "color_globals": {color_off: kinds}, "unmapped_color": [...]}.
 """
 import difflib, json, os, re, sys
@@ -25,7 +25,7 @@ def ins(code, st, e):
 def a5(txt): return [int(d) for d in re.findall(r'%a5@\((-?\d+)\)', txt)]
 def key(txt): return re.sub(r'%a5@\(-?\d+\)', 'A5', re.sub(r'0x[0-9a-f]+', 'X', txt))
 
-pm = json.load(open(os.path.join(ROOT, 'skeleton', 'colormap', 'procmap.json')))
+pm = json.load(open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'procmap.json')))
 G = defaultdict(Counter); J = defaultdict(Counter)
 cg = defaultdict(set)
 for r in pm['color']:
@@ -57,7 +57,7 @@ mapped = set(gm.values())
 un = sorted(d for d in cg if d not in mapped)
 json.dump(dict(glob={str(k): dict(v) for k, v in sorted(G.items())}, jt={str(k): dict(v) for k, v in sorted(J.items())},
                color_globals={str(k): sorted(v) for k, v in sorted(cg.items())}, unmapped_color=un),
-          open(os.path.join(ROOT, 'skeleton', 'colormap', 'a5map.json'), 'w'), indent=1)
+          open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'a5map.json'), 'w'), indent=1)
 # shift summary
 print('B&W globals mapped:', len(gm), ' ambiguous:', len(amb))
 for b in sorted(amb): print('  ambiguous', b, amb[b])

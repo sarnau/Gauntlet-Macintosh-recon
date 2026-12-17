@@ -48,6 +48,6 @@ Suggested procedure names (JT index: name). The names are only used in CODE 7, e
 
 ## Merge status (integration pass)
 The requests above are merged into src/Gauntlet.pas (or deliberately not applied). The file now compiles
-against it unchanged in bytes, and its copy in skeleton/bw/stubs/ is the real file. See docs/notes/merge_renames.md
+against it unchanged in bytes, and its copy in research/recreation/bw/stubs/ is the real file. See docs/notes/merge_renames.md
 (renames g5E32 -> gOffscreen, g5E36 -> gScreenBase, g5E2E -> gWindow, g5E53 -> gDirectScreen, g5404 -> gFrameCount,
 g5C80 -> gCurSound, g5C84 -> gCurPrio; gDirProbes; booleans g5CFD/g5CFE; MoveActor var params).

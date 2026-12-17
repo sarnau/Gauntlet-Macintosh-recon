@@ -22,7 +22,7 @@ information.
 | Path | Contents |
 |---|---|
 | `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds. Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (pictures and maps used by `Gauntlet.r`) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
-| `skeleton/` | Generated skeletons: stub versions of every segment, used to build one segment at a time (`--mine`), plus procedure tables and, in `colormap/`, the Color↔B&W maps and the early Ghidra function exports they were made from |
+| `research/recreation/` | The record of how the skeletons were generated (`tools/skelgen.py`, `tools/colorskel.py`): procedure tables, the first names, and in `colormap/` the Color↔B&W maps and the early Ghidra function exports they were made from (`tools/colormap.py` regenerates `docs/COLOR_MAP.md` from them) |
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
@@ -61,8 +61,8 @@ Each build:
 4. compares every CODE resource with the original;
 5. applies `Gauntlet.stamp` and compares the whole application with the file on the original disk.
 
-The last line says `IDENTICAL` when everything matches. `--mine NN` builds with only segment NN
-real and the rest stubbed. After editing an `asm/*.s` file, run `.venv/bin/python
+The last line says `IDENTICAL` when everything matches. `--seg NN` limits the scoreboard to one
+segment, `--procs` lists every procedure. After editing an `asm/*.s` file, run `.venv/bin/python
 tools/asm2inc.py` before building.
 
 To copy the source's names, comments and types into Ghidra, see the files section of ANALYSIS.md

@@ -257,7 +257,7 @@ Totals: 163 procedures: 84 loose, 61 similar, 18 new.
 
 ```sh
 sh tools/build_gauntlet.sh --slot 1 --color                     # whole src_color/, compared with resources/d2_Gauntlet_(Color)
-sh tools/build_gauntlet.sh --slot N --color --mine NN --seg NN  # your src_color/segNN.inc, every other segment from skeleton/color/stubs
+sh tools/build_gauntlet.sh --slot N --color --seg NN            # one segment's scoreboard
 .venv/bin/python tools/colortodo.py build/out_mvmN/Gauntlet.rsrc [--md]   # what is still not byte-identical, with source state
 .venv/bin/python tools/colordiff.py build/out_mvmN/Gauntlet.rsrc [--seg N] [--all]   # instruction diff of DIFF procedures
 ```
@@ -285,7 +285,7 @@ CODE 0 is identical except for the JT *offsets*, which follow once every procedu
 
 ## How `src_color/` was made
 
-`tools/colormap.py` (this map) → `tools/colorglob.py` (`skeleton/colormap/a5map.json`: B&W→Color A5 offsets and JT indices from the aligned procedure pairs) → `tools/colorskel.py` (one-shot generator; **never run it with `--force`**, that overwrites `src_color/`; without it, it only rewrites `skeleton/color/stubs/` and `skeleton/color/procs.json`).
+`tools/colormap.py` (this map) → `tools/colorglob.py` (`research/recreation/colormap/a5map.json`: B&W→Color A5 offsets and JT indices from the aligned procedure pairs) → `tools/colorskel.py` (one-shot generator; **never run it with `--force`**, that overwrites `src_color/`; without it, it only rewrites `research/recreation/color/stubs/` and `research/recreation/color/procs.json`).
 
 - **Names.** A Color procedure carries the B&W name of its *identity*: the B&W procedure that is called at the same call sites (JT evidence from the loose pairs). Otherwise the Ghidra Color name, otherwise `Cnn_XXXX` (Color segment, LINK offset). So `KillMonster` is the Color JT[136] even though its code equals B&W `S07_1A4C`.
 - **REUSED** (79 procedures): the B&W source block copied verbatim, heading renamed/forward-adjusted. **ADAPTED** (47): B&W source with calls of procedures the Color code does not make removed, parameterless calls it makes added, `gOffBits` → `gOffPort.portBits`/`.portRect`; accepted only when the set of procedures and glue called equals the Color one. After the generator a few hand fixes were made (all now identical): `LoadSoundSlot` statement order, `MakeMouseTask` mouse position `$01000140`, `S07_0142`/`S07_0494`/`S07_2802` (`C02_2E66` after `GetNewDialog`, `SetPort(thePort)`), `S07_1D02` statement order, `LoadGame`/`SaveGame` (locals, `S02_3030` after SFGet/PutFile), `S08_1A48` frame, idle timer 512 in CODE 9, `UseTransporter` operand order. **STUB** (36): calls of the original only.

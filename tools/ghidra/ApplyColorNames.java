@@ -1,4 +1,4 @@
-// Ghidra script for Gauntlet_Color_Mac.bin: apply names from skeleton/colormap/color_names.tsv
+// Ghidra script for Gauntlet_Color_Mac.bin: apply names from research/recreation/colormap/color_names.tsv
 // (output of match_builds.py) plus the Color-only routines identified by hand.
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.*;

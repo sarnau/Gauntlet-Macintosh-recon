@@ -9,7 +9,7 @@ from cmpseg import load
 from scoreboard import procs_of
 a = sys.argv[1:]
 built = load(a[0]); ref = load(os.path.join(ROOT, 'resources', 'd2_Gauntlet_(Color)'))
-pm = {(r['seg'], r['start']): r for r in json.load(open(os.path.join(ROOT, 'skeleton', 'colormap', 'procmap.json')))['color']}
+pm = {(r['seg'], r['start']): r for r in json.load(open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'procmap.json')))['color']}
 names = {}
 for s in range(2, 12):
     L = open(os.path.join(ROOT, 'src_color', 'seg%02d.inc' % s)).read().split('\n')

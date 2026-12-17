@@ -2,7 +2,7 @@
 """Generate the recreation skeleton in src/ from Gauntlet's CODE resources (one-shot; refuses to
 overwrite existing files unless --force).
 
-  .venv/bin/python tools/skelgen.py [--force] [--names skeleton/skel_names.tsv] [--json skeleton/bw/procs.json]
+  .venv/bin/python tools/skelgen.py [--force] [--names research/recreation/skel_names.tsv] [--json research/recreation/bw/procs.json]
 
 What it derives (see docs/TURBO_RULES.md for the rules used):
   * every procedure per segment (body order), its JT index (none = dead), frame size, parameter
@@ -116,7 +116,7 @@ def ret_bytes(c, link, end):
 
 def main():
     force = '--force' in sys.argv
-    fnames, gnames = load_names(os.path.join(ROOT, 'skeleton', 'skel_names.tsv'))
+    fnames, gnames = load_names(os.path.join(ROOT, 'research', 'recreation', 'skel_names.tsv'))
     procs = {}
     calls_all = []
     a5acc = defaultdict(Counter)    # offset -> Counter of access kinds
@@ -226,9 +226,9 @@ def main():
             base_n, i = n, 2
             while n.upper() in used: n = '%s_%d' % (base_n, i); i += 1
             used.add(n.upper()); p['name'] = n
-    os.makedirs(os.path.join(ROOT, 'skeleton', 'bw'), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, 'research', 'recreation', 'bw'), exist_ok=True)
     dump = {s: [{k: (v if not isinstance(v, (set, defaultdict)) else None) for k, v in p.items() if k not in ('acc', 'writes', 'nested_by', 'sibling_by')} for p in procs[s]] for s in SEGS}
-    json.dump(dump, open(os.path.join(ROOT, 'skeleton', 'bw', 'procs.json'), 'w'), indent=1, default=str)
+    json.dump(dump, open(os.path.join(ROOT, 'research', 'recreation', 'bw', 'procs.json'), 'w'), indent=1, default=str)
     write_sources(procs, byjt, a5acc, gnames, force)
 
 
@@ -394,7 +394,7 @@ def write_sources(procs, byjt, a5acc, gnames, force):
         for k in tops: emit(k, 0)
         files['seg%02d.inc' % s] = '\n'.join(out) + '\n'
     files['Gauntlet.pas'] = main_program(procs, byjt, a5acc, gnames)
-    stubs = os.path.join(ROOT, 'skeleton', 'bw', 'stubs')
+    stubs = os.path.join(ROOT, 'research', 'recreation', 'bw', 'stubs')
     os.makedirs(stubs, exist_ok=True)
     for fn, txt in files.items():
         open(os.path.join(stubs, fn), 'w').write(txt)

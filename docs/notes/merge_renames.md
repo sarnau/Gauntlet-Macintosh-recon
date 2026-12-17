@@ -4,11 +4,11 @@ The merge folded the global requests of CODE 2, 6, 7, 8, 9, 10 and 11 into `src/
 The total size of the globals is unchanged (24152 bytes).
 
 **Verified:** one build (`tools/build_gauntlet.sh --slot 1 --mine 08`, with every other segment taken from
-`skeleton/bw/stubs/`) is byte-identical for CODE 1, 2, 4, 6, 7, 8, 9, 10 and 11.
+`research/recreation/bw/stubs/`) is byte-identical for CODE 1, 2, 4, 6, 7, 8, 9, 10 and 11.
 
 **Owners:**
 - The finished include files (seg02, 04, 06, 07, 08, 09, 10, 11) are now owned by the coordinator or integrator.
-- Their copies in `skeleton/bw/stubs/` are the real files.
+- Their copies in `research/recreation/bw/stubs/` are the real files.
 - `build/work_seg04/gen.py` was updated too, so regenerate seg04.inc with it.
 
 **Obsolete builders:** these private builders patch a copy of Gauntlet.pas with requests that are now merged. They are obsolete, so use `tools/build_gauntlet.sh --mine NN`.
@@ -105,7 +105,7 @@ The old `mF10`, `mFrame` and `mF12` were removed (unused). `MR8(..).pos`/`MR10(.
 |---|---|---|
 | `MoveActor` (JT[129]) | `procedure MoveActor(var x, y: integer; dir: SignedByte; id: integer)` | `MoveActor(@mX, @mY, ..)` becomes `MoveActor(mX, mY, ..)` (same bytes). Stubs must pass variables, not `nil`. |
 | `LaunchProjectile` (JT[132]) | Last parameter is `aTarget: Point` (was `aOwner: longint`) | `longint(pPos)` becomes `pPos` |
-| `S08_13E2` (JT[133]) | Returns `boolean` (was SignedByte) | `boolean(S08_13E2(..))` becomes `S08_13E2(..)`. A stub's `sL := S08_13E2(0, 0)` becomes `sL := ord(S08_13E2(0, 0))` (fixed in `skeleton/bw/stubs/seg12.inc`). |
+| `S08_13E2` (JT[133]) | Returns `boolean` (was SignedByte) | `boolean(S08_13E2(..))` becomes `S08_13E2(..)`. A stub's `sL := S08_13E2(0, 0)` becomes `sL := ord(S08_13E2(0, 0))` (fixed in `research/recreation/bw/stubs/seg12.inc`). |
 
 ## Not applied (suggestions only, names unchanged)
 

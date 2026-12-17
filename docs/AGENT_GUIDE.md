@@ -1,5 +1,7 @@
 # Guide for segment agents
 
+*Historical: the instructions the recreation agents worked from. Both sources are finished now; the per-segment stubs and `build_gauntlet.sh --mine` were removed afterwards, so build the whole source with `--seg NN` to see one segment's scoreboard.*
+
 The goal is Pascal source that Borland Turbo Pascal 1.1 for the Macintosh compiles into Gauntlet's code, byte for byte. Each agent owns one segment, CODE *NN*, and writes it in `src/segNN.inc`.
 
 ## Layout
@@ -8,7 +10,6 @@ The goal is Pascal source that Borland Turbo Pascal 1.1 for the Macintosh compil
 |---|---|---|
 | `src/Gauntlet.pas` | Program header (`{$U-} {$R-} {$S+}`, `uses MemTypes, QuickDraw, OSIntf, ToolIntf, PackIntf`), the record types, **all globals** at their original A5 offsets, the `{$I segNN.inc}` lines and the main body (CODE 1; already identical) | Coordinator only |
 | `src/segNN.inc` | Everything in CODE *NN*, in the original body order | **The CODE *NN* agent only** |
-| `skeleton/bw/stubs/` | The generated stubs, used by `--mine` | Nobody |
 | `tools/skelgen.py` | Made the skeleton. **Never run it with `--force`**, because that overwrites `src/`. | Nobody |
 
 Each include file starts with `{$S SegNN}` and its `{$D±}` line. It has two parts:
@@ -45,13 +46,12 @@ A stub body only makes the calls the original makes, which keeps every jump-tabl
 ## Build and scoreboard
 
 ```sh
-tools/build_gauntlet.sh --slot N --mine NN --seg NN           # your segment, with stubs for all other segments
-tools/build_gauntlet.sh --slot N --mine NN --seg NN --procs   # every procedure, matched ones too
+tools/build_gauntlet.sh --slot N --seg NN                     # your segment's scoreboard
+tools/build_gauntlet.sh --slot N --seg NN --procs             # every procedure, matched ones too
 tools/build_gauntlet.sh --make-slots 8                        # creates build/mvm1..8 (once)
 ```
 
 - **Slots:** each concurrent build needs its own emulator slot (`--slot N`, or `MVM_DIR=build/mvmN`). Agree on a slot number with the coordinator. Do not share a slot with anyone, because two builds in one slot overwrite each other's disk.
-- **`--mine NN`:** takes your include file from `src/` and every other segment from the stubs, so other agents' half-finished files cannot break your build. Without `--mine`, the whole current `src/` is built.
 - **Time:** a build takes about 20–30 s.
 - **Output:** everything goes to `build/out_mvmN/`:
   - `Gauntlet.rsrc` and `Gauntlet/CODE_n.bin`;

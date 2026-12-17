@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Map every procedure of the Color build (resources/d2_Gauntlet_(Color)) to its B&W counterpart.
 
-Usage: .venv/bin/python tools/colormap.py [--json skeleton/colormap/procmap.json] [--md docs/COLOR_MAP.md]
+Usage: .venv/bin/python tools/colormap.py [--json research/recreation/colormap/procmap.json] [--md docs/COLOR_MAP.md]
 
 Per Color procedure (split like tools/scoreboard.py: Turbo frame starts, JT entries from CODE 0):
   class 'loose'   = byte-identical to a B&W procedure once A5 displacements (globals, JT calls) are
@@ -90,18 +90,18 @@ def bw_names():
 
 def main():
     a = sys.argv[1:]
-    jpath = os.path.join(ROOT, 'skeleton', 'colormap', 'procmap.json')
+    jpath = os.path.join(ROOT, 'research', 'recreation', 'colormap', 'procmap.json')
     mpath = os.path.join(ROOT, 'docs', 'COLOR_MAP.md')
     if '--json' in a: jpath = a[a.index('--json') + 1]
     if '--md' in a: mpath = a[a.index('--md') + 1]
     bw, co = load(BW), load(CO)
     names = bw_names()
     gh = {}
-    for l in open(os.path.join(ROOT, 'skeleton', 'colormap', 'color_names.tsv')):
+    for l in open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'color_names.tsv')):
         p = l.split('\t')
         if len(p) >= 4: gh[int(p[0], 16)] = (p[1], int(p[3], 16))
     cfun = {}
-    for l in open(os.path.join(ROOT, 'skeleton', 'colormap', 'color_funcs.tsv')):
+    for l in open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'color_funcs.tsv')):
         p = l.split('\t'); cfun[int(p[0], 16)] = p[1]
     B, C = [], []
     for build, out, maxs in ((bw, B, 12), (co, C, 11)):

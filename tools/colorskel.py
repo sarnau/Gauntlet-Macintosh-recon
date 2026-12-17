@@ -2,15 +2,15 @@
 """Generate the Color-build source tree src_color/ from the Color CODE resources and the finished
 B&W source in src/ (one-shot; refuses to overwrite existing src_color files unless --force).
 
-  .venv/bin/python tools/colormap.py      # first: skeleton/colormap/procmap.json
-  .venv/bin/python tools/colorglob.py     # first: skeleton/colormap/a5map.json
+  .venv/bin/python tools/colormap.py      # first: research/recreation/colormap/procmap.json
+  .venv/bin/python tools/colorglob.py     # first: research/recreation/colormap/a5map.json
   .venv/bin/python tools/colorskel.py [--force] [--stubs-only]
 
 What it does (same analysis as tools/skelgen.py, on resources/d2_Gauntlet_(Color)):
   * every Color procedure per segment (body order), JT index, frame, parameter bytes, nesting;
   * per segment the forward declarations that reproduce the Color JT order;
   * names: the B&W name of the procedure's *identity* (the B&W procedure called at the same call
-    sites, from skeleton/colormap/a5map.json), else the Ghidra Color name, else Cnn_XXXX;
+    sites, from research/recreation/colormap/a5map.json), else the Ghidra Color name, else Cnn_XXXX;
   * signatures: the B&W one when the parameter/result sizes agree, else guessed like skelgen;
   * bodies: the B&W source block copied verbatim when the Color procedure (and all procedures
     nested in it) is a 'loose' match of a B&W procedure; otherwise a stub that makes the calls
@@ -18,7 +18,7 @@ What it does (same analysis as tools/skelgen.py, on resources/d2_Gauntlet_(Color
   * globals: every B&W global moved to its Color A5 offset (evidence from the loose pairs),
     new Color-only globals as gNNNN, padding in between (24908 bytes below A5).
 Writes src_color/Gauntlet.pas, src_color/segNN.inc (NN = 02..11, Color numbering) and the
-all-stub versions to skeleton/color/stubs/ (used by build_gauntlet.sh --color --mine NN).
+all-stub versions to research/recreation/color/stubs/ (once used for single-segment builds; removed after the recreation).
 """
 import json, os, re, struct, sys
 from collections import defaultdict, Counter
@@ -33,7 +33,7 @@ REF = os.path.join(ROOT, 'resources', 'd2_Gauntlet_(Color)')
 BWREF = os.path.join(ROOT, 'resources', 'd1_Gauntlet')
 SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'src_color')
-SKEL = os.path.join(ROOT, 'skeleton', 'color')
+SKEL = os.path.join(ROOT, 'research', 'recreation', 'color')
 NSEG = 11
 SEGS = range(1, NSEG + 1)
 code = {s: open(os.path.join(REF, 'CODE_%d.bin' % s), 'rb').read() for s in range(0, NSEG + 1)}
@@ -310,9 +310,9 @@ def bw_globals():
 # ---------------------------------------------------------------- main
 def main():
     force = '--force' in sys.argv
-    pm = json.load(open(os.path.join(ROOT, 'skeleton', 'colormap', 'procmap.json')))
-    a5m = json.load(open(os.path.join(ROOT, 'skeleton', 'colormap', 'a5map.json')))
-    bwskel = json.load(open(os.path.join(ROOT, 'skeleton', 'bw', 'procs.json')))
+    pm = json.load(open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'procmap.json')))
+    a5m = json.load(open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'a5map.json')))
+    bwskel = json.load(open(os.path.join(ROOT, 'research', 'recreation', 'bw', 'procs.json')))
     bwsrc = parse_bw_source()
     bwP = {}
     for s, L in bwskel.items():
@@ -320,7 +320,7 @@ def main():
     bwjt = {p['jt']: (int(s), p['link']) for s, L in bwskel.items() for p in L if p['jt'] is not None}
     # Ghidra Color names
     gh = {}
-    for l in open(os.path.join(ROOT, 'skeleton', 'colormap', 'color_funcs.tsv')):
+    for l in open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'color_funcs.tsv')):
         p = l.split('\t')
         if not p[1].startswith(('FUN_', 'seg')): gh[int(p[0], 16)] = p[1]
     procs, byjt, a5acc = analyse({})
@@ -779,7 +779,7 @@ COMMON_TYPES = '''type
 
 def globals_section(a5acc):
     bwg, _ = bw_globals()
-    a5m = json.load(open(os.path.join(ROOT, 'skeleton', 'colormap', 'a5map.json')))
+    a5m = json.load(open(os.path.join(ROOT, 'research', 'recreation', 'colormap', 'a5map.json')))
     ev = {int(b): {int(c): w for c, w in cs.items()} for b, cs in a5m['glob'].items()}
     placed = []      # (color_off, size, name, type, comment)
     report = []
