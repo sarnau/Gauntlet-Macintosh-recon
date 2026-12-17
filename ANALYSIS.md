@@ -156,12 +156,14 @@ GetKeys is read once per frame. Up to 2 players, each choosing one of 4 control 
 The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for level *n* is at offset (n−1)·512.
 
 - **Map layout:** the game stores the 32×32 map column by column (index = y + 32·x), as the screen‑drawing loop in `GameLoop` shows. The first version of our decoder read it row by row in places, which swapped axes and gave broken walls.
-- **Header:** byte 0 (+256 if byte 2 bit 7) = end of the object section; byte 1 bit 7 clear = draw a left border wall; byte 3 = N, the wall‑stream length. The top row is always wall.
+- **Header:** byte 0 (+256 if byte 2 bit 7) = end of the object section; byte 1 bit 7 clear = draw a left border wall (rows 1–31); byte 3 = N, the wall‑stream length. The top row is always wall. Bits 0–6 of bytes 1 and 2 are never read.
+- **After the objects:** the rest of each record is never read. It is leftover memory from whatever saved the file: zeros, fragments of other levels, and in several of the last records (117, 123–127) bytes that look like 6502 code.
 - **Walls** (`DecodeWallStream` $904E8): a turtle‑graphics byte stream from byte 4 to N+4.
   - A step byte holds a 3‑bit direction (up, up‑right, right, down‑right, down, down‑left, left, up‑left, through a StuffHex table 1,9,8,C,4,6,2,3 into `g_DirVectors`) and a 5‑bit run (run+1 cells).
   - A move‑to pair is `x|pen<<5, y`. Whether the next bytes are a pair is decided by a look‑ahead over up to 4 bytes (same top‑3 bits).
   - Pens: 7 → wall (cell 22), 5/6 → door (41), 1 → exit (57), 2/4 → "connector" cells 12/16. Pens 0 and 3 just move.
-- **Objects** (`DecodeObjectStream`/`PlaceObjectCode` $907D0): run‑length coded, row‑major from N+4. Every placed code first clears its cell, so objects knock out walls under them; the borders are drawn after the objects.
+- **Objects** (`DecodeObjectStream`/`PlaceObjectCode` $907D0): run‑length coded, row‑major from N+4. Every placed code first clears its cell, so objects knock out walls under them; the borders are drawn after the objects, and each border cell overwrites its cell in the collision grid, which removes an item or generator there (a monster keeps its record).
+  - The loop is `repeat … until i >= end`, and it reads the byte after a code before deciding. When the last code is followed by a byte below 19 that lies past the end, the game reads the pair as a run. Records 11, 45, 47, 70, 77, 82, 94 and 114 end that way. What it adds: 2 more keys in level 11 (row 31), 4 more grunt generators in 45, one more generator in 82 and in 114; the rest of those runs wraps into row 0, under the top wall. Our first decoders placed that last code once; they now follow the game.
 
   | Codes | Meaning |
   |---|---|
@@ -189,7 +191,8 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
 - **Tile table** (`InitGlobalsAndTileTable` $20180): each cell value points at a 24×24 tile in the `MazeMaps` bank.
   - `SelectFloorSet` copies Floor*n* over tiles 0–21. `SelectWallSet` copies Wall*n* over tiles 22–40.
   - Cells 0–40 use tile = cell. Doors 41–56 reuse the wall tiles 22–37. Cells 57–62 use the extra tiles 41–46 (EXIT, EXIT 4, EXIT 8, three transporter tiles).
-- **Rendered maps:** `tools/render_levels.py` (B&W) and `tools/render_levels_color.py` (Color) render all 127 records to `images/levels/level_NNN.png` and `images/levels_color/level_NNN.png` (not kept in git; the level viewer shows them all), drawn with the real tiles and sprites, unmirrored. Check: only 2 of the 12,861 objects land on a wall cell (2,569 with the earlier, transposed decoder). `images/levels/levels.txt` has the ASCII grids.
+- **Rendered maps:** `tools/render_levels.py` (B&W) and `tools/render_levels_color.py` (Color) render all 127 records to `images/levels/level_NNN.png` and `images/levels_color/level_NNN.png` (not kept in git; the level viewer shows them all), drawn with the real tiles and sprites, unmirrored. Check: only 2 of the 12,861 objects land on a wall cell (2,569 with the earlier, transposed decoder); with the end‑of‑stream runs above there are 12,869. `data/levels.txt` has the ASCII grids.
+- **Level source:** `data/levels.txt` holds every record as commands (`goto x y pen`, `step dir n`, `put code *n`, `skip n`), plus the unread tail as hex and an ASCII grid as a comment. `tools/levels.py encode` rebuilds the 65,024‑byte file from it byte for byte, and `decode` writes it from the file. The encoder decodes what it wrote with the game's rules and refuses commands the game would read differently.
 - **Interactive viewer:** `map_viewer.html` (built by `tools/build_viewer.py` from `tools/viewer_template.html`) shows every level in the Color or B&W graphics, with the game's mirroring, how each level gets picked, a few of the game's sounds, hover descriptions, per‑level counts and highlighting across all levels. Records 118–127 hold no monsters, lots of treasure and many exits: they are the treasure rooms.
 
 ## 5. Gameplay rules found in code
@@ -359,18 +362,19 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
   - `bw/` and `color/`: every sprite and tile sheet.
   - `sprites_comparison.png`: the B&W and Color character sprites side by side; `level_010_bw_vs_color.png`: level 10 in both graphics sets.
 - **`sounds/`:** all GSND sounds as WAV.
-- **`data/`:** the other files of the disks: `Gauntlet.snds.r` (the sound file, compiled by `tools/rez.py` from `sounds/*.wav`), `Level_Data.bin`, and `disk1.json`/`disk2.json` (volume, Finder information, leftover memory). `tools/mkdisk.py` builds both floppies from them and the built applications, and compares every file with the original disks; `build_gauntlet.sh` runs it last.
+- **`data/`:** the other files of the disks: `Gauntlet.snds.r` (the sound file, compiled by `tools/rez.py` from `sounds/*.wav`), `levels.txt` (the levels, compiled by `tools/levels.py`), and `disk1.json`/`disk2.json` (volume, Finder information, leftover memory). `tools/mkdisk.py` builds both floppies from them and the built applications, and compares every file with the original disks; `build_gauntlet.sh` runs it last.
 - **`sound.html`:** the sound player (built by `tools/build_sounds.py` from `tools/sounds_template.html`): every sound grouped by use, with waveform, slot, priority, where the game plays it, and a sentence maker for the two-part speech.
 - **`map_viewer.html`:** the interactive level viewer (also kept as a private Claude artifact).
 - **`sprites.html`:** the sprite browser (built by `tools/build_sprites.py` from `tools/sprites_template.html`, also a private Claude artifact): every hero, monster, shot and object frame in both builds, animated in the 8 directions. Frame order, from CODE 2: one frame per direction mask in the order 1, 2, 3, 4, 6, 8, 9, 12 (up, left, up‑left, down, down‑left, right, up‑right, down‑right); heroes have 4 rows (walk cycle f0 f1 f2 f1; f3 only while going down an exit), monsters 3, shots 7 types × 8. A readable write‑up of this file is a Claude doc, "Gauntlet for the Macintosh: how it works".
-- **`images/levels/levels.txt`:** all 127 maps as ASCII grids (`tools/disasm/leveldec.py`). The level renders (`level_NNN.png` here and in `images/levels_color/`) are made by the two render scripts and not kept in git.
+- **`images/levels/`:** the level renders (`level_NNN.png` here and in `images/levels_color/`) are made by the two render scripts and not kept in git.
 - **Ghidra project** (`Gauntlet.gpr`, `Gauntlet.rep/`): `Gauntlet_BW_Mac.bin` and `Gauntlet_Color_Mac.bin`, both analysed with the `68000:BE:32:Macintosh` language and named from the source. They are flat 68000 images of the builds: each CODE segment at n·$10000, A5 = $200000, and the jump table patched to its loaded form. `tools/build_flat.py resources/d1_Gauntlet <out.bin>` recreates an image, plus its jump‑table symbol list, for a fresh import; `tools/ghidra/SetupMacApp.java` sets it up. The first pass's function exports and B&W→Color name matches (`bw_funcs.tsv`, `color_funcs.tsv`, `*_calls.tsv`, `color_names.tsv`) are in `research/recreation/colormap/`; `tools/colormap.py` reads them to regenerate `docs/COLOR_MAP.md`.
 - **`tools/`:**
   - `a2r2dsk.py`: A2R flux → GCR → .dsk, with a PLL.
   - `extract_disks.py`: .dsk → `macbinary/` and `resources/` (both reproduced byte for byte).
   - `rsrc.py`: MacBinary and resource‑fork parser.
   - The renderers and `gsnd2wav.py`.
-  - `disasm/`: the disassembler and level‑decoder scripts. `dis.py <dir of CODE_n.bin> <out dir>` writes annotated objdump listings (trap names and jump‑table calls resolved; needs `m68k-elf-objdump`). The listings are no longer kept: the Ghidra project and the source replace them.
+  - `levels.py`: `Level Data` ↔ `data/levels.txt` (see §4).
+  - `disasm/`: the disassembler scripts. `dis.py <dir of CODE_n.bin> <out dir>` writes annotated objdump listings (trap names and jump‑table calls resolved; needs `m68k-elf-objdump`). The listings are no longer kept: the Ghidra project and the source replace them.
   - `build_flat.py`, `render_levels.py`, `render_levels_color.py`, `build_viewer.py` + `viewer_template.html`, and `ghidra/` (setup and naming scripts for the Ghidra project; `ExportFuncs.java` + `match_builds.py` + `ApplyColorNames.java` carry names from B&W to Color; `pair_by_calls.py` + `NameColorDrawing.java` name the rewritten Color drawing routines). Since the source recreation, `tools/ghidra_names.py` + `ghidra/GauntletSyncNames.java` copy the source into both programs. This covers:
     - every procedure's name, with its Pascal header, comment and source offset as the plate comment (the B&W build has 159 procedures, the Color build 162);
     - every global's name and type at its A5 offset;

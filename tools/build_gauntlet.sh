@@ -11,7 +11,7 @@
 # run-time residue (<srcdir>/Gauntlet.stamp) into the result, writes build/out_<slot>/app/<name>.bin
 # (MacBinary II) and compares the whole application file with the one on the original disk.
 # Last, tools/mkdisk.py writes the floppy, build/out_<slot>/Gauntlet - Disk N.dsk (disk 1 B&W, disk 2
-# Color): the application, Gauntlet.snds compiled from data/Gauntlet.snds.r and data/Level_Data.bin,
+# Color): the application, Gauntlet.snds compiled from data/Gauntlet.snds.r, Level Data from data/levels.txt,
 # and compares every file on it with the original disk image.
 #
 # Each concurrent build needs its own emulator slot: pass --slot N (= MVM_DIR=build/mvmN) or set

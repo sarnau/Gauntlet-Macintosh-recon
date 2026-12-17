@@ -56,19 +56,24 @@ def decode(rec, raw=False):
             objs.append((r, cc, code))
         cc = (cc + 1) % 32
         if cc == 0: r = (r + 1) % 32
-    while i < start:
+    while True:  # repeat ... until i >= start: the last command may read one byte past start (8 levels do)
         a = rec[i]; b = rec[i + 1] if i + 1 < len(rec) else 0
-        if start - i == 1: place(a); i += 1
-        elif a & 0x80:
+        if a & 0x80:
             p = r * 32 + cc + (a & 0x7f) + 1; cc = p % 32; r = (p // 32) % 32; i += 1
         elif b & 0x80 or b >= 19: place(a); i += 1
         else:
             for _ in range(b + 2): place(a)
             i += 2
-    # borders (LoadLevel $9180C): top row always wall; left column (rows 1-30) unless byte 1 bit 7
+        if i >= start: break
+    # borders (LoadLevel $9180C): top row always wall; left column (rows 1-31) unless byte 1 bit 7.
+    # Each border cell also overwrites the cell's 3x3 block of the collision grid, which removes any item or
+    # generator placed there; a monster (SpawnMonster) keeps its record. Only levels 45, 70, 82 and 94 (row 0,
+    # from a run that wraps past the last cell) and 117 (two ghosts in row 0) have objects under a border.
     for cc in range(32): g[0][cc] = 22
-    if not rec[1] & 0x80:
-        for r in range(1, 31): g[r][0] = 22
+    left = not rec[1] & 0x80
+    if left:
+        for r in range(1, 32): g[r][0] = 22
+    objs = [o for o in objs if not (o[0] == 0 or (left and o[1] == 0)) or 64 <= o[2] <= 104]
     if raw: return g, objs
     # wall/door auto-tiling (AutoTileWallsDoors $910A4): 1=up 2=left 4=down 8=right
     isw = lambda v: 22 <= v <= 37 or 41 <= v <= 56

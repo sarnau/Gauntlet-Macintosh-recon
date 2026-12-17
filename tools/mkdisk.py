@@ -3,7 +3,8 @@
 
   mkdisk.py build N app.bin out.dsk   disk N (1 = B&W, 2 = Color) with the built application (MacBinary
                                       II, as tools/appfile.py writes it), Gauntlet.snds compiled from
-                                      data/Gauntlet.snds.r and data/Level_Data.bin; then every file is
+                                      data/Gauntlet.snds.r and Level Data from data/levels.txt;
+                                      then every file is
                                       compared with the one on disk_images/diskN.dsk
   mkdisk.py record N                  write data/diskN.json from disk_images/diskN.dsk
 
@@ -19,7 +20,7 @@ Finder flags, icon position and dates.
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import machfs
-import appstamp, rez
+import appstamp, levels, rez
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 FIELDS = ('type', 'creator', 'flags', 'x', 'y', 'locked', 'crdate', 'mddate', 'bkdate')
@@ -72,7 +73,7 @@ def build(n, app_bin, out):
         elif name == 'Gauntlet.snds':
             f.data, f.rsrc = b'', appstamp.apply(snds, fi['residue'])
         elif name == 'Level Data':
-            f.data, f.rsrc = open(os.path.join(ROOT, 'data', 'Level_Data.bin'), 'rb').read(), b''
+            f.data, f.rsrc = levels.encode(open(os.path.join(ROOT, 'data', 'levels.txt')).read()), b''
         else:
             sys.exit(f'no source for {name}')
         for k in FIELDS:

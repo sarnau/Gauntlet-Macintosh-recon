@@ -23,13 +23,13 @@ original disk's. How this is checked is described under [Proof](#proof).
 | Path | Contents |
 |---|---|
 | `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds. Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (pictures and maps used by `Gauntlet.r`) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
-| `data/` | The other two files on each disk: `Gauntlet.snds.r` (the sound file; its sounds are read from `sounds/*.wav`), `Level_Data.bin` (the 127 levels, kept as the original data) and `disk1.json`/`disk2.json` (volume name and dates, Finder information, and the leftover memory in the sound file) |
+| `data/` | The other two files on each disk: `Gauntlet.snds.r` (the sound file; its sounds are read from `sounds/*.wav`), `levels.txt` (the 127 levels as wall and object commands, each with an ASCII grid of the map; `tools/levels.py` turns it into `Level Data` and back) and `disk1.json`/`disk2.json` (volume name and dates, Finder information, and the leftover memory in the sound file) |
 | `research/recreation/` | The record of how the skeletons were generated (`tools/skelgen.py`, `tools/colorskel.py`): procedure tables, the first names, and in `colormap/` the Color↔B&W maps and the early Ghidra function exports they were made from (`tools/colormap.py` regenerates `docs/COLOR_MAP.md` from them) |
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
 | `disk_images/`, `macbinary/`, `resources/` | The original flux images (`Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r`: Applesauce A2R, imaged by 4am), the 800K disks decoded from them (`tools/a2r2dsk.py`), and the files on them as MacBinary II plus every resource extracted (`tools/extract_disks.py`) |
-| `images/`, `sprites.html`, `map_viewer.html`, `sound.html`, `sounds/` | Rendered sprite and tile sheets, every level as an ASCII grid (`images/levels/levels.txt`; the level renders are made by `tools/render_levels*.py`), the sprite browser (`tools/build_sprites.py`), the interactive level viewer (`tools/build_viewer.py`), the sound player (`tools/build_sounds.py`), and the sounds as WAV |
+| `images/`, `sprites.html`, `map_viewer.html`, `sound.html`, `sounds/` | Rendered sprite and tile sheets (the level renders are made by `tools/render_levels*.py`), the sprite browser (`tools/build_sprites.py`), the interactive level viewer (`tools/build_viewer.py`), the sound player (`tools/build_sounds.py`), and the sounds as WAV |
 | `Gauntlet.gpr` + `Gauntlet.rep/` | The Ghidra project (both builds named and commented from the source) |
 
 ## Building
@@ -64,7 +64,8 @@ Each build:
 4. compares every CODE resource with the original;
 5. applies `Gauntlet.stamp` and compares the whole application with the file on the original disk;
 6. writes the floppy, `build/out_mvmN/Gauntlet - Disk 1.dsk` (B&W) or `... Disk 2.dsk` (Color), with
-   the application, `Gauntlet.snds` compiled from `data/Gauntlet.snds.r` and `Level Data`, and
+   the application, `Gauntlet.snds` compiled from `data/Gauntlet.snds.r` and `Level Data` from
+   `data/levels.txt`, and
    compares every file on it with the original disk (`tools/mkdisk.py`).
 
 The last lines say `IDENTICAL` when everything matches. `--seg NN` limits the scoreboard to one
@@ -103,7 +104,8 @@ application (Turbo's file-info buffer after the fork header, the map's handle an
 number, the master-pointer addresses of resources loaded when the file was written, the Color build's
 CODE names read through a stray pointer, and the Finder's flags, icon position and dates), and
 `data/diskN.json` for the disk (volume name and dates, each file's Finder information, the same kind
-of leftover memory in `Gauntlet.snds`). Before these are applied, 220 bytes of the B&W application,
+of leftover memory in `Gauntlet.snds`). In `Level Data`, the bytes after each level's object stream
+are never read by the game; `data/levels.txt` keeps them as hex under `tail`. Before these are applied, 220 bytes of the B&W application,
 246 of the Color application and 222 of the sound file differ, all in those places; none is code or
 resource data. They only overwrite those fields, so any other difference still shows up in the
 comparison of the whole files.
@@ -119,6 +121,7 @@ free blocks, and on disk 2 boot blocks), which is not part of the game.
 Both builds are byte-identical, application files included, and the build writes both floppies.
 
 - All 61 machine-code routines are assembler source.
+- The sounds and the levels are built from editable files (`sounds/*.wav`, `data/levels.txt`).
 - Every procedure, global and record field has a meaningful name.
 - Every procedure has a comment, including the bugs found in the original code.
 
