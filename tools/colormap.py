@@ -97,11 +97,11 @@ def main():
     bw, co = load(BW), load(CO)
     names = bw_names()
     gh = {}
-    for l in open(os.path.join(ROOT, 'ghidra_input', 'color_names.tsv')):
+    for l in open(os.path.join(ROOT, 'skeleton', 'colormap', 'color_names.tsv')):
         p = l.split('\t')
         if len(p) >= 4: gh[int(p[0], 16)] = (p[1], int(p[3], 16))
     cfun = {}
-    for l in open(os.path.join(ROOT, 'ghidra_input', 'color_funcs.tsv')):
+    for l in open(os.path.join(ROOT, 'skeleton', 'colormap', 'color_funcs.tsv')):
         p = l.split('\t'); cfun[int(p[0], 16)] = p[1]
     B, C = [], []
     for build, out, maxs in ((bw, B, 12), (co, C, 11)):

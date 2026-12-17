@@ -320,7 +320,7 @@ def main():
     bwjt = {p['jt']: (int(s), p['link']) for s, L in bwskel.items() for p in L if p['jt'] is not None}
     # Ghidra Color names
     gh = {}
-    for l in open(os.path.join(ROOT, 'ghidra_input', 'color_funcs.tsv')):
+    for l in open(os.path.join(ROOT, 'skeleton', 'colormap', 'color_funcs.tsv')):
         p = l.split('\t')
         if not p[1].startswith(('FUN_', 'seg')): gh[int(p[0], 16)] = p[1]
     procs, byjt, a5acc = analyse({})

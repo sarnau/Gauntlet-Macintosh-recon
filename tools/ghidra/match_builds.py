@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Match functions between the B&W and Color Ghidra programs by mnemonic sequence.
-Input: ghidra_input/bw_funcs.tsv, color_funcs.tsv (addr, name, mnemonics) exported from Ghidra.
-Output: ghidra_input/color_names.tsv (color_addr, bw_name, score) for named B&W functions."""
+Input: skeleton/colormap/bw_funcs.tsv, color_funcs.tsv (addr, name, mnemonics) exported from Ghidra.
+Output: skeleton/colormap/color_names.tsv (color_addr, bw_name, score) for named B&W functions."""
 import difflib, sys
 def load(p):
     out = []
@@ -9,7 +9,7 @@ def load(p):
         a, n, m = (line.rstrip('\n').split('\t') + [''])[:3]
         out.append((int(a, 16), n, m.split()))
     return out
-B = load('ghidra_input/bw_funcs.tsv'); C = load('ghidra_input/color_funcs.tsv')
+B = load('skeleton/colormap/bw_funcs.tsv'); C = load('skeleton/colormap/color_funcs.tsv')
 # B&W segment -> Color segment (Color has no SCROLL segment; CODE 7..12 became 6..11)
 SEG = {1: [1, 2], 2: [2, 3], 3: [3, 4], 4: [4, 5], 5: [5], 6: [5], 7: [6, 7], 8: [7, 8], 9: [8, 9], 10: [9, 10], 11: [10, 11], 12: [11]}
 named = [b for b in B if not b[1].startswith(('seg', 'FUN_'))]
@@ -29,7 +29,7 @@ for exact in (True, False):
                 if not best or r > best[0]: best = (r, ca)
         if best and best[0] >= (1.0 if exact else 0.6):
             used.add(best[1]); res.append((best[1], bn, best[0], ba))
-with open('ghidra_input/color_names.tsv', 'w') as f:
+with open('skeleton/colormap/color_names.tsv', 'w') as f:
     for ca, bn, r, ba in sorted(res):
         f.write(f'{ca:x}\t{bn}\t{r:.2f}\t{ba:x}\n')
 print(f'{len(B)} B&W funcs ({len(named)} named), {len(C)} Color funcs; matched {len(res)}')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pair B&W functions with Color functions by call sites: functions named in both builds call the
 same routines in the same order, so aligning their callee lists pairs up the callees that only one
-build has a name for. Input: ghidra_input/{bw,color}_calls.tsv (ExportCalls.java). Prints votes."""
+build has a name for. Input: skeleton/colormap/{bw,color}_calls.tsv (ExportCalls.java). Prints votes."""
 import difflib, collections
 def load(p):
     out = {}
@@ -9,7 +9,7 @@ def load(p):
         a, n, c = (l.rstrip('\n').split('\t') + [''])[:3]
         out[n] = [tuple(x.split(':', 1)) for x in c.split()]
     return out
-B = load('ghidra_input/bw_calls.tsv'); C = load('ghidra_input/color_calls.tsv')
+B = load('skeleton/colormap/bw_calls.tsv'); C = load('skeleton/colormap/color_calls.tsv')
 generic = lambda n: n.startswith(('seg', 'FUN_', 'JT_'))
 votes = collections.defaultdict(collections.Counter)
 for name in set(B) & set(C):
