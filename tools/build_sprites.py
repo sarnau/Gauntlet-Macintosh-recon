@@ -68,7 +68,6 @@ for build, fr in (('color', co_frames), ('bw', bw_frames)):
     data[build] = sheets
 
 tpl = open(os.path.join(os.path.dirname(__file__), 'sprites_template.html')).read()
-os.makedirs('sprites', exist_ok=True)
 out = tpl.replace('/*__DATA__*/null', json.dumps(data, separators=(',', ':')))
 open('sprites.html', 'w').write(out)
 print('sprites.html', len(out) // 1024, 'KB')

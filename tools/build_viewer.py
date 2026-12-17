@@ -88,7 +88,6 @@ data = {'tiles': png_uri(atlas), 'sprites': png_uri(satlas), 'nObj': len(rl.OBJ)
         'sounds': sounds,
         'floorN': len(floors[0]), 'wallN': len(walls[0]), 'levels': levels}
 tpl = open(os.path.join(os.path.dirname(__file__), 'viewer_template.html')).read()
-os.makedirs('viewer', exist_ok=True)
 out = tpl.replace('/*__DATA__*/null', json.dumps(data, separators=(',', ':')))
 open('map_viewer.html', 'w').write(out)
 print('map_viewer.html', len(out), 'bytes')
