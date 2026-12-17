@@ -1,0 +1,5490 @@
+{
+ "1": [
+  {
+   "seg": 1,
+   "start": 8590,
+   "link": 8594,
+   "end": 8854,
+   "frame": 32,
+   "P": 0,
+   "movem": false,
+   "jt": 1,
+   "macsbug": null,
+   "calls": [
+    95,
+    38,
+    94,
+    34,
+    35,
+    35,
+    37,
+    95,
+    93,
+    34,
+    35,
+    35,
+    35,
+    37,
+    47,
+    186,
+    185,
+    48,
+    39
+   ],
+   "refs": [
+    93,
+    38,
+    38,
+    185,
+    164,
+    169,
+    146,
+    130,
+    72,
+    61,
+    63,
+    65
+   ],
+   "gname": "seg1_02196",
+   "params": [],
+   "result": null,
+   "name": "main"
+  }
+ ],
+ "2": [
+  {
+   "seg": 2,
+   "start": 0,
+   "link": 0,
+   "end": 3860,
+   "frame": 50,
+   "P": 0,
+   "movem": true,
+   "jt": 49,
+   "macsbug": null,
+   "calls": [
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    12,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37
+   ],
+   "refs": [],
+   "gname": "InitGlobalsAndTileTable",
+   "params": [],
+   "result": null,
+   "name": "InitGlobalsAndTileTable"
+  },
+  {
+   "seg": 2,
+   "start": 3860,
+   "link": 3864,
+   "end": 3944,
+   "frame": 260,
+   "P": 16,
+   "movem": false,
+   "jt": 51,
+   "macsbug": null,
+   "calls": [
+    32,
+    10,
+    11
+   ],
+   "refs": [],
+   "gname": "seg2_00f1c",
+   "parent": [
+    2,
+    2
+   ],
+   "params": [
+    [
+     20,
+     4,
+     "longint"
+    ],
+    [
+     16,
+     4,
+     "longint"
+    ],
+    [
+     12,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "S02_0F18"
+  },
+  {
+   "seg": 2,
+   "start": 3944,
+   "link": 3948,
+   "end": 4682,
+   "frame": 258,
+   "P": 0,
+   "movem": false,
+   "jt": 50,
+   "macsbug": null,
+   "calls": [
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51,
+    51
+   ],
+   "refs": [],
+   "gname": "seg2_00f70",
+   "params": [],
+   "result": null,
+   "name": "S02_0F6C"
+  },
+  {
+   "seg": 2,
+   "start": 4682,
+   "link": 4682,
+   "end": 4986,
+   "frame": 272,
+   "P": 8,
+   "movem": true,
+   "jt": 52,
+   "macsbug": null,
+   "calls": [
+    32,
+    9,
+    7,
+    6,
+    8,
+    10,
+    11
+   ],
+   "refs": [],
+   "gname": "LoadSoundSlot",
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "LoadSoundSlot"
+  },
+  {
+   "seg": 2,
+   "start": 4986,
+   "link": 4990,
+   "end": 5690,
+   "frame": 520,
+   "P": 0,
+   "movem": false,
+   "jt": 53,
+   "macsbug": null,
+   "calls": [
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    6,
+    8,
+    31,
+    33
+   ],
+   "refs": [],
+   "gname": "seg2_01382",
+   "params": [],
+   "result": null,
+   "name": "S02_137E"
+  },
+  {
+   "seg": 2,
+   "start": 5690,
+   "link": 5694,
+   "end": 8792,
+   "frame": 258,
+   "P": 0,
+   "movem": false,
+   "jt": 54,
+   "macsbug": null,
+   "calls": [
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33
+   ],
+   "refs": [],
+   "gname": "seg2_01642",
+   "params": [],
+   "result": null,
+   "name": "S02_163E"
+  },
+  {
+   "seg": 2,
+   "start": 8792,
+   "link": 8796,
+   "end": 9842,
+   "frame": 262,
+   "P": 4,
+   "movem": false,
+   "jt": 41,
+   "macsbug": null,
+   "calls": [
+    10,
+    11,
+    10,
+    11,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52
+   ],
+   "refs": [],
+   "gname": "seg2_02260",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "SignedByte"
+    ]
+   ],
+   "result": null,
+   "name": "S02_225C"
+  },
+  {
+   "seg": 2,
+   "start": 9842,
+   "link": 9846,
+   "end": 10228,
+   "frame": 12,
+   "P": 2,
+   "movem": false,
+   "jt": 42,
+   "macsbug": null,
+   "calls": [
+    10,
+    11
+   ],
+   "refs": [],
+   "gname": "SelectFloorSet",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "SelectFloorSet"
+  },
+  {
+   "seg": 2,
+   "start": 10228,
+   "link": 10232,
+   "end": 10526,
+   "frame": 6,
+   "P": 2,
+   "movem": false,
+   "jt": 43,
+   "macsbug": null,
+   "calls": [
+    10,
+    11
+   ],
+   "refs": [],
+   "gname": "SelectWallSet",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "SelectWallSet"
+  },
+  {
+   "seg": 2,
+   "start": 10526,
+   "link": 10530,
+   "end": 11706,
+   "frame": 264,
+   "P": 4,
+   "movem": false,
+   "jt": 55,
+   "macsbug": null,
+   "calls": [
+    6,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33
+   ],
+   "refs": [],
+   "gname": "seg2_02926",
+   "params": [
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": "longint",
+   "name": "S02_2922"
+  },
+  {
+   "seg": 2,
+   "start": 11706,
+   "link": 11706,
+   "end": 11932,
+   "frame": 10,
+   "P": 0,
+   "movem": true,
+   "jt": 56,
+   "macsbug": null,
+   "calls": [
+    6,
+    55
+   ],
+   "refs": [],
+   "gname": "seg2_02dbe",
+   "params": [],
+   "result": null,
+   "name": "S02_2DBA"
+  },
+  {
+   "seg": 2,
+   "start": 11932,
+   "link": 11932,
+   "end": 12008,
+   "frame": 2,
+   "P": 0,
+   "movem": true,
+   "jt": 47,
+   "macsbug": null,
+   "calls": [
+    13,
+    15
+   ],
+   "refs": [],
+   "gname": "seg2_02ea0",
+   "params": [],
+   "result": null,
+   "name": "S02_2E9C"
+  },
+  {
+   "seg": 2,
+   "start": 12008,
+   "link": 12012,
+   "end": 12042,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 48,
+   "macsbug": null,
+   "calls": [
+    14
+   ],
+   "refs": [],
+   "gname": "seg2_02ef0",
+   "params": [],
+   "result": null,
+   "name": "S02_2EEC"
+  },
+  {
+   "seg": 2,
+   "start": 12042,
+   "link": 12042,
+   "end": 12290,
+   "frame": 260,
+   "P": 0,
+   "movem": true,
+   "jt": 57,
+   "macsbug": null,
+   "calls": [
+    6,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33
+   ],
+   "refs": [],
+   "gname": "seg2_02f0e",
+   "params": [],
+   "result": null,
+   "name": "S02_2F0A"
+  },
+  {
+   "seg": 2,
+   "start": 12290,
+   "link": 12294,
+   "end": 12332,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 45,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg2_0300a",
+   "params": [],
+   "result": null,
+   "name": "S02_3006"
+  },
+  {
+   "seg": 2,
+   "start": 12332,
+   "link": 12336,
+   "end": 12380,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 46,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg2_03034",
+   "params": [],
+   "result": null,
+   "name": "S02_3030"
+  },
+  {
+   "seg": 2,
+   "start": 12380,
+   "link": 12384,
+   "end": 12684,
+   "frame": 272,
+   "P": 0,
+   "movem": false,
+   "jt": 58,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg2_03064",
+   "params": [],
+   "result": null,
+   "name": "S02_3060"
+  },
+  {
+   "seg": 2,
+   "start": 12684,
+   "link": 12688,
+   "end": 12722,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 59,
+   "macsbug": null,
+   "calls": [
+    6
+   ],
+   "refs": [],
+   "gname": "seg2_03194",
+   "params": [],
+   "result": null,
+   "name": "S02_3190"
+  },
+  {
+   "seg": 2,
+   "start": 12722,
+   "link": 12726,
+   "end": 12876,
+   "frame": 112,
+   "P": 0,
+   "movem": false,
+   "jt": 44,
+   "macsbug": null,
+   "calls": [
+    10,
+    11,
+    10
+   ],
+   "refs": [],
+   "gname": "seg2_031ba",
+   "params": [],
+   "result": null,
+   "name": "S02_31B6"
+  },
+  {
+   "seg": 2,
+   "start": 12876,
+   "link": 12880,
+   "end": 12918,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 60,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg2_03254",
+   "params": [],
+   "result": null,
+   "name": "S02_3250"
+  },
+  {
+   "seg": 2,
+   "start": 12918,
+   "link": 12922,
+   "end": 13138,
+   "frame": 526,
+   "P": 0,
+   "movem": false,
+   "jt": 38,
+   "macsbug": null,
+   "calls": [
+    59,
+    58,
+    21,
+    60,
+    49,
+    50,
+    54,
+    53,
+    27,
+    56,
+    57,
+    32
+   ],
+   "refs": [],
+   "gname": "seg2_0327e",
+   "params": [],
+   "result": null,
+   "name": "S02_327A"
+  },
+  {
+   "seg": 2,
+   "start": 13138,
+   "link": 13142,
+   "end": 13178,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 39,
+   "macsbug": null,
+   "calls": [
+    14,
+    26
+   ],
+   "refs": [],
+   "gname": "seg2_0335a",
+   "params": [],
+   "result": null,
+   "name": "S02_3356"
+  },
+  {
+   "seg": 2,
+   "start": 13178,
+   "link": 13182,
+   "end": 13190,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 40,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg2_03382",
+   "params": [],
+   "result": null,
+   "name": "S02_337E"
+  }
+ ],
+ "3": [
+  {
+   "seg": 3,
+   "start": 0,
+   "link": 4,
+   "end": 20,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 62,
+   "macsbug": "LOADBLOC",
+   "calls": [],
+   "refs": [],
+   "gname": "LOADBLOC",
+   "params": [],
+   "result": null,
+   "name": "LOADBLOC"
+  },
+  {
+   "seg": 3,
+   "start": 20,
+   "link": 24,
+   "end": 4910,
+   "frame": 4,
+   "P": 8,
+   "movem": false,
+   "jt": 61,
+   "macsbug": "DRAWBLOC",
+   "calls": [],
+   "refs": [],
+   "gname": "DRAWBLOC",
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DRAWBLOC"
+  }
+ ],
+ "4": [
+  {
+   "seg": 4,
+   "start": 0,
+   "link": 4,
+   "end": 20,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 64,
+   "macsbug": "LOADSPRI",
+   "calls": [],
+   "refs": [],
+   "gname": "LOADSPRI",
+   "params": [],
+   "result": null,
+   "name": "LOADSPRI"
+  },
+  {
+   "seg": 4,
+   "start": 20,
+   "link": 24,
+   "end": 26654,
+   "frame": 0,
+   "P": 12,
+   "movem": false,
+   "jt": 63,
+   "macsbug": "DRAWSPRI",
+   "calls": [],
+   "refs": [],
+   "gname": "DRAWSPRI",
+   "params": [
+    [
+     18,
+     2,
+     "integer"
+    ],
+    [
+     16,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     4,
+     "longint"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DRAWSPRI"
+  }
+ ],
+ "5": [
+  {
+   "seg": 5,
+   "start": 0,
+   "link": 4,
+   "end": 20,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 66,
+   "macsbug": "LOADSCRO",
+   "calls": [],
+   "refs": [],
+   "gname": "LOADSCRO",
+   "params": [],
+   "result": null,
+   "name": "LOADSCRO"
+  },
+  {
+   "seg": 5,
+   "start": 20,
+   "link": 24,
+   "end": 2120,
+   "frame": 40,
+   "P": 4,
+   "movem": false,
+   "jt": 65,
+   "macsbug": "SCROLL",
+   "calls": [
+    61,
+    61,
+    61,
+    61,
+    61,
+    61,
+    61,
+    61
+   ],
+   "refs": [],
+   "gname": "SCROLL",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "Scroll"
+  }
+ ],
+ "6": [
+  {
+   "seg": 6,
+   "start": 0,
+   "link": 4,
+   "end": 20,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 84,
+   "macsbug": "LOADSCRE",
+   "calls": [],
+   "refs": [],
+   "gname": "LOADSCRE",
+   "params": [],
+   "result": null,
+   "name": "LOADSCRE"
+  },
+  {
+   "seg": 6,
+   "start": 20,
+   "link": 24,
+   "end": 130,
+   "frame": 14,
+   "P": 0,
+   "movem": false,
+   "jt": 85,
+   "macsbug": "COPYFROM",
+   "calls": [
+    11
+   ],
+   "refs": [],
+   "gname": "COPYFROM",
+   "params": [],
+   "result": null,
+   "name": "COPYFROM"
+  },
+  {
+   "seg": 6,
+   "start": 130,
+   "link": 134,
+   "end": 240,
+   "frame": 14,
+   "P": 0,
+   "movem": false,
+   "jt": 86,
+   "macsbug": "COPYTOSC",
+   "calls": [
+    11
+   ],
+   "refs": [],
+   "gname": "COPYTOSC",
+   "params": [],
+   "result": null,
+   "name": "COPYTOSC"
+  },
+  {
+   "seg": 6,
+   "start": 240,
+   "link": 244,
+   "end": 602,
+   "frame": 12,
+   "P": 2,
+   "movem": false,
+   "jt": 68,
+   "macsbug": "LOADFLOO",
+   "calls": [
+    10,
+    11
+   ],
+   "refs": [],
+   "gname": "LOADFLOO",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "LOADFLOO"
+  },
+  {
+   "seg": 6,
+   "start": 602,
+   "link": 606,
+   "end": 876,
+   "frame": 6,
+   "P": 2,
+   "movem": false,
+   "jt": 67,
+   "macsbug": "LOADWALL",
+   "calls": [
+    10,
+    11
+   ],
+   "refs": [],
+   "gname": "LOADWALL",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "LOADWALL"
+  },
+  {
+   "seg": 6,
+   "start": 876,
+   "link": 880,
+   "end": 1240,
+   "frame": 4,
+   "P": 4,
+   "movem": false,
+   "jt": 69,
+   "macsbug": "ERASESPR",
+   "calls": [
+    61,
+    61,
+    61,
+    61
+   ],
+   "refs": [],
+   "gname": "ERASESPR",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "ERASESPR"
+  },
+  {
+   "seg": 6,
+   "start": 1240,
+   "link": 1244,
+   "end": 1408,
+   "frame": 4,
+   "P": 0,
+   "movem": false,
+   "jt": 70,
+   "macsbug": "SHOWPOIN",
+   "calls": [
+    63
+   ],
+   "refs": [],
+   "gname": "SHOWPOIN",
+   "params": [],
+   "result": null,
+   "name": "SHOWPOIN"
+  },
+  {
+   "seg": 6,
+   "start": 1408,
+   "link": 1412,
+   "end": 1440,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 71,
+   "macsbug": "HIDEPOIN",
+   "calls": [
+    69
+   ],
+   "refs": [],
+   "gname": "HIDEPOIN",
+   "params": [],
+   "result": null,
+   "name": "HIDEPOIN"
+  },
+  {
+   "seg": 6,
+   "start": 1440,
+   "link": 1444,
+   "end": 1636,
+   "frame": 8,
+   "P": 0,
+   "movem": false,
+   "jt": 72,
+   "macsbug": "DRAWSCRE",
+   "calls": [
+    61
+   ],
+   "refs": [],
+   "gname": "DRAWSCRE",
+   "params": [],
+   "result": null,
+   "name": "DRAWSCRE"
+  },
+  {
+   "seg": 6,
+   "start": 1636,
+   "link": 1636,
+   "end": 2204,
+   "frame": 10,
+   "P": 0,
+   "movem": true,
+   "jt": 73,
+   "macsbug": "REFRESHS",
+   "calls": [
+    63,
+    63,
+    63,
+    63
+   ],
+   "refs": [],
+   "gname": "REFRESHS",
+   "params": [],
+   "result": null,
+   "name": "REFRESHS"
+  },
+  {
+   "seg": 6,
+   "start": 2204,
+   "link": 2208,
+   "end": 2306,
+   "frame": 12,
+   "P": 6,
+   "movem": false,
+   "jt": 88,
+   "macsbug": "SHOWPIC",
+   "calls": [],
+   "refs": [],
+   "gname": "SHOWPIC",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "Showpic"
+  },
+  {
+   "seg": 6,
+   "start": 2306,
+   "link": 2310,
+   "end": 2742,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 89,
+   "macsbug": "DRAW2DIG",
+   "calls": [
+    30,
+    29
+   ],
+   "refs": [],
+   "gname": "DRAW2DIG",
+   "params": [
+    [
+     12,
+     4,
+     "longint"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DRAW2DIG"
+  },
+  {
+   "seg": 6,
+   "start": 2742,
+   "link": 2746,
+   "end": 3654,
+   "frame": 4,
+   "P": 8,
+   "movem": false,
+   "jt": 90,
+   "macsbug": "DRAW4DIG",
+   "calls": [
+    30,
+    29,
+    30,
+    29,
+    30,
+    29,
+    30
+   ],
+   "refs": [],
+   "gname": "DRAW4DIG",
+   "params": [
+    [
+     12,
+     4,
+     "longint"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DRAW4DIG"
+  },
+  {
+   "seg": 6,
+   "start": 3654,
+   "link": 3658,
+   "end": 5022,
+   "frame": 4,
+   "P": 8,
+   "movem": false,
+   "jt": 91,
+   "macsbug": "DRAW6DIG",
+   "calls": [
+    30,
+    29,
+    30,
+    29,
+    30,
+    29,
+    30,
+    29,
+    30,
+    29,
+    30
+   ],
+   "refs": [],
+   "gname": "DRAW6DIG",
+   "params": [
+    [
+     12,
+     4,
+     "longint"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DRAW6DIG"
+  },
+  {
+   "seg": 6,
+   "start": 5022,
+   "link": 5026,
+   "end": 5114,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 74,
+   "macsbug": "DRAWSCOR",
+   "calls": [
+    91,
+    90,
+    91,
+    90
+   ],
+   "refs": [],
+   "gname": "DRAWSCOR",
+   "params": [],
+   "result": null,
+   "name": "DRAWSCOR"
+  },
+  {
+   "seg": 6,
+   "start": 5114,
+   "link": 5118,
+   "end": 5162,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 75,
+   "macsbug": "DRAWCLOC",
+   "calls": [
+    89
+   ],
+   "refs": [],
+   "gname": "DRAWCLOC",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "DRAWCLOC"
+  },
+  {
+   "seg": 6,
+   "start": 5162,
+   "link": 5166,
+   "end": 5592,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 76,
+   "macsbug": "ERASECLO",
+   "calls": [],
+   "refs": [],
+   "gname": "ERASECLO",
+   "params": [],
+   "result": null,
+   "name": "ERASECLO"
+  },
+  {
+   "seg": 6,
+   "start": 5592,
+   "link": 5596,
+   "end": 5654,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": null,
+   "macsbug": "DRAWCODE",
+   "calls": [
+    91
+   ],
+   "refs": [],
+   "gname": "DRAWCODE",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "DRAWCODE"
+  },
+  {
+   "seg": 6,
+   "start": 5654,
+   "link": 5658,
+   "end": 6206,
+   "frame": 526,
+   "P": 2,
+   "movem": false,
+   "jt": 77,
+   "macsbug": "INTROSCR",
+   "calls": [
+    4,
+    31,
+    33,
+    32,
+    32,
+    32,
+    32,
+    88,
+    85,
+    89,
+    90,
+    86
+   ],
+   "refs": [],
+   "gname": "INTROSCR",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "INTROSCR"
+  },
+  {
+   "seg": 6,
+   "start": 6206,
+   "link": 6210,
+   "end": 6672,
+   "frame": 270,
+   "P": 0,
+   "movem": false,
+   "jt": 78,
+   "macsbug": "TLINTRO",
+   "calls": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    85
+   ],
+   "refs": [],
+   "gname": "TLINTRO",
+   "params": [],
+   "result": null,
+   "name": "Tlintro"
+  },
+  {
+   "seg": 6,
+   "start": 6672,
+   "link": 6676,
+   "end": 7194,
+   "frame": 782,
+   "P": 0,
+   "movem": false,
+   "jt": 79,
+   "macsbug": "TLAFTER",
+   "calls": [
+    4,
+    4,
+    31,
+    33,
+    33,
+    33,
+    32,
+    32,
+    4,
+    4,
+    31,
+    33,
+    33,
+    33,
+    32,
+    32,
+    85
+   ],
+   "refs": [],
+   "gname": "TLAFTER",
+   "params": [],
+   "result": null,
+   "name": "Tlafter"
+  },
+  {
+   "seg": 6,
+   "start": 7194,
+   "link": 7198,
+   "end": 8848,
+   "frame": 4,
+   "P": 6,
+   "movem": false,
+   "jt": 80,
+   "macsbug": "DRAWITEM",
+   "calls": [],
+   "refs": [],
+   "gname": "DRAWITEM",
+   "params": [
+    [
+     12,
+     2,
+     "SignedByte"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "DRAWITEM"
+  },
+  {
+   "seg": 6,
+   "start": 8848,
+   "link": 8852,
+   "end": 10174,
+   "frame": 4,
+   "P": 6,
+   "movem": false,
+   "jt": 81,
+   "macsbug": "ERASEITE",
+   "calls": [],
+   "refs": [],
+   "gname": "ERASEITE",
+   "params": [
+    [
+     12,
+     2,
+     "SignedByte"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "ERASEITE"
+  },
+  {
+   "seg": 6,
+   "start": 10174,
+   "link": 10178,
+   "end": 10784,
+   "frame": 10,
+   "P": 0,
+   "movem": false,
+   "jt": 92,
+   "macsbug": "SPLASHSC",
+   "calls": [
+    88,
+    88,
+    88,
+    88,
+    85,
+    80,
+    80,
+    80,
+    86,
+    88,
+    88,
+    88,
+    85,
+    80,
+    80,
+    80,
+    86,
+    88,
+    85,
+    89,
+    90,
+    86,
+    85
+   ],
+   "refs": [],
+   "gname": "SPLASHSC",
+   "params": [],
+   "result": null,
+   "name": "SPLASHSC"
+  },
+  {
+   "seg": 6,
+   "start": 10784,
+   "link": 10788,
+   "end": 10828,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 82,
+   "macsbug": "ACTIVEEN",
+   "calls": [
+    92
+   ],
+   "refs": [],
+   "gname": "ACTIVEEN",
+   "params": [],
+   "result": null,
+   "name": "ACTIVEEN"
+  },
+  {
+   "seg": 6,
+   "start": 10828,
+   "link": 10832,
+   "end": 10888,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 83,
+   "macsbug": "ACTIVEEX",
+   "calls": [],
+   "refs": [],
+   "gname": "ACTIVEEX",
+   "params": [],
+   "result": null,
+   "name": "ACTIVEEX"
+  },
+  {
+   "seg": 6,
+   "start": 10888,
+   "link": 10892,
+   "end": 10912,
+   "frame": 4,
+   "P": 0,
+   "movem": false,
+   "jt": 87,
+   "macsbug": "REQUESTS",
+   "calls": [
+    86
+   ],
+   "refs": [],
+   "gname": "REQUESTS",
+   "params": [],
+   "result": null,
+   "name": "REQUESTS"
+  }
+ ],
+ "7": [
+  {
+   "seg": 7,
+   "start": 0,
+   "link": 4,
+   "end": 22,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 96,
+   "macsbug": null,
+   "calls": [
+    46
+   ],
+   "refs": [],
+   "gname": "seg7_00008",
+   "params": [],
+   "result": null,
+   "name": "S07_0004"
+  },
+  {
+   "seg": 7,
+   "start": 22,
+   "link": 26,
+   "end": 90,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 97,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_0001e",
+   "params": [],
+   "result": null,
+   "name": "S07_001A"
+  },
+  {
+   "seg": 7,
+   "start": 90,
+   "link": 94,
+   "end": 174,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 98,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_00062",
+   "params": [
+    [
+     12,
+     4,
+     "Ptr"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S07_005E"
+  },
+  {
+   "seg": 7,
+   "start": 174,
+   "link": 178,
+   "end": 258,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 99,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_000b6",
+   "params": [
+    [
+     12,
+     4,
+     "Ptr"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S07_00B2"
+  },
+  {
+   "seg": 7,
+   "start": 258,
+   "link": 262,
+   "end": 322,
+   "frame": 2,
+   "P": 4,
+   "movem": false,
+   "jt": 100,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_0010a",
+   "params": [
+    [
+     8,
+     4,
+     "Ptr"
+    ]
+   ],
+   "result": null,
+   "name": "S07_0106"
+  },
+  {
+   "seg": 7,
+   "start": 322,
+   "link": 322,
+   "end": 772,
+   "frame": 282,
+   "P": 0,
+   "movem": true,
+   "jt": 101,
+   "macsbug": null,
+   "calls": [
+    47,
+    10,
+    9,
+    48
+   ],
+   "refs": [],
+   "gname": "seg7_00146",
+   "params": [],
+   "result": null,
+   "name": "S07_0142"
+  },
+  {
+   "seg": 7,
+   "start": 772,
+   "link": 776,
+   "end": 1152,
+   "frame": 16,
+   "P": 0,
+   "movem": false,
+   "jt": 94,
+   "macsbug": null,
+   "calls": [
+    44,
+    47,
+    10,
+    9,
+    48,
+    46,
+    45
+   ],
+   "refs": [],
+   "gname": "seg7_0030c",
+   "params": [],
+   "result": null,
+   "name": "S07_0308"
+  },
+  {
+   "seg": 7,
+   "start": 1152,
+   "link": 1156,
+   "end": 1168,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 95,
+   "macsbug": null,
+   "calls": [
+    40
+   ],
+   "refs": [],
+   "gname": "seg7_00488",
+   "params": [],
+   "result": null,
+   "name": "S07_0484"
+  },
+  {
+   "seg": 7,
+   "start": 1168,
+   "link": 1172,
+   "end": 1224,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 102,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_00498",
+   "params": [],
+   "result": null,
+   "name": "S07_0494"
+  },
+  {
+   "seg": 7,
+   "start": 1224,
+   "link": 1228,
+   "end": 1636,
+   "frame": 64,
+   "P": 0,
+   "movem": false,
+   "jt": 103,
+   "macsbug": null,
+   "calls": [
+    100,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    34,
+    36,
+    37,
+    96,
+    102
+   ],
+   "refs": [],
+   "gname": "seg7_004d0",
+   "params": [],
+   "result": null,
+   "name": "S07_04CC"
+  },
+  {
+   "seg": 7,
+   "start": 1636,
+   "link": 1640,
+   "end": 1942,
+   "frame": 4,
+   "P": 4,
+   "movem": false,
+   "jt": 105,
+   "macsbug": null,
+   "calls": [
+    98,
+    99,
+    99,
+    99,
+    99,
+    98,
+    98,
+    99,
+    99,
+    99,
+    99,
+    98
+   ],
+   "refs": [],
+   "gname": "seg7_0066c",
+   "parent": [
+    7,
+    11
+   ],
+   "params": [],
+   "result": null,
+   "name": "S07_0668"
+  },
+  {
+   "seg": 7,
+   "start": 1942,
+   "link": 1946,
+   "end": 2654,
+   "frame": 64,
+   "P": 0,
+   "movem": false,
+   "jt": 104,
+   "macsbug": null,
+   "calls": [
+    100,
+    105,
+    99,
+    99,
+    105,
+    34,
+    36,
+    37,
+    96,
+    103
+   ],
+   "refs": [],
+   "gname": "seg7_0079e",
+   "params": [],
+   "result": null,
+   "name": "S07_079A"
+  },
+  {
+   "seg": 7,
+   "start": 2654,
+   "link": 2658,
+   "end": 2702,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": null,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": null,
+   "params": [],
+   "result": null,
+   "name": "S07_0A62"
+  },
+  {
+   "seg": 7,
+   "start": 2702,
+   "link": 2706,
+   "end": 3078,
+   "frame": 2,
+   "P": 4,
+   "movem": false,
+   "jt": 107,
+   "macsbug": null,
+   "calls": [
+    98,
+    98,
+    98,
+    99,
+    99,
+    99,
+    99,
+    98,
+    98,
+    98,
+    98,
+    99,
+    99,
+    99,
+    99,
+    98
+   ],
+   "refs": [],
+   "gname": "seg7_00a96",
+   "parent": [
+    7,
+    14
+   ],
+   "params": [],
+   "result": null,
+   "name": "S07_0A92"
+  },
+  {
+   "seg": 7,
+   "start": 3078,
+   "link": 3078,
+   "end": 4018,
+   "frame": 100,
+   "P": 0,
+   "movem": true,
+   "jt": 106,
+   "macsbug": null,
+   "calls": [
+    100,
+    107,
+    99,
+    99,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    107,
+    34,
+    36,
+    37,
+    104
+   ],
+   "refs": [],
+   "gname": "seg7_00c0a",
+   "params": [],
+   "result": null,
+   "name": "S07_0C06"
+  },
+  {
+   "seg": 7,
+   "start": 4018,
+   "link": 4022,
+   "end": 4090,
+   "frame": 2,
+   "P": 4,
+   "movem": false,
+   "jt": 108,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "SwapLevelOrder",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "SwapLevelOrder"
+  },
+  {
+   "seg": 7,
+   "start": 4090,
+   "link": 4094,
+   "end": 5914,
+   "frame": 256,
+   "P": 2,
+   "movem": false,
+   "jt": 109,
+   "macsbug": null,
+   "calls": [
+    41,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33
+   ],
+   "refs": [],
+   "gname": "InitPlayerClass",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "InitPlayerClass"
+  },
+  {
+   "seg": 7,
+   "start": 5914,
+   "link": 5918,
+   "end": 6308,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": 110,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_01722",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S07_171E"
+  },
+  {
+   "seg": 7,
+   "start": 6308,
+   "link": 6312,
+   "end": 6732,
+   "frame": 32,
+   "P": 4,
+   "movem": false,
+   "jt": 111,
+   "macsbug": null,
+   "calls": [
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    37
+   ],
+   "refs": [],
+   "gname": "seg7_018ac",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "S07_18A8"
+  },
+  {
+   "seg": 7,
+   "start": 6732,
+   "link": 6732,
+   "end": 6784,
+   "frame": 0,
+   "P": 2,
+   "movem": true,
+   "jt": 112,
+   "macsbug": null,
+   "calls": [
+    110
+   ],
+   "refs": [],
+   "gname": "seg7_01a50",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S07_1A4C"
+  },
+  {
+   "seg": 7,
+   "start": 6784,
+   "link": 6788,
+   "end": 7426,
+   "frame": 36,
+   "P": 2,
+   "movem": false,
+   "jt": 113,
+   "macsbug": null,
+   "calls": [
+    110,
+    34,
+    36,
+    37,
+    112,
+    34,
+    36,
+    37,
+    112,
+    34,
+    36,
+    37,
+    112,
+    34,
+    36,
+    37,
+    112,
+    110
+   ],
+   "refs": [],
+   "gname": "seg7_01a88",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S07_1A84"
+  },
+  {
+   "seg": 7,
+   "start": 7426,
+   "link": 7426,
+   "end": 8184,
+   "frame": 38,
+   "P": 2,
+   "movem": true,
+   "jt": 114,
+   "macsbug": null,
+   "calls": [
+    111,
+    34,
+    36,
+    37,
+    112,
+    34,
+    36,
+    37,
+    112,
+    34,
+    36,
+    37,
+    112,
+    34,
+    36,
+    37,
+    112,
+    110
+   ],
+   "refs": [],
+   "gname": "seg7_01d06",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S07_1D02"
+  },
+  {
+   "seg": 7,
+   "start": 8184,
+   "link": 8184,
+   "end": 8448,
+   "frame": 2,
+   "P": 0,
+   "movem": true,
+   "jt": 115,
+   "macsbug": null,
+   "calls": [
+    97,
+    109,
+    113,
+    114,
+    109,
+    113,
+    114
+   ],
+   "refs": [],
+   "gname": "Resurrect",
+   "params": [],
+   "result": null,
+   "name": "Resurrect"
+  },
+  {
+   "seg": 7,
+   "start": 8448,
+   "link": 8448,
+   "end": 8740,
+   "frame": 4,
+   "P": 0,
+   "movem": true,
+   "jt": 116,
+   "macsbug": null,
+   "calls": [
+    97,
+    109,
+    109,
+    108
+   ],
+   "refs": [],
+   "gname": "InitNewGame",
+   "params": [],
+   "result": null,
+   "name": "InitNewGame"
+  },
+  {
+   "seg": 7,
+   "start": 8740,
+   "link": 8744,
+   "end": 8878,
+   "frame": 36,
+   "P": 12,
+   "movem": false,
+   "jt": 118,
+   "macsbug": null,
+   "calls": [
+    18,
+    34,
+    35,
+    37,
+    17
+   ],
+   "refs": [],
+   "gname": "seg7_0222c",
+   "parent": [
+    7,
+    25
+   ],
+   "params": [
+    [
+     16,
+     4,
+     "longint"
+    ],
+    [
+     12,
+     4,
+     "longint"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "S07_2228"
+  },
+  {
+   "seg": 7,
+   "start": 8878,
+   "link": 8882,
+   "end": 10238,
+   "frame": 396,
+   "P": 0,
+   "movem": false,
+   "jt": 117,
+   "macsbug": null,
+   "calls": [
+    97,
+    3,
+    32,
+    16,
+    34,
+    35,
+    37,
+    25,
+    34,
+    35,
+    37,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    118,
+    17,
+    34,
+    35,
+    37,
+    41,
+    41,
+    42,
+    43
+   ],
+   "refs": [],
+   "gname": "LoadGame",
+   "params": [],
+   "result": null,
+   "name": "LoadGame"
+  },
+  {
+   "seg": 7,
+   "start": 10238,
+   "link": 10242,
+   "end": 10308,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 119,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_02806",
+   "params": [],
+   "result": null,
+   "name": "S07_2802"
+  },
+  {
+   "seg": 7,
+   "start": 10308,
+   "link": 10312,
+   "end": 10446,
+   "frame": 36,
+   "P": 12,
+   "movem": false,
+   "jt": 121,
+   "macsbug": null,
+   "calls": [
+    19,
+    34,
+    35,
+    37,
+    17
+   ],
+   "refs": [],
+   "gname": "seg7_0284c",
+   "parent": [
+    7,
+    28
+   ],
+   "params": [
+    [
+     16,
+     4,
+     "longint"
+    ],
+    [
+     12,
+     4,
+     "longint"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "S07_2848"
+  },
+  {
+   "seg": 7,
+   "start": 10446,
+   "link": 10450,
+   "end": 11824,
+   "frame": 376,
+   "P": 0,
+   "movem": false,
+   "jt": 120,
+   "macsbug": null,
+   "calls": [
+    2,
+    32,
+    22,
+    20,
+    119,
+    22,
+    24,
+    34,
+    35,
+    35,
+    37,
+    23,
+    34,
+    35,
+    37,
+    16,
+    34,
+    35,
+    37,
+    25,
+    34,
+    35,
+    37,
+    17,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    121,
+    17,
+    22,
+    34,
+    35,
+    35,
+    37
+   ],
+   "refs": [],
+   "gname": "SaveGame",
+   "params": [],
+   "result": null,
+   "name": "SaveGame"
+  },
+  {
+   "seg": 7,
+   "start": 11824,
+   "link": 11828,
+   "end": 12144,
+   "frame": 264,
+   "P": 4,
+   "movem": false,
+   "jt": 122,
+   "macsbug": null,
+   "calls": [
+    101,
+    94,
+    115,
+    116,
+    117,
+    120,
+    106,
+    104,
+    103,
+    102
+   ],
+   "refs": [],
+   "gname": "seg7_02e38",
+   "params": [
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "S07_2E34"
+  },
+  {
+   "seg": 7,
+   "start": 12144,
+   "link": 12148,
+   "end": 12214,
+   "frame": 18,
+   "P": 4,
+   "movem": false,
+   "jt": 123,
+   "macsbug": null,
+   "calls": [
+    122
+   ],
+   "refs": [],
+   "gname": "seg7_02f78",
+   "params": [
+    [
+     8,
+     4,
+     "Ptr"
+    ]
+   ],
+   "result": null,
+   "name": "S07_2F74"
+  },
+  {
+   "seg": 7,
+   "start": 12214,
+   "link": 12218,
+   "end": 12342,
+   "frame": 28,
+   "P": 4,
+   "movem": false,
+   "jt": 124,
+   "macsbug": null,
+   "calls": [
+    122
+   ],
+   "refs": [],
+   "gname": "seg7_02fbe",
+   "params": [
+    [
+     8,
+     4,
+     "Ptr"
+    ]
+   ],
+   "result": null,
+   "name": "S07_2FBA"
+  },
+  {
+   "seg": 7,
+   "start": 12342,
+   "link": 12346,
+   "end": 12462,
+   "frame": 24,
+   "P": 4,
+   "movem": false,
+   "jt": 125,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_0303e",
+   "params": [
+    [
+     8,
+     4,
+     "Ptr"
+    ]
+   ],
+   "result": null,
+   "name": "S07_303A"
+  },
+  {
+   "seg": 7,
+   "start": 12462,
+   "link": 12466,
+   "end": 12536,
+   "frame": 22,
+   "P": 4,
+   "movem": false,
+   "jt": 126,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg7_030b6",
+   "params": [
+    [
+     8,
+     4,
+     "Ptr"
+    ]
+   ],
+   "result": null,
+   "name": "S07_30B2"
+  },
+  {
+   "seg": 7,
+   "start": 12536,
+   "link": 12540,
+   "end": 12726,
+   "frame": 146,
+   "P": 0,
+   "movem": false,
+   "jt": 93,
+   "macsbug": null,
+   "calls": [
+    124,
+    123,
+    126,
+    125,
+    97
+   ],
+   "refs": [],
+   "gname": "seg7_03100",
+   "params": [],
+   "result": null,
+   "name": "S07_30FC"
+  }
+ ],
+ "8": [
+  {
+   "seg": 8,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 143,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg8_00008",
+   "params": [],
+   "result": null,
+   "name": "S08_0004"
+  },
+  {
+   "seg": 8,
+   "start": 12,
+   "link": 16,
+   "end": 180,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 127,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "IsArea2x2Free",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "IsArea2x2Free"
+  },
+  {
+   "seg": 8,
+   "start": 180,
+   "link": 184,
+   "end": 574,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": 128,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "PlaceCollisionObject",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "PlaceCollisionObject"
+  },
+  {
+   "seg": 8,
+   "start": 574,
+   "link": 578,
+   "end": 3728,
+   "frame": 0,
+   "P": 12,
+   "movem": false,
+   "jt": 129,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "MoveActor",
+   "params": [
+    [
+     16,
+     4,
+     "Ptr"
+    ],
+    [
+     12,
+     4,
+     "Ptr"
+    ],
+    [
+     10,
+     2,
+     "SignedByte"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "MoveActor"
+  },
+  {
+   "seg": 8,
+   "start": 3728,
+   "link": 3732,
+   "end": 4398,
+   "frame": 36,
+   "P": 4,
+   "movem": false,
+   "jt": 144,
+   "macsbug": null,
+   "calls": [
+    128,
+    69,
+    34,
+    36,
+    37,
+    137,
+    34,
+    36,
+    37,
+    137,
+    34,
+    36,
+    37,
+    137,
+    34,
+    36,
+    37,
+    137,
+    128
+   ],
+   "refs": [],
+   "gname": "seg8_00e98",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S08_0E94"
+  },
+  {
+   "seg": 8,
+   "start": 4398,
+   "link": 4398,
+   "end": 4698,
+   "frame": 2,
+   "P": 2,
+   "movem": true,
+   "jt": 130,
+   "macsbug": null,
+   "calls": [
+    140,
+    74,
+    144,
+    144,
+    144
+   ],
+   "refs": [],
+   "gname": "PlayerDies",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "PlayerDies"
+  },
+  {
+   "seg": 8,
+   "start": 4698,
+   "link": 4698,
+   "end": 4954,
+   "frame": 0,
+   "P": 6,
+   "movem": true,
+   "jt": 131,
+   "macsbug": null,
+   "calls": [
+    140,
+    142
+   ],
+   "refs": [],
+   "gname": "DamagePlayer",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "DamagePlayer"
+  },
+  {
+   "seg": 8,
+   "start": 4954,
+   "link": 4954,
+   "end": 5086,
+   "frame": 2,
+   "P": 12,
+   "movem": true,
+   "jt": 132,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "LaunchProjectile",
+   "params": [
+    [
+     18,
+     2,
+     "integer"
+    ],
+    [
+     16,
+     2,
+     "integer"
+    ],
+    [
+     14,
+     2,
+     "SignedByte"
+    ],
+    [
+     12,
+     2,
+     "SignedByte"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "LaunchProjectile"
+  },
+  {
+   "seg": 8,
+   "start": 5086,
+   "link": 5090,
+   "end": 5166,
+   "frame": 4,
+   "P": 4,
+   "movem": false,
+   "jt": 133,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg8_013e6",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "S08_13E2"
+  },
+  {
+   "seg": 8,
+   "start": 5166,
+   "link": 5170,
+   "end": 5284,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 145,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg8_01436",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "integer",
+   "name": "S08_1432"
+  },
+  {
+   "seg": 8,
+   "start": 5284,
+   "link": 5288,
+   "end": 5582,
+   "frame": 2,
+   "P": 6,
+   "movem": false,
+   "jt": null,
+   "macsbug": null,
+   "calls": [
+    145,
+    145
+   ],
+   "refs": [],
+   "gname": null,
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "SignedByte"
+    ]
+   ],
+   "result": "integer",
+   "name": "S08_14A8"
+  },
+  {
+   "seg": 8,
+   "start": 5582,
+   "link": 5586,
+   "end": 5906,
+   "frame": 34,
+   "P": 4,
+   "movem": false,
+   "jt": 134,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    61
+   ],
+   "refs": [],
+   "gname": "SetFloorShadow",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "SetFloorShadow"
+  },
+  {
+   "seg": 8,
+   "start": 5906,
+   "link": 5910,
+   "end": 5946,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 135,
+   "macsbug": null,
+   "calls": [
+    69,
+    128
+   ],
+   "refs": [],
+   "gname": "seg8_0171a",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S08_1716"
+  },
+  {
+   "seg": 8,
+   "start": 5946,
+   "link": 5950,
+   "end": 6232,
+   "frame": 34,
+   "P": 4,
+   "movem": false,
+   "jt": 136,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    135,
+    128
+   ],
+   "refs": [],
+   "gname": "HitGenerator",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "HitGenerator"
+  },
+  {
+   "seg": 8,
+   "start": 6232,
+   "link": 6232,
+   "end": 6296,
+   "frame": 0,
+   "P": 2,
+   "movem": true,
+   "jt": 137,
+   "macsbug": null,
+   "calls": [
+    69,
+    128
+   ],
+   "refs": [],
+   "gname": "KillMonster",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "KillMonster"
+  },
+  {
+   "seg": 8,
+   "start": 6296,
+   "link": 6296,
+   "end": 6370,
+   "frame": 0,
+   "P": 2,
+   "movem": true,
+   "jt": 138,
+   "macsbug": null,
+   "calls": [
+    137
+   ],
+   "refs": [],
+   "gname": "MeleeHitMonster",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "MeleeHitMonster"
+  },
+  {
+   "seg": 8,
+   "start": 6370,
+   "link": 6370,
+   "end": 6548,
+   "frame": 2,
+   "P": 8,
+   "movem": true,
+   "jt": 139,
+   "macsbug": null,
+   "calls": [
+    128
+   ],
+   "refs": [],
+   "gname": "SpawnMonster",
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "SignedByte"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "SpawnMonster"
+  },
+  {
+   "seg": 8,
+   "start": 6548,
+   "link": 6552,
+   "end": 6646,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 140,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "PlaySound",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "PlaySound"
+  },
+  {
+   "seg": 8,
+   "start": 6646,
+   "link": 6650,
+   "end": 6724,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 142,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg8_019fe",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S08_19FA"
+  },
+  {
+   "seg": 8,
+   "start": 6724,
+   "link": 6728,
+   "end": 6798,
+   "frame": 10,
+   "P": 0,
+   "movem": false,
+   "jt": 141,
+   "macsbug": null,
+   "calls": [
+    140,
+    140
+   ],
+   "refs": [],
+   "gname": "seg8_01a4c",
+   "params": [],
+   "result": null,
+   "name": "S08_1A48"
+  }
+ ],
+ "9": [
+  {
+   "seg": 9,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 148,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg9_00008",
+   "params": [],
+   "result": null,
+   "name": "S09_0004"
+  },
+  {
+   "seg": 9,
+   "start": 12,
+   "link": 16,
+   "end": 110,
+   "frame": 8,
+   "P": 6,
+   "movem": false,
+   "jt": 149,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "GetLevelByte",
+   "params": [
+    [
+     12,
+     4,
+     "Ptr"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "integer",
+   "name": "GetLevelByte"
+  },
+  {
+   "seg": 9,
+   "start": 110,
+   "link": 114,
+   "end": 722,
+   "frame": 6,
+   "P": 6,
+   "movem": false,
+   "jt": 151,
+   "macsbug": null,
+   "calls": [
+    128,
+    128,
+    128,
+    128,
+    128
+   ],
+   "refs": [],
+   "gname": "WallStream_Step",
+   "parent": [
+    9,
+    4
+   ],
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "WallStream_Step"
+  },
+  {
+   "seg": 9,
+   "start": 722,
+   "link": 726,
+   "end": 1248,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 152,
+   "macsbug": null,
+   "calls": [
+    128,
+    128,
+    128,
+    128,
+    128
+   ],
+   "refs": [],
+   "gname": "WallStream_Goto",
+   "parent": [
+    9,
+    4
+   ],
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "WallStream_Goto"
+  },
+  {
+   "seg": 9,
+   "start": 1248,
+   "link": 1252,
+   "end": 1890,
+   "frame": 280,
+   "P": 6,
+   "movem": false,
+   "jt": 150,
+   "macsbug": null,
+   "calls": [
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    149,
+    149,
+    149,
+    149,
+    151,
+    152,
+    151,
+    151,
+    151,
+    152,
+    152,
+    152,
+    151
+   ],
+   "refs": [],
+   "gname": "DecodeWallStream",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DecodeWallStream"
+  },
+  {
+   "seg": 9,
+   "start": 1890,
+   "link": 1894,
+   "end": 1992,
+   "frame": 2,
+   "P": 6,
+   "movem": false,
+   "jt": 154,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg9_0076a",
+   "parent": [
+    9,
+    8
+   ],
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S09_0766"
+  },
+  {
+   "seg": 9,
+   "start": 1992,
+   "link": 1996,
+   "end": 3702,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": 155,
+   "macsbug": null,
+   "calls": [
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    128,
+    139,
+    139,
+    139,
+    139,
+    139,
+    139
+   ],
+   "refs": [],
+   "gname": "PlaceObjectCode",
+   "parent": [
+    9,
+    8
+   ],
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "PlaceObjectCode"
+  },
+  {
+   "seg": 9,
+   "start": 3702,
+   "link": 3706,
+   "end": 3820,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 156,
+   "macsbug": null,
+   "calls": [
+    155,
+    155
+   ],
+   "refs": [],
+   "gname": "seg9_00e7e",
+   "parent": [
+    9,
+    8
+   ],
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S09_0E7A"
+  },
+  {
+   "seg": 9,
+   "start": 3820,
+   "link": 3824,
+   "end": 4148,
+   "frame": 276,
+   "P": 8,
+   "movem": false,
+   "jt": 153,
+   "macsbug": null,
+   "calls": [
+    31,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    149,
+    149,
+    155,
+    154,
+    155,
+    156
+   ],
+   "refs": [],
+   "gname": "DecodeObjectStream",
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     4,
+     "longint"
+    ]
+   ],
+   "result": null,
+   "name": "DecodeObjectStream"
+  },
+  {
+   "seg": 9,
+   "start": 4148,
+   "link": 4152,
+   "end": 4252,
+   "frame": 32,
+   "P": 8,
+   "movem": false,
+   "jt": 158,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    36,
+    37
+   ],
+   "refs": [],
+   "gname": "IsWallOrDoorCell",
+   "parent": [
+    9,
+    10
+   ],
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "IsWallOrDoorCell"
+  },
+  {
+   "seg": 9,
+   "start": 4252,
+   "link": 4256,
+   "end": 4644,
+   "frame": 36,
+   "P": 0,
+   "movem": false,
+   "jt": 157,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    36,
+    37,
+    158,
+    158
+   ],
+   "refs": [],
+   "gname": "AutoTileWallsDoors",
+   "params": [],
+   "result": null,
+   "name": "AutoTileWallsDoors"
+  },
+  {
+   "seg": 9,
+   "start": 4644,
+   "link": 4648,
+   "end": 4732,
+   "frame": 32,
+   "P": 8,
+   "movem": false,
+   "jt": 160,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    37
+   ],
+   "refs": [],
+   "gname": "IsConnectorCell",
+   "parent": [
+    9,
+    12
+   ],
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "IsConnectorCell"
+  },
+  {
+   "seg": 9,
+   "start": 4732,
+   "link": 4736,
+   "end": 5376,
+   "frame": 38,
+   "P": 0,
+   "movem": false,
+   "jt": 159,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    37,
+    160,
+    160,
+    160,
+    160
+   ],
+   "refs": [],
+   "gname": "AutoTileConnectors",
+   "params": [],
+   "result": null,
+   "name": "AutoTileConnectors"
+  },
+  {
+   "seg": 9,
+   "start": 5376,
+   "link": 5380,
+   "end": 5762,
+   "frame": 14,
+   "P": 0,
+   "movem": false,
+   "jt": 161,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "MirrorMapA",
+   "params": [],
+   "result": null,
+   "name": "MirrorMapA"
+  },
+  {
+   "seg": 9,
+   "start": 5762,
+   "link": 5766,
+   "end": 6148,
+   "frame": 14,
+   "P": 0,
+   "movem": false,
+   "jt": 162,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "MirrorMapB",
+   "params": [],
+   "result": null,
+   "name": "MirrorMapB"
+  },
+  {
+   "seg": 9,
+   "start": 6148,
+   "link": 6152,
+   "end": 7230,
+   "frame": 318,
+   "P": 2,
+   "movem": false,
+   "jt": 163,
+   "macsbug": null,
+   "calls": [
+    16,
+    25,
+    6,
+    18,
+    149,
+    150,
+    128,
+    149,
+    153,
+    128,
+    128,
+    161,
+    162,
+    128,
+    128,
+    157,
+    34,
+    36,
+    37,
+    134,
+    159,
+    17
+   ],
+   "refs": [],
+   "gname": "LoadLevel",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "LoadLevel"
+  },
+  {
+   "seg": 9,
+   "start": 7230,
+   "link": 7230,
+   "end": 8054,
+   "frame": 338,
+   "P": 2,
+   "movem": true,
+   "jt": 146,
+   "macsbug": null,
+   "calls": [
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    36,
+    37,
+    163,
+    68,
+    67,
+    128,
+    127,
+    128,
+    128
+   ],
+   "refs": [],
+   "gname": "PickNextLevel",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "PickNextLevel"
+  },
+  {
+   "seg": 9,
+   "start": 8054,
+   "link": 8054,
+   "end": 8646,
+   "frame": 274,
+   "P": 0,
+   "movem": true,
+   "jt": 147,
+   "macsbug": null,
+   "calls": [
+    163,
+    128,
+    127,
+    128,
+    128
+   ],
+   "refs": [],
+   "gname": "LoadTreasureRoom",
+   "params": [],
+   "result": null,
+   "name": "LoadTreasureRoom"
+  }
+ ],
+ "10": [
+  {
+   "seg": 10,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 165,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg10_00008",
+   "params": [],
+   "result": null,
+   "name": "S10_0004"
+  },
+  {
+   "seg": 10,
+   "start": 12,
+   "link": 12,
+   "end": 428,
+   "frame": 10,
+   "P": 4,
+   "movem": true,
+   "jt": 166,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "ChooseDirToNearestPlayer",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": "SignedByte",
+   "name": "ChooseDirToNearestPlayer"
+  },
+  {
+   "seg": 10,
+   "start": 428,
+   "link": 428,
+   "end": 1364,
+   "frame": 36,
+   "P": 4,
+   "movem": true,
+   "jt": 167,
+   "macsbug": null,
+   "calls": [
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    129,
+    131,
+    137,
+    140,
+    131,
+    137,
+    140
+   ],
+   "refs": [],
+   "gname": "MonsterStepChase",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "SignedByte"
+    ]
+   ],
+   "result": null,
+   "name": "MonsterStepChase"
+  },
+  {
+   "seg": 10,
+   "start": 1364,
+   "link": 1364,
+   "end": 2076,
+   "frame": 36,
+   "P": 4,
+   "movem": true,
+   "jt": 168,
+   "macsbug": null,
+   "calls": [
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    129
+   ],
+   "refs": [],
+   "gname": "MonsterStepFlee",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "SignedByte"
+    ]
+   ],
+   "result": null,
+   "name": "MonsterStepFlee"
+  },
+  {
+   "seg": 10,
+   "start": 2076,
+   "link": 2076,
+   "end": 4062,
+   "frame": 62,
+   "P": 0,
+   "movem": true,
+   "jt": 164,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    37,
+    61,
+    61,
+    61,
+    61,
+    127,
+    128,
+    132,
+    132,
+    140,
+    132,
+    131,
+    140,
+    166,
+    168,
+    166,
+    168,
+    166,
+    167,
+    166,
+    167,
+    128,
+    166,
+    167,
+    166,
+    167,
+    166,
+    167,
+    166,
+    167
+   ],
+   "refs": [],
+   "gname": "UpdateMonsters",
+   "params": [],
+   "result": null,
+   "name": "UpdateMonsters"
+  }
+ ],
+ "11": [
+  {
+   "seg": 11,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 173,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg11_00008",
+   "params": [],
+   "result": null,
+   "name": "S11_0004"
+  },
+  {
+   "seg": 11,
+   "start": 12,
+   "link": 16,
+   "end": 396,
+   "frame": 32,
+   "P": 8,
+   "movem": false,
+   "jt": 175,
+   "macsbug": null,
+   "calls": [
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    134,
+    128,
+    175,
+    175,
+    175,
+    175,
+    34,
+    36,
+    37,
+    134,
+    128
+   ],
+   "refs": [],
+   "gname": "seg11_00014",
+   "parent": [
+    11,
+    2
+   ],
+   "params": [
+    [
+     14,
+     2,
+     "integer"
+    ],
+    [
+     12,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S11_0010"
+  },
+  {
+   "seg": 11,
+   "start": 396,
+   "link": 400,
+   "end": 604,
+   "frame": 32,
+   "P": 6,
+   "movem": false,
+   "jt": 174,
+   "macsbug": null,
+   "calls": [
+    140,
+    81,
+    34,
+    36,
+    37,
+    175
+   ],
+   "refs": [],
+   "gname": "OpenDoorWithKey",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "OpenDoorWithKey"
+  },
+  {
+   "seg": 11,
+   "start": 604,
+   "link": 608,
+   "end": 872,
+   "frame": 36,
+   "P": 0,
+   "movem": false,
+   "jt": 171,
+   "macsbug": null,
+   "calls": [
+    140,
+    34,
+    36,
+    37,
+    134,
+    34,
+    35,
+    35,
+    37,
+    128
+   ],
+   "refs": [],
+   "gname": "IdleRemoveConnectors",
+   "params": [],
+   "result": null,
+   "name": "IdleRemoveConnectors"
+  },
+  {
+   "seg": 11,
+   "start": 872,
+   "link": 876,
+   "end": 1098,
+   "frame": 36,
+   "P": 0,
+   "movem": false,
+   "jt": 172,
+   "macsbug": null,
+   "calls": [
+    140,
+    34,
+    36,
+    37,
+    61,
+    128
+   ],
+   "refs": [],
+   "gname": "IdleWallsToExits",
+   "params": [],
+   "result": null,
+   "name": "IdleWallsToExits"
+  },
+  {
+   "seg": 11,
+   "start": 1098,
+   "link": 1102,
+   "end": 2266,
+   "frame": 38,
+   "P": 0,
+   "movem": false,
+   "jt": 176,
+   "macsbug": null,
+   "calls": [
+    140,
+    34,
+    36,
+    37,
+    134,
+    128,
+    34,
+    36,
+    37,
+    61,
+    61,
+    61,
+    61,
+    134,
+    128,
+    34,
+    36,
+    37,
+    134,
+    34,
+    36,
+    37,
+    134,
+    34,
+    36,
+    37,
+    134
+   ],
+   "refs": [],
+   "gname": "TrapOpensDoors",
+   "params": [],
+   "result": null,
+   "name": "TrapOpensDoors"
+  },
+  {
+   "seg": 11,
+   "start": 2266,
+   "link": 2266,
+   "end": 2826,
+   "frame": 44,
+   "P": 4,
+   "movem": true,
+   "jt": 170,
+   "macsbug": null,
+   "calls": [
+    140,
+    34,
+    36,
+    37,
+    137,
+    137,
+    34,
+    36,
+    37,
+    136,
+    72
+   ],
+   "refs": [],
+   "gname": "MagicBlast",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "MagicBlast"
+  },
+  {
+   "seg": 11,
+   "start": 2826,
+   "link": 2830,
+   "end": 2952,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 177,
+   "macsbug": null,
+   "calls": [
+    170,
+    81
+   ],
+   "refs": [],
+   "gname": "UseMagicPotion",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "UseMagicPotion"
+  },
+  {
+   "seg": 11,
+   "start": 2952,
+   "link": 2956,
+   "end": 3410,
+   "frame": 34,
+   "P": 6,
+   "movem": false,
+   "jt": null,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    36,
+    37,
+    34,
+    36,
+    36,
+    37,
+    34,
+    36,
+    36,
+    37
+   ],
+   "refs": [],
+   "gname": null,
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "SignedByte"
+    ]
+   ],
+   "result": "integer",
+   "name": "S11_0B8C"
+  },
+  {
+   "seg": 11,
+   "start": 3410,
+   "link": 3410,
+   "end": 4686,
+   "frame": 132,
+   "P": 16,
+   "movem": true,
+   "jt": 178,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg11_00d56",
+   "params": [
+    [
+     22,
+     2,
+     "SignedByte"
+    ],
+    [
+     20,
+     2,
+     "integer"
+    ],
+    [
+     16,
+     4,
+     "Ptr"
+    ],
+    [
+     12,
+     4,
+     "Ptr"
+    ],
+    [
+     8,
+     4,
+     "Ptr"
+    ]
+   ],
+   "result": null,
+   "name": "S11_0D52"
+  },
+  {
+   "seg": 11,
+   "start": 4686,
+   "link": 4686,
+   "end": 4948,
+   "frame": 2,
+   "P": 4,
+   "movem": true,
+   "jt": 180,
+   "macsbug": null,
+   "calls": [
+    81
+   ],
+   "refs": [],
+   "gname": "PoisonRemovePower",
+   "parent": [
+    11,
+    11
+   ],
+   "params": [],
+   "result": null,
+   "name": "PoisonRemovePower"
+  },
+  {
+   "seg": 11,
+   "start": 4948,
+   "link": 4948,
+   "end": 6562,
+   "frame": 4,
+   "P": 6,
+   "movem": true,
+   "jt": 179,
+   "macsbug": null,
+   "calls": [
+    69,
+    128,
+    140,
+    69,
+    128,
+    131,
+    180,
+    140,
+    69,
+    128,
+    140,
+    69,
+    128,
+    140,
+    80,
+    69,
+    128,
+    140,
+    80,
+    69,
+    128,
+    140,
+    80,
+    69,
+    128,
+    140,
+    80,
+    69,
+    128,
+    140
+   ],
+   "refs": [],
+   "gname": "PickupItem",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "PickupItem"
+  },
+  {
+   "seg": 11,
+   "start": 6562,
+   "link": 6562,
+   "end": 6706,
+   "frame": 0,
+   "P": 4,
+   "movem": true,
+   "jt": 181,
+   "macsbug": null,
+   "calls": [
+    137
+   ],
+   "refs": [],
+   "gname": "TelefragMonster",
+   "params": [
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "TelefragMonster"
+  },
+  {
+   "seg": 11,
+   "start": 6706,
+   "link": 6706,
+   "end": 8390,
+   "frame": 152,
+   "P": 6,
+   "movem": true,
+   "jt": 182,
+   "macsbug": null,
+   "calls": [
+    34,
+    36,
+    37,
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    36,
+    37,
+    133,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    34,
+    36,
+    37,
+    181,
+    34,
+    36,
+    37,
+    181,
+    34,
+    36,
+    37,
+    181,
+    34,
+    36,
+    37,
+    181,
+    128,
+    128,
+    140
+   ],
+   "refs": [],
+   "gname": "UseTransporter",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "UseTransporter"
+  },
+  {
+   "seg": 11,
+   "start": 8390,
+   "link": 8390,
+   "end": 8714,
+   "frame": 4,
+   "P": 6,
+   "movem": true,
+   "jt": 183,
+   "macsbug": null,
+   "calls": [
+    128,
+    128,
+    140,
+    176,
+    182
+   ],
+   "refs": [],
+   "gname": "StepOnSpecialCell",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "StepOnSpecialCell"
+  },
+  {
+   "seg": 11,
+   "start": 8714,
+   "link": 8714,
+   "end": 10826,
+   "frame": 44,
+   "P": 6,
+   "movem": true,
+   "jt": 184,
+   "macsbug": null,
+   "calls": [
+    128,
+    34,
+    36,
+    37,
+    138,
+    138,
+    132,
+    34,
+    36,
+    37,
+    136,
+    140,
+    129,
+    129,
+    129,
+    129,
+    133,
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    37,
+    131,
+    137,
+    140,
+    34,
+    35,
+    35,
+    37,
+    179,
+    183,
+    174,
+    129
+   ],
+   "refs": [],
+   "gname": "UpdatePlayer",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "SignedByte"
+    ],
+    [
+     8,
+     2,
+     "SignedByte"
+    ]
+   ],
+   "result": null,
+   "name": "UpdatePlayer"
+  },
+  {
+   "seg": 11,
+   "start": 10826,
+   "link": 10826,
+   "end": 11536,
+   "frame": 206,
+   "P": 0,
+   "movem": true,
+   "jt": 169,
+   "macsbug": null,
+   "calls": [
+    178,
+    178,
+    69,
+    184,
+    184,
+    34,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    37,
+    177,
+    69,
+    184,
+    184,
+    34,
+    35,
+    35,
+    37,
+    34,
+    35,
+    35,
+    37,
+    177
+   ],
+   "refs": [],
+   "gname": "seg11_02a4e",
+   "params": [],
+   "result": null,
+   "name": "S11_2A4A"
+  }
+ ],
+ "12": [
+  {
+   "seg": 12,
+   "start": 0,
+   "link": 4,
+   "end": 44,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 186,
+   "macsbug": null,
+   "calls": [
+    64,
+    62,
+    66,
+    84,
+    143,
+    165,
+    148,
+    173
+   ],
+   "refs": [],
+   "gname": "seg12_00008",
+   "params": [],
+   "result": null,
+   "name": "S12_0004"
+  },
+  {
+   "seg": 12,
+   "start": 44,
+   "link": 48,
+   "end": 580,
+   "frame": 8,
+   "P": 0,
+   "movem": false,
+   "jt": 187,
+   "macsbug": null,
+   "calls": [
+    65
+   ],
+   "refs": [],
+   "gname": "seg12_00034",
+   "params": [],
+   "result": null,
+   "name": "S12_0030"
+  },
+  {
+   "seg": 12,
+   "start": 580,
+   "link": 584,
+   "end": 932,
+   "frame": 40,
+   "P": 6,
+   "movem": false,
+   "jt": 188,
+   "macsbug": null,
+   "calls": [
+    34,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    35,
+    37,
+    127,
+    139
+   ],
+   "refs": [],
+   "gname": "GeneratorSpawn",
+   "params": [
+    [
+     12,
+     2,
+     "integer"
+    ],
+    [
+     10,
+     2,
+     "integer"
+    ],
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "GeneratorSpawn"
+  },
+  {
+   "seg": 12,
+   "start": 932,
+   "link": 936,
+   "end": 974,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 189,
+   "macsbug": null,
+   "calls": [],
+   "refs": [],
+   "gname": "seg12_003ac",
+   "params": [
+    [
+     8,
+     2,
+     "integer"
+    ]
+   ],
+   "result": null,
+   "name": "S12_03A8"
+  },
+  {
+   "seg": 12,
+   "start": 974,
+   "link": 974,
+   "end": 4942,
+   "frame": 56,
+   "P": 0,
+   "movem": true,
+   "jt": 190,
+   "macsbug": null,
+   "calls": [
+    61,
+    61,
+    61,
+    61,
+    133,
+    34,
+    36,
+    37,
+    137,
+    136,
+    136,
+    128,
+    69,
+    142,
+    128,
+    69,
+    170,
+    134,
+    128,
+    34,
+    36,
+    37,
+    134,
+    34,
+    36,
+    37,
+    134,
+    34,
+    36,
+    37,
+    134,
+    131,
+    189,
+    131,
+    140,
+    61,
+    61,
+    61,
+    61,
+    34,
+    36,
+    37,
+    131,
+    131,
+    140,
+    34,
+    36,
+    37,
+    133,
+    138,
+    136,
+    128,
+    69,
+    128,
+    69,
+    134,
+    128,
+    34,
+    36,
+    37,
+    134,
+    34,
+    36,
+    37,
+    134,
+    34,
+    36,
+    37,
+    134,
+    131,
+    140
+   ],
+   "refs": [],
+   "gname": "MoveShots",
+   "params": [],
+   "result": null,
+   "name": "MoveShots"
+  },
+  {
+   "seg": 12,
+   "start": 4942,
+   "link": 4942,
+   "end": 5170,
+   "frame": 6,
+   "P": 0,
+   "movem": true,
+   "jt": 191,
+   "macsbug": null,
+   "calls": [
+    10,
+    9,
+    140
+   ],
+   "refs": [],
+   "gname": "seg12_01352",
+   "params": [],
+   "result": null,
+   "name": "S12_134E"
+  },
+  {
+   "seg": 12,
+   "start": 5170,
+   "link": 5174,
+   "end": 5216,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 192,
+   "macsbug": null,
+   "calls": [
+    14,
+    13
+   ],
+   "refs": [],
+   "gname": "seg12_0143a",
+   "params": [],
+   "result": null,
+   "name": "S12_1436"
+  },
+  {
+   "seg": 12,
+   "start": 5216,
+   "link": 5216,
+   "end": 8064,
+   "frame": 314,
+   "P": 0,
+   "movem": true,
+   "jt": 185,
+   "macsbug": null,
+   "calls": [
+    82,
+    34,
+    35,
+    35,
+    35,
+    35,
+    37,
+    78,
+    147,
+    191,
+    77,
+    146,
+    191,
+    77,
+    146,
+    191,
+    85,
+    72,
+    73,
+    86,
+    34,
+    35,
+    35,
+    37,
+    142,
+    141,
+    141,
+    142,
+    141,
+    141,
+    192,
+    30,
+    131,
+    140,
+    131,
+    140,
+    187,
+    130,
+    130,
+    164,
+    190,
+    169,
+    30,
+    71,
+    128,
+    63,
+    63,
+    188,
+    63,
+    61,
+    61,
+    63,
+    63,
+    63,
+    63,
+    63,
+    70,
+    140,
+    75,
+    171,
+    172,
+    74,
+    87,
+    141,
+    72,
+    73,
+    86,
+    76,
+    79,
+    83
+   ],
+   "refs": [
+    63,
+    61,
+    146,
+    63,
+    61,
+    146
+   ],
+   "gname": "GameLoop",
+   "params": [],
+   "result": null,
+   "name": "GameLoop"
+  }
+ ]
+}

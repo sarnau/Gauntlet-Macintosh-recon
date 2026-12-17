@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gauntlet level viewer</title>
+<meta name="claude:search" content="An interactive viewer for all 127 level maps of Gauntlet for the Macintosh (1989), drawn with the game's own tiles and sprites decoded from the original disks, in the 16-colour graphics of the Color version or the black-and-white originals. Step through levels, hover any cell to see what a monster, generator, item, door or exit does, and highlight one kind of object across the map and the strip of all levels. A dungeon map browser in a dark frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16141b;--panel:#211e28;--line:#34303d;--ink:#ece6da;--dim:#a49d92;--acc:#e5432f;--gold:#d9b25a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
+h1{font:700 clamp(28px,4vw,44px)/1.05 Cinzel,Georgia,serif;margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--dim);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:12px max(4vw,16px) 20px;align-items:start;max-width:1240px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.frame{background:#0c0b0f;border:1px solid var(--line);border-radius:10px;padding:10px}
+.wrap{overflow:auto;max-height:min(80vh,1600px);border-radius:4px}
+.wrap.fit{max-height:none}
+canvas#map{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair;width:100%;max-width:768px}
+.wrap.x2 canvas#map{width:1536px;max-width:none}
+#info{min-height:3.2em;margin:10px 2px 0;font-size:15px}
+#info b{color:var(--gold);font-weight:600}
+aside{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lvl{font:700 46px/1 Cinzel,Georgia,serif;min-width:1.7em;text-align:center}
+button,input{font:inherit;color:var(--ink);background:#2d2935;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+input{width:5.2em;font-size:16px;cursor:text}
+.meta{color:var(--dim);font-size:14px;margin-top:10px}
+.tag{display:inline-block;background:var(--gold);color:#1b1610;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;margin-right:6px}
+h2{font-size:15px;font-weight:600;margin:0 0 8px;color:var(--dim)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+li button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;background:none;border-color:transparent;text-align:left;padding:0 8px;min-height:38px}
+li button canvas{width:28px;height:28px;image-rendering:pixelated;background:#fff;border-radius:3px}
+body.color li button canvas{background:#000}
+li button .n{font-variant-numeric:tabular-nums;font-weight:600}
+li button[aria-pressed=true] .n{color:#fff}
+li.zero{opacity:.38}
+.views{display:flex;gap:6px;flex-wrap:wrap}
+.pick{color:var(--dim);font-size:14px;margin:10px 0 0;line-height:1.45}
+.pick b{color:var(--ink);font-weight:600}
+.tag.warn{background:var(--acc);color:#fff}
+.note{color:var(--dim);font-size:13px;margin:8px 0 0}
+button:disabled{opacity:.4;cursor:default}
+.play{min-height:32px;padding:0 10px;margin-left:8px;font-size:14px;vertical-align:baseline}
+.strip-band{padding:0 max(4vw,16px) 28px;max-width:1240px}
+.strip-band h2{margin-bottom:10px}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+#strip button{padding:4px;min-height:0;display:grid;gap:3px;justify-items:center;font-size:13px;color:var(--dim);background:var(--panel)}
+#strip canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:3px}
+#strip button[aria-current=true]{border-color:var(--gold);color:var(--ink)}
+#strip button.hit{border-color:var(--acc);color:var(--ink)}
+#strip.filter button:not(.hit){opacity:.3}
+footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:13px;max-width:1240px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gauntlet level viewer</h1>
+  <p>All 127 maps from the Macintosh release (1989), decoded from the original disks and drawn with the game's own tiles, in colour or black and white.</p>
+</header>
+<main>
+  <section class="frame">
+    <div class="wrap fit" id="wrap"><canvas id="map" width="768" height="768" tabindex="0" aria-label="Level map"></canvas></div>
+    <div id="info">Hover over the map, or tap a cell, to see what is there.</div>
+  </section>
+  <aside>
+    <div class="card">
+      <div class="nav">
+        <button id="prev" aria-label="Previous level">◀</button>
+        <span class="lvl" id="num">1</span>
+        <button id="next" aria-label="Next level">▶</button>
+        <label><span class="sr" hidden>Go to level</span><input id="go" type="number" min="1" max="127" inputmode="numeric" aria-label="Go to level"></label>
+      </div>
+      <div class="meta" id="meta"></div>
+      <p class="pick" id="pick"></p>
+    </div>
+    <div class="card">
+      <h2>On this level · click to highlight</h2>
+      <ul id="stats"></ul>
+    </div>
+    <div class="card">
+      <h2>Graphics</h2>
+      <div class="views" style="margin-bottom:12px">
+        <button id="lcolor" aria-pressed="true">Color</button>
+        <button id="lbw" aria-pressed="false">Black and white</button>
+      </div>
+      <h2>Mirroring</h2>
+      <div class="views">
+        <button id="fv" aria-pressed="false">Flip top–bottom</button>
+        <button id="fh" aria-pressed="false">Flip left–right</button>
+        <button id="froll">Roll like the game</button>
+      </div>
+      <p class="note" id="fnote"></p>
+      <h2 style="margin-top:12px">Map size</h2>
+      <div class="views">
+        <button id="vfit" aria-pressed="true">Fit</button>
+        <button id="v2" aria-pressed="false">2× zoom</button>
+        <button id="vobj" aria-pressed="true">Objects</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<section class="strip-band">
+  <h2 id="striph">All levels</h2>
+  <div id="strip"></div>
+</section>
+<footer>Levels 1–7 always come first; the game then plays records 8–117 in a shuffled order (skipping five of them) and may mirror each map. Records 118–127 hold no monsters and are full of treasure and exits: they are the treasure rooms. Cells and objects follow the level decoder traced in the game's code.</footer>
+<script>
+const DATA = /*__DATA__*/null;
+{
+const $ = id => document.getElementById(id);
+const CAT = [
+  ['treasure','Treasure',c=>c===19,()=>'Treasure: +100 score, or counted for the bonus in treasure rooms.'],
+  ['food','Food',c=>c===20||c===21,()=>'Food: +100 health and +100 score.'],
+  ['potion','Magic potion',c=>c===22||c===23,()=>'Magic potion: kept in your inventory; using it hits every monster on screen.'],
+  ['amulet','Amulet',c=>c===24,()=>'Amulet: invisibility for 256 frames. Monsters ignore an invisible player.'],
+  ['key','Key',c=>c===31,()=>'Key: opens a door. Keys and potions share 10 inventory slots.'],
+  ['gghost','Ghost generator',c=>c>=32&&c<=34,gen('ghosts')],
+  ['ggrunt','Grunt generator',c=>c>=35&&c<=37,gen('grunts')],
+  ['gdemon','Demon generator',c=>c>=38&&c<=40,gen('demons')],
+  ['globber','Lobber generator',c=>c>=41&&c<=43,gen('lobbers')],
+  ['gsorc','Sorcerer generator',c=>c>=44&&c<=46,gen('sorcerers')],
+  ['ghost','Ghost',c=>c>=64&&c<=66,s=>`Ghost, strength ${s}: dies when it touches you and hits for ${s}×(10 − shield).`],
+  ['grunt','Grunt',c=>c>=72&&c<=74,s=>`Grunt, strength ${s}: walks straight at the nearest player; melee hit ${s}×5.`],
+  ['demon','Demon',c=>c>=80&&c<=82,s=>`Demon, strength ${s}: chases and now and then spits a fireball (10 damage); melee ${s}×5.`],
+  ['lobber','Lobber',c=>c>=88&&c<=90,s=>`Lobber, strength ${s}: runs away and lobs rocks at where you stand (10 damage).`],
+  ['sorc','Sorcerer',c=>c>=96&&c<=98,s=>`Sorcerer, strength ${s}: chases, and sometimes vanishes so your shots pass through.`],
+  ['death','Death',c=>c===104,()=>'Death: drains 8 health per touch, up to 200. Shots do nothing; Magic kills it for +1000.'],
+  ['start','Player start',c=>c===63,()=>'Player start.'],
+];
+function gen(m){return s=>`Generator, strength ${s}: while on screen, has a 1 in 12 chance a frame to spawn strength-${s} ${m} next to it. Shots and melee knock it down a level at a time.`}
+const CELLCAT = [
+  ['door','Doors',v=>v>=41&&v<=56],
+  ['exit','Exits',v=>v>=57&&v<=59],
+  ['bwall','Breakable walls',v=>v===40],
+  ['tele','Transporters',v=>v>=60&&v<=62],
+  ['trap','Trap tiles',v=>v>=8&&v<=10],
+];
+function cellText(v){
+  if(v>=22&&v<=37) return 'Wall.';
+  if(v>=41&&v<=56) return 'Door: opens with a key.';
+  if(v===57) return 'Exit: the next level number becomes this one + 1 (from level 8 on, that number is looked up in the shuffled order).';
+  if(v===58) return 'Exit to level 4: sets the next level number to 4 instead of this one + 1.';
+  if(v===59) return 'Exit to level 8: sets the next level number to 8, skipping ahead.';
+  if(v===40) return 'Breakable wall.';
+  if(v>=60&&v<=62) return 'Transporter: step on it and you reappear beside the nearest other transporter within the 15 × 15 cells on screen.';
+  if(v>=8&&v<=10) return 'Trap tile: stepping on one turns every trap tile into floor and opens every door in the level.';
+  if(v>=11&&v<=20) return 'Connector piece (pen 2/4 in the wall stream).';
+  return 'Floor.';
+}
+const strength = (c,cat) => cat.startsWith('g') && c>=32&&c<=46 ? (c-32)%3+1 : c>=64&&c<104 ? (c&7)+1 : 0;
+function sprIndex(c){
+  const F={19:0,20:3,21:5,22:9,23:10,24:15,31:6};
+  if(c in F) return F[c];
+  if(c>=32&&c<=46) return c<35 ? 16+(c-32)%3 : 19+(c-32)%3;
+  const M=[64,72,80,88,96,104];
+  for(let i=0;i<6;i++) if(c>=M[i]&&c<=M[i]+2) return DATA.nObj+i;
+  if(c===63) return DATA.nObj+6;
+  return -1;
+}
+const dec = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+// The game mirrors the raw map (LoadLevel: MirrorMapA/B) and only then joins walls up, so tiling runs here.
+function autotile(raw){
+  const g = Uint8Array.from(raw), at = (r,c) => ((r+32)%32)*32 + (c+32)%32;
+  const isw = v => (v>=22&&v<=37)||(v>=41&&v<=56), isc = v => v>=11&&v<=21;
+  for(let r=0;r<32;r++) for(let c=0;c<32;c++){
+    const i = at(r,c); if(!isw(g[i])) continue;
+    if(isw(g[at(r-1,c)])){ g[i]+=1; g[at(r-1,c)]+=4; }   // 1 up, 4 down
+    if(isw(g[at(r,c-1)])){ g[i]+=2; g[at(r,c-1)]+=8; }   // 2 left, 8 right
+  }
+  // floor shadows ($815D6): 1 wall left, 2 wall down-left, 4 wall below (walls and doors 22..56)
+  const isd = v => v>=22&&v<=56;
+  for(let r=0;r<32;r++) for(let c=0;c<32;c++){
+    const i = at(r,c); if(g[i]>7) continue;
+    g[i] = isd(g[at(r,c-1)]) + 2*isd(g[at(r+1,c-1)]) + 4*isd(g[at(r+1,c)]);
+  }
+  const M = {1:12,4:12,5:12,2:16,8:16,10:16,3:11,6:13,7:14,9:15,11:17,12:18,13:19,14:20}, snap = Uint8Array.from(g);
+  for(let r=0;r<32;r++) for(let c=0;c<32;c++){
+    if(!isc(snap[at(r,c)])) continue;
+    const m = isc(g[at(r-1,c)]) + 2*isc(g[at(r,c-1)]) + 4*isc(g[at(r+1,c)]) + 8*isc(g[at(r,c+1)]);
+    if(m in M) g[at(r,c)] = M[m];
+  }
+  return g;
+}
+const SKIPPED = [33,54,81,99,115];
+let flipV = false, flipH = false;
+const LV = DATA.levels.map(([c,o]) => {
+  const raw = dec(c), cells = autotile(raw), ob = dec(o), objs = [];
+  for(let i=0;i<ob.length;i+=3) objs.push({r:ob[i],c:ob[i+1],code:ob[i+2]});
+  objs.forEach(o => { const k = CAT.find(k=>k[2](o.code)); o.cat = k ? k[0] : null; });
+  return {raw, cells, objs, views:{}};
+});
+// Mirroring as MirrorMapA (rows 1-31) and MirrorMapB (columns 1-31); row 0 and column 0 stay put.
+// Objects are 32 px wide in a 96x96 grid of 8 px units that is mirrored the same way, so a mirrored
+// object ends up 8 px up/left of its cell.
+function variant(n){
+  const L = LV[n-1], fv = n>7 && flipV, fh = n>7 && flipH, key = (fv?'v':'')+(fh?'h':'');
+  if(L.views[key]) return L.views[key];
+  const m = (k, f) => f && k>0 ? 32-k : k;
+  const raw = new Uint8Array(1024);
+  for(let r=0;r<32;r++) for(let c=0;c<32;c++) raw[m(r,fv)*32+m(c,fh)] = L.raw[r*32+c];
+  const objs = L.objs.map(o => ({...o, y: fv && o.r>0 ? (32-o.r)*24-8 : o.r*24, x: fh && o.c>0 ? (32-o.c)*24-8 : o.c*24}));
+  return L.views[key] = {cells: key ? autotile(raw) : L.cells, objs};
+}
+const counts = LV.map(L => {
+  const m = {};
+  for(const o of L.objs) if(o.cat) m[o.cat]=(m[o.cat]||0)+1;
+  for(const [k,,t] of CELLCAT) m[k]=L.cells.reduce((a,v)=>a+(t(v)?1:0),0);
+  return m;
+});
+const IMG = {bw:[new Image(), new Image()], color:[new Image(), new Image()]};
+let look = 'color';
+try { if(localStorage.getItem('gauntlet-look')==='bw') look = 'bw'; } catch(e) {}
+let tiles = IMG[look][0], sprites = IMG[look][1];
+let cur = 1, sel = null, showObj = true, pinned = null;
+const map = $('map'), ctx = map.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+function tileXY(v, n){
+  let t = v<=40 ? v : v<=56 ? 22+v-41 : v<=62 ? 40+v-56 : 0;
+  const F=(n-1)%8, W=Math.floor((n-1)/4)%6;
+  if(t<DATA.floorN) return [t, 1+F];
+  if(t>=22 && t<22+DATA.wallN) return [t-22, 9+W];
+  return [t, 0];
+}
+function draw(){
+  const n = cur, L = variant(n);
+  for(let r=0;r<32;r++) for(let c=0;c<32;c++){
+    const [tx,ty] = tileXY(L.cells[r*32+c], n);
+    ctx.drawImage(tiles, tx*24, ty*24, 24, 24, c*24, r*24, 24, 24);
+  }
+  if(showObj) for(const o of L.objs){
+    const s = sprIndex(o.code); if(s<0) continue;
+    ctx.drawImage(sprites, s*32, 0, 32, 32, o.x, o.y, 32, 32);
+  }
+  ctx.lineWidth = 3; ctx.strokeStyle = '#e5432f';
+  if(sel){
+    const isCell = CELLCAT.find(k=>k[0]===sel);
+    if(isCell){ for(let i=0;i<1024;i++) if(isCell[2](L.cells[i])) ctx.strokeRect((i%32)*24+1.5,Math.floor(i/32)*24+1.5,21,21); }
+    else for(const o of L.objs) if(o.cat===sel) ctx.strokeRect(o.x-1.5,o.y-1.5,35,35);
+  }
+  if(pinned){ ctx.strokeStyle='#d9b25a'; ctx.strokeRect(pinned.c*24+1.5,pinned.r*24+1.5,21,21); }
+}
+function iconFor(cat){
+  const cv = document.createElement('canvas'); cv.width=cv.height=32;
+  const x = cv.getContext('2d');
+  const k = CAT.find(k=>k[0]===cat);
+  if(k){
+    const code = {treasure:19,food:20,potion:22,amulet:24,key:31,gghost:32,ggrunt:35,gdemon:38,globber:41,gsorc:44,ghost:64,grunt:72,demon:80,lobber:88,sorc:96,death:104,start:63}[cat];
+    x.drawImage(sprites, sprIndex(code)*32, 0, 32, 32, 0, 0, 32, 32);
+  } else {
+    const v = {door:46,exit:57,bwall:40}[cat], [tx,ty] = tileXY(v, cur);
+    x.drawImage(tiles, tx*24, ty*24, 24, 24, 4, 4, 24, 24);
+  }
+  return cv;
+}
+function renderStats(){
+  const m = counts[cur-1], ul = $('stats'); ul.textContent='';
+  for(const [k,label] of [...CAT.map(c=>[c[0],c[1]]), ...CELLCAT.map(c=>[c[0],c[1]])]){
+    const li = document.createElement('li'), b = document.createElement('button'), n = m[k]||0;
+    if(!n) li.className='zero';
+    b.setAttribute('aria-pressed', String(sel===k));
+    b.append(iconFor(k));
+    const s = document.createElement('span'); s.textContent = label; b.append(s);
+    const c = document.createElement('span'); c.className='n'; c.textContent = n; b.append(c);
+    b.onclick = () => { sel = sel===k ? null : k; renderStats(); draw(); renderStrip(); };
+    li.append(b); ul.append(li);
+  }
+}
+const EXTRAS = 'When it loads, the map is flipped top–bottom (1 in 2) and left–right (1 in 2). From the 9th level of a game on, each level change also rolls for extras: “Find the Hidden Potion” (1 in 4) puts a random power potion on a free cell, one free cell may get poisoned cider (1 in 4, rolled separately), and either “Shots Now Hurt Other Players” or “Shots Now Stun Other Players” (1 in 4 each). In every level a timer starts at 384 frames and goes back to 384 when a shot hits, Magic is used or a player acts. If it runs down to 192 the connector pieces vanish, and at 0 every wall and door turns into an exit.';
+function renderMeta(){
+  $('num').textContent = cur; $('go').value = cur;
+  const tags = [];
+  let pick;
+  if(cur<=7){ tags.push('Fixed start level'); pick = `<b>Always level ${cur}</b> of a new game. Levels 1–7 are never mirrored and get no random extras.`; }
+  else if(SKIPPED.includes(cur)){ tags.push('Never played'); pick = `<b>Never picked.</b> When the shuffled order reaches level 33, 54, 81, 99 or 115, the game throws it away and picks a random level from 5–117 instead. The map is complete: one start, working exits and only known codes, and the code skips the five numbers with no other check, so nothing in the data explains it.`; }
+  else if(cur<=117){ tags.push('Shuffled pool'); pick = `<b>Shuffled:</b> a new game shuffles levels 8–117 (1024 random swaps) and plays them in that order after level 7, starting over every 110 levels. A level can also turn up at random in place of a skipped one. `+EXTRAS; }
+  else { tags.push('Treasure room'); pick = `<b>Treasure room:</b> chosen at random from 118–127. The first comes after level 11–14, then one every 4–7 levels. `+EXTRAS; }
+  const m = counts[cur-1];
+  const mon = ['ghost','grunt','demon','lobber','sorc','death'].reduce((a,k)=>a+(m[k]||0),0);
+  const gen = ['gghost','ggrunt','gdemon','globber','gsorc'].reduce((a,k)=>a+(m[k]||0),0);
+  $('meta').innerHTML = '';
+  for(const t of tags){ const s=document.createElement('span'); s.className='tag'+(t==='Never played'?' warn':''); s.textContent=t; $('meta').append(s); }
+  $('pick').innerHTML = pick;
+  const can = cur>7;
+  for(const id of ['fv','fh','froll']) $(id).disabled = !can;
+  $('fnote').textContent = can ? 'Each load has a 1 in 2 chance of either flip, so a level comes in four versions.' : 'Levels 1–7 are never mirrored.';
+  $('meta').append(`${mon} monsters, ${gen} generators · floor style ${(cur-1)%8+1}, wall style ${Math.floor((cur-1)/4)%6+1}`);
+}
+const strip = $('strip'), minis = [];
+function miniDraw(cv, L){
+  const x = cv.getContext('2d'), im = x.createImageData(32,32);
+  for(let i=0;i<1024;i++){
+    const v = L.cells[i];
+    let col = [236,230,218];
+    if(v>=22&&v<=40) col=[40,36,48]; else if(v>=41&&v<=56) col=[217,178,90]; else if(v>=57&&v<=59) col=[229,67,47];
+    im.data.set([...col,255], i*4);
+  }
+  for(const o of L.objs){ if(o.code>=32&&o.code<=46){ const i=o.r*32+o.c; im.data.set([140,60,200,255],i*4);} }
+  x.putImageData(im,0,0);
+}
+LV.forEach((L,i) => {
+  const b = document.createElement('button'), cv = document.createElement('canvas');
+  cv.width = cv.height = 32; miniDraw(cv, L);
+  const s = document.createElement('span'); s.textContent = i+1;
+  b.append(cv, s); b.setAttribute('aria-label', `Level ${i+1}`);
+  b.onclick = () => go(i+1);
+  strip.append(b); minis.push(b);
+});
+function renderStrip(){
+  strip.classList.toggle('filter', !!sel);
+  let hits = 0;
+  minis.forEach((b,i) => {
+    b.setAttribute('aria-current', String(i+1===cur));
+    const h = !!sel && (counts[i][sel]||0) > 0; b.classList.toggle('hit', h); if(h) hits++;
+  });
+  const lab = sel ? [...CAT,...CELLCAT].find(k=>k[0]===sel)[1] : null;
+  $('striph').textContent = sel ? `All levels · ${lab} on ${hits} of 127` : 'All levels';
+}
+function go(n, push=true){
+  cur = Math.max(1, Math.min(127, n|0)); pinned = null;
+  draw(); renderStats(); renderMeta(); renderStrip();
+  $('info').textContent = 'Hover over the map, or tap a cell, to see what is there.';
+  if(push && location.hash !== '#level-'+cur) history.replaceState(null, '', '#level-'+cur);
+}
+function describe(r, c, px, py){
+  const L = variant(cur);
+  // objects are 32 px sprites, so they reach past their 24 px cell; prefer the one whose corner is in this cell
+  const inside = o => px>=o.x && px<o.x+32 && py>=o.y && py<o.y+32;
+  const o = L.objs.find(o=>inside(o) && px<o.x+24 && py<o.y+24) || L.objs.find(inside);
+  const v = L.cells[r*32+c];
+  let t = `Row ${r+1}, column ${c+1}: `;
+  if(o && o.cat){ const k = CAT.find(k=>k[0]===o.cat); return [t, k[1], k[3](strength(o.code,o.cat)), o.cat]; }
+  if(o) return [t, 'Unused object code '+o.code, 'The game ignores it and leaves floor here.'];
+  const kind = v>=41&&v<=56 ? 'door' : v>=57&&v<=59 ? 'exit' : v>=60&&v<=62 ? 'tele' : v>=8&&v<=10 ? 'trap' : null;
+  return [t, '', cellText(v), kind];
+}
+// Traced: CODE 2 loads each GSND by name into a numbered slot, and these are the slots the game's PlaySound calls use
+// (exit 1, ghost hit 4, door 6, key 7, chest 8, food 9, lobber throw 10, Death touch 11, transporter 13, welcome 24)
+const SND = {treasure:'Chest', food:'Food', key:'key', door:'Door', trap:'Door', exit:'Exit', tele:'Transporter', ghost:'Ghost', lobber:'Lobber', death:'Death', start:'Welcome'};
+let audio = null;
+function showInfo(r,c,px,py){
+  const [a,b,d,kind] = describe(r,c,px,py), el = $('info'); el.textContent = a;
+  if(b){ const s=document.createElement('b'); s.textContent=b+'. '; el.append(s); }
+  el.append(d);
+  const name = SND[kind];
+  if(name && DATA.sounds[name]){
+    const btn = document.createElement('button'); btn.className='play'; btn.textContent = `▶ “${name}” sound`;
+    btn.onclick = () => { if(audio) audio.pause(); audio = new Audio(DATA.sounds[name]); audio.play(); };
+    el.append(btn);
+  }
+}
+function cellAt(e){
+  const rc = map.getBoundingClientRect();
+  const px = (e.clientX-rc.left)/rc.width*768, py = (e.clientY-rc.top)/rc.height*768;
+  return {r: Math.min(31, Math.floor(py/24)), c: Math.min(31, Math.floor(px/24)), px, py};
+}
+map.addEventListener('mousemove', e => { if(!pinned){ const p = cellAt(e); showInfo(p.r,p.c,p.px,p.py); } });
+map.addEventListener('click', e => { const p = cellAt(e); pinned = pinned && pinned.r===p.r && pinned.c===p.c ? null : p; showInfo(p.r,p.c,p.px,p.py); draw(); });
+function setFlip(v, h){
+  flipV = v; flipH = h; pinned = null;
+  $('fv').setAttribute('aria-pressed', String(v)); $('fh').setAttribute('aria-pressed', String(h));
+  draw();
+}
+$('fv').onclick = () => setFlip(!flipV, flipH);
+$('fh').onclick = () => setFlip(flipV, !flipH);
+$('froll').onclick = () => setFlip(Math.random()<.5, Math.random()<.5);
+$('prev').onclick = () => go(cur===1?127:cur-1);
+$('next').onclick = () => go(cur===127?1:cur+1);
+$('go').addEventListener('change', e => go(+e.target.value));
+document.addEventListener('keydown', e => {
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowLeft'){ e.preventDefault(); $('prev').click(); }
+  if(e.key==='ArrowRight'){ e.preventDefault(); $('next').click(); }
+});
+function view(z){
+  $('wrap').className = 'wrap ' + (z ? 'x2' : 'fit');
+  $('vfit').setAttribute('aria-pressed', String(!z)); $('v2').setAttribute('aria-pressed', String(z));
+}
+function setLook(l){
+  look = l; [tiles, sprites] = IMG[l];
+  document.body.classList.toggle('color', l==='color');
+  $('lcolor').setAttribute('aria-pressed', String(l==='color')); $('lbw').setAttribute('aria-pressed', String(l==='bw'));
+  try { localStorage.setItem('gauntlet-look', l); } catch(e) {}
+}
+$('lcolor').onclick = () => { setLook('color'); draw(); renderStats(); };
+$('lbw').onclick = () => { setLook('bw'); draw(); renderStats(); };
+$('vfit').onclick = () => view(false);
+$('v2').onclick = () => view(true);
+$('vobj').onclick = () => { showObj = !showObj; $('vobj').setAttribute('aria-pressed', String(showObj)); draw(); };
+const fromHash = () => { const m = /^#level-(\d+)$/.exec(location.hash); return m ? +m[1] : 1; };
+addEventListener('hashchange', () => go(fromHash(), false));
+let loaded = 0;
+const ready = () => { if(++loaded===4){ setLook(look); go(fromHash(), false); } };
+for(const im of [...IMG.bw, ...IMG.color]) im.onload = ready;
+IMG.bw[0].src = DATA.tiles; IMG.bw[1].src = DATA.sprites;
+IMG.color[0].src = DATA.ctiles; IMG.color[1].src = DATA.csprites;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+ "pF1": {"new": "pFrame", "what": "player animation frame: index into the hero SpriteSet [dir, frame]", "bw_same": true},
+ "pF2": {"new": "pDir", "what": "player facing direction mask (1 up, 2 right, 4 down, 8 left, diagonals ORed)", "bw_same": true},
+ "mState": {"new": "mFrame", "what": "monster animation frame: 0..3 walk cycle, 4 special-action pose, 5 melee pose", "bw_same": true},
+ "mTimer": {"new": "mAction", "what": "monster action: 1 walking, 2 special action (lobber throws, demon fires, sorcerer invisible), 3 melee", "bw_same": true}
+}

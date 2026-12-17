@@ -1,0 +1,6 @@
+colTable -21302 20 array[0..9] of integer
+gScrollX -21500 2 integer
+gScrollY -21502 2 integer
+gPlayers -23302 76 array[1..2] of PlayerRec
+gInvis1 -23818 2 integer
+gInvis2 -23820 2 integer

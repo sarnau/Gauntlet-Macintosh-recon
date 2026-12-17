@@ -1,0 +1,5466 @@
+{
+ "1": [
+  {
+   "seg": 1,
+   "start": 8590,
+   "link": 8594,
+   "end": 8832,
+   "frame": 32,
+   "P": 0,
+   "movem": false,
+   "jt": 1,
+   "calls": [
+    95,
+    36,
+    94,
+    32,
+    33,
+    33,
+    35,
+    95,
+    93,
+    32,
+    33,
+    33,
+    33,
+    35,
+    186,
+    45,
+    185,
+    46,
+    37
+   ],
+   "refs": [
+    93,
+    36,
+    185,
+    164,
+    169,
+    145,
+    129,
+    67,
+    59,
+    61
+   ],
+   "code_src": null,
+   "ident": null,
+   "name": "main",
+   "sig_src": null
+  }
+ ],
+ "2": [
+  {
+   "seg": 2,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 44,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    2,
+    13182
+   ],
+   "ident": [
+    2,
+    13182
+   ],
+   "name": "S02_337E",
+   "sig_src": [
+    2,
+    13182
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12,
+   "link": 12,
+   "end": 316,
+   "frame": 272,
+   "P": 8,
+   "movem": true,
+   "jt": 48,
+   "calls": [
+    30,
+    6,
+    8,
+    5,
+    7,
+    9,
+    10
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    4682
+   ],
+   "name": "LoadSoundSlot",
+   "sig_src": [
+    2,
+    4682
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 316,
+   "link": 316,
+   "end": 720,
+   "frame": 4,
+   "P": 10,
+   "movem": true,
+   "jt": 49,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    3864
+   ],
+   "name": "LoadMap",
+   "sig_src": null
+  },
+  {
+   "seg": 2,
+   "start": 720,
+   "link": 724,
+   "end": 1554,
+   "frame": 6,
+   "P": 4,
+   "movem": false,
+   "jt": 38,
+   "calls": [
+    9,
+    49,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    8796
+   ],
+   "name": "S02_225C",
+   "sig_src": [
+    2,
+    8796
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 1554,
+   "link": 1558,
+   "end": 2110,
+   "frame": 16,
+   "P": 2,
+   "movem": false,
+   "jt": 39,
+   "calls": [
+    9,
+    10
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    9846
+   ],
+   "name": "SelectFloorSet",
+   "sig_src": [
+    2,
+    9846
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 2110,
+   "link": 2114,
+   "end": 2578,
+   "frame": 16,
+   "P": 2,
+   "movem": false,
+   "jt": 40,
+   "calls": [
+    9,
+    10
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    10232
+   ],
+   "name": "SelectWallSet",
+   "sig_src": [
+    2,
+    10232
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 2578,
+   "link": 2582,
+   "end": 2634,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 47,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    12688
+   ],
+   "name": "AllocOffscreen",
+   "sig_src": [
+    2,
+    12688
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 2634,
+   "link": 2634,
+   "end": 3202,
+   "frame": 8,
+   "P": 0,
+   "movem": true,
+   "jt": 50,
+   "calls": [
+    47,
+    5
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    0
+   ],
+   "name": "InitGlobalsAndTileTable",
+   "sig_src": [
+    2,
+    0
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 3202,
+   "link": 3202,
+   "end": 5680,
+   "frame": 50,
+   "P": 0,
+   "movem": true,
+   "jt": 51,
+   "calls": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    11,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C02_0C82",
+   "sig_src": [
+    2,
+    0
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 5680,
+   "link": 5684,
+   "end": 6472,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 52,
+   "calls": [
+    9,
+    10,
+    9,
+    49,
+    9,
+    49,
+    9,
+    10,
+    9,
+    10,
+    9,
+    10,
+    9,
+    49,
+    9,
+    49,
+    9,
+    49,
+    9,
+    49,
+    9,
+    49,
+    9,
+    49
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    3948
+   ],
+   "name": "LoadMaps",
+   "sig_src": [
+    2,
+    3948
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 6472,
+   "link": 6476,
+   "end": 7216,
+   "frame": 520,
+   "P": 0,
+   "movem": false,
+   "jt": 53,
+   "calls": [
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    5,
+    7,
+    29,
+    31
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    4990
+   ],
+   "name": "LoadSounds",
+   "sig_src": [
+    2,
+    4990
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 7216,
+   "link": 7220,
+   "end": 8396,
+   "frame": 264,
+   "P": 4,
+   "movem": false,
+   "jt": 54,
+   "calls": [
+    5,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "refs": [],
+   "code_src": [
+    2,
+    10530
+   ],
+   "ident": [
+    2,
+    10530
+   ],
+   "name": "BuildSoundTask",
+   "sig_src": [
+    2,
+    10530
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 8396,
+   "link": 8396,
+   "end": 8622,
+   "frame": 10,
+   "P": 0,
+   "movem": true,
+   "jt": 55,
+   "calls": [
+    5,
+    54
+   ],
+   "refs": [],
+   "code_src": [
+    2,
+    11706
+   ],
+   "ident": [
+    2,
+    11706
+   ],
+   "name": "InstallSoundTask",
+   "sig_src": [
+    2,
+    11706
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 8622,
+   "link": 8622,
+   "end": 8698,
+   "frame": 2,
+   "P": 0,
+   "movem": true,
+   "jt": 45,
+   "calls": [
+    12,
+    15
+   ],
+   "refs": [],
+   "code_src": [
+    2,
+    11932
+   ],
+   "ident": [
+    2,
+    11932
+   ],
+   "name": "S02_2E9C",
+   "sig_src": [
+    2,
+    11932
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 8698,
+   "link": 8702,
+   "end": 8732,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 46,
+   "calls": [
+    13
+   ],
+   "refs": [],
+   "code_src": [
+    2,
+    12012
+   ],
+   "ident": [
+    2,
+    12012
+   ],
+   "name": "S02_2EEC",
+   "sig_src": [
+    2,
+    12012
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 8732,
+   "link": 8736,
+   "end": 11834,
+   "frame": 258,
+   "P": 0,
+   "movem": false,
+   "jt": 56,
+   "calls": [
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "refs": [],
+   "code_src": [
+    2,
+    5694
+   ],
+   "ident": [
+    2,
+    5694
+   ],
+   "name": "InitConstTables",
+   "sig_src": [
+    2,
+    5694
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 11834,
+   "link": 11838,
+   "end": 11874,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": null,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C02_2E3E",
+   "sig_src": null
+  },
+  {
+   "seg": 2,
+   "start": 11874,
+   "link": 11878,
+   "end": 12010,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 41,
+   "calls": [
+    9
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C02_2E66",
+   "sig_src": null
+  },
+  {
+   "seg": 2,
+   "start": 12010,
+   "link": 12014,
+   "end": 12052,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": null,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    2,
+    12294
+   ],
+   "ident": [
+    2,
+    12294
+   ],
+   "name": "S02_3006",
+   "sig_src": [
+    2,
+    12294
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12052,
+   "link": 12056,
+   "end": 12100,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 42,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    2,
+    12336
+   ],
+   "ident": [
+    2,
+    12336
+   ],
+   "name": "S02_3030",
+   "sig_src": [
+    2,
+    12336
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12100,
+   "link": 12100,
+   "end": 12462,
+   "frame": 74,
+   "P": 0,
+   "movem": true,
+   "jt": 43,
+   "calls": [
+    41,
+    5,
+    6
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    12726
+   ],
+   "name": "S02_31B6",
+   "sig_src": [
+    2,
+    12726
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12462,
+   "link": 12462,
+   "end": 12710,
+   "frame": 260,
+   "P": 0,
+   "movem": true,
+   "jt": 57,
+   "calls": [
+    5,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    12042
+   ],
+   "name": "MakeMouseTask",
+   "sig_src": [
+    2,
+    12042
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12710,
+   "link": 12714,
+   "end": 12752,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 58,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    2,
+    12880
+   ],
+   "ident": [
+    2,
+    12880
+   ],
+   "name": "SetUpMenus",
+   "sig_src": [
+    2,
+    12880
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12752,
+   "link": 12756,
+   "end": 12984,
+   "frame": 262,
+   "P": 0,
+   "movem": false,
+   "jt": 36,
+   "calls": [
+    21,
+    58,
+    50,
+    51,
+    52,
+    56,
+    53,
+    55,
+    57,
+    41,
+    30
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    12922
+   ],
+   "name": "S02_327A",
+   "sig_src": [
+    2,
+    12922
+   ]
+  },
+  {
+   "seg": 2,
+   "start": 12984,
+   "link": 12988,
+   "end": 13016,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 37,
+   "calls": [
+    13
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    2,
+    13142
+   ],
+   "name": "S02_3356",
+   "sig_src": [
+    2,
+    13142
+   ]
+  }
+ ],
+ "3": [
+  {
+   "seg": 3,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 60,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    3,
+    4
+   ],
+   "ident": [
+    3,
+    4
+   ],
+   "name": "LOADBLOC",
+   "sig_src": [
+    3,
+    4
+   ]
+  },
+  {
+   "seg": 3,
+   "start": 12,
+   "link": 16,
+   "end": 5768,
+   "frame": 4,
+   "P": 12,
+   "movem": false,
+   "jt": 59,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    3,
+    24
+   ],
+   "name": "DRAWBLOC",
+   "sig_src": null
+  }
+ ],
+ "4": [
+  {
+   "seg": 4,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 62,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    4,
+    4
+   ],
+   "ident": [
+    4,
+    4
+   ],
+   "name": "LOADSPRI",
+   "sig_src": [
+    4,
+    4
+   ]
+  },
+  {
+   "seg": 4,
+   "start": 12,
+   "link": 16,
+   "end": 9428,
+   "frame": 4,
+   "P": 12,
+   "movem": false,
+   "jt": 61,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    4,
+    24
+   ],
+   "name": "DRAWSPRI",
+   "sig_src": [
+    4,
+    24
+   ]
+  }
+ ],
+ "5": [
+  {
+   "seg": 5,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 82,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    5,
+    4
+   ],
+   "ident": [
+    5,
+    4
+   ],
+   "name": "LOADSCRO",
+   "sig_src": [
+    5,
+    4
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 12,
+   "link": 16,
+   "end": 54,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 83,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    2,
+    12294
+   ],
+   "ident": null,
+   "name": "C05_0010",
+   "sig_src": [
+    2,
+    12294
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 54,
+   "link": 58,
+   "end": 96,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 63,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    134
+   ],
+   "name": "COPYTOSC",
+   "sig_src": [
+    6,
+    24
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 96,
+   "link": 100,
+   "end": 652,
+   "frame": 16,
+   "P": 2,
+   "movem": false,
+   "jt": 64,
+   "calls": [
+    9,
+    10
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    244
+   ],
+   "name": "LOADFLOO",
+   "sig_src": [
+    6,
+    244
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 652,
+   "link": 656,
+   "end": 1120,
+   "frame": 16,
+   "P": 2,
+   "movem": false,
+   "jt": 65,
+   "calls": [
+    9,
+    10
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    606
+   ],
+   "name": "LOADWALL",
+   "sig_src": [
+    6,
+    606
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 1120,
+   "link": 1124,
+   "end": 1326,
+   "frame": 4,
+   "P": 0,
+   "movem": false,
+   "jt": 66,
+   "calls": [
+    61
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    1244
+   ],
+   "name": "SHOWPOIN",
+   "sig_src": [
+    6,
+    1244
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 1326,
+   "link": 1330,
+   "end": 1522,
+   "frame": 8,
+   "P": 0,
+   "movem": false,
+   "jt": 67,
+   "calls": [
+    59
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    1444
+   ],
+   "name": "DRAWSCRE",
+   "sig_src": [
+    6,
+    1444
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 1522,
+   "link": 1522,
+   "end": 2082,
+   "frame": 10,
+   "P": 0,
+   "movem": true,
+   "jt": 68,
+   "calls": [
+    61,
+    61,
+    61,
+    61
+   ],
+   "refs": [],
+   "code_src": [
+    6,
+    1636
+   ],
+   "ident": [
+    6,
+    1636
+   ],
+   "name": "REFRESHS",
+   "sig_src": [
+    6,
+    1636
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 2082,
+   "link": 2086,
+   "end": 2194,
+   "frame": 8,
+   "P": 6,
+   "movem": false,
+   "jt": 84,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    880
+   ],
+   "name": "ERASESPR",
+   "sig_src": null
+  },
+  {
+   "seg": 5,
+   "start": 2194,
+   "link": 2198,
+   "end": 2294,
+   "frame": 16,
+   "P": 8,
+   "movem": false,
+   "jt": 85,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C05_0896",
+   "sig_src": null
+  },
+  {
+   "seg": 5,
+   "start": 2294,
+   "link": 2298,
+   "end": 2394,
+   "frame": 16,
+   "P": 8,
+   "movem": false,
+   "jt": 86,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C05_08FA",
+   "sig_src": null
+  },
+  {
+   "seg": 5,
+   "start": 2394,
+   "link": 2398,
+   "end": 2488,
+   "frame": 12,
+   "P": 6,
+   "movem": false,
+   "jt": 87,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    6,
+    2208
+   ],
+   "ident": [
+    6,
+    2208
+   ],
+   "name": "Showpic",
+   "sig_src": [
+    6,
+    2208
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 2488,
+   "link": 2492,
+   "end": 2580,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 88,
+   "calls": [
+    27,
+    88,
+    28,
+    85
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C05_09BC",
+   "sig_src": null
+  },
+  {
+   "seg": 5,
+   "start": 2580,
+   "link": 2584,
+   "end": 2676,
+   "frame": 4,
+   "P": 8,
+   "movem": false,
+   "jt": 89,
+   "calls": [
+    28,
+    85,
+    27,
+    28,
+    85
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    2310
+   ],
+   "name": "DRAW2DIG",
+   "sig_src": [
+    6,
+    2310
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 2676,
+   "link": 2680,
+   "end": 2872,
+   "frame": 4,
+   "P": 8,
+   "movem": false,
+   "jt": 90,
+   "calls": [
+    28,
+    85,
+    27,
+    28,
+    85,
+    27,
+    28,
+    85,
+    27,
+    28,
+    85
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    2746
+   ],
+   "name": "DRAW4DIG",
+   "sig_src": [
+    6,
+    2746
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 2872,
+   "link": 2876,
+   "end": 3168,
+   "frame": 4,
+   "P": 8,
+   "movem": false,
+   "jt": 91,
+   "calls": [
+    28,
+    85,
+    27,
+    28,
+    85,
+    27,
+    28,
+    85,
+    27,
+    28,
+    85,
+    27,
+    28,
+    85,
+    27,
+    28,
+    85
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    3658
+   ],
+   "name": "DRAW6DIG",
+   "sig_src": [
+    6,
+    3658
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3168,
+   "link": 3172,
+   "end": 3260,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 69,
+   "calls": [
+    91,
+    90,
+    91,
+    90
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    5026
+   ],
+   "name": "DRAWSCOR",
+   "sig_src": [
+    6,
+    5026
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3260,
+   "link": 3264,
+   "end": 3306,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 70,
+   "calls": [
+    89
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    5118
+   ],
+   "name": "DRAWCLOC",
+   "sig_src": [
+    6,
+    5118
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3306,
+   "link": 3310,
+   "end": 3402,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 71,
+   "calls": [
+    72,
+    87,
+    89,
+    90
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    5596
+   ],
+   "name": "DRAWCODE",
+   "sig_src": null
+  },
+  {
+   "seg": 5,
+   "start": 3402,
+   "link": 3406,
+   "end": 3446,
+   "frame": 8,
+   "P": 0,
+   "movem": false,
+   "jt": 72,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C05_0D4E",
+   "sig_src": null
+  },
+  {
+   "seg": 5,
+   "start": 3446,
+   "link": 3450,
+   "end": 3486,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 73,
+   "calls": [
+    84,
+    84
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    1412
+   ],
+   "name": "HIDEPOIN",
+   "sig_src": [
+    6,
+    1412
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3486,
+   "link": 3490,
+   "end": 3732,
+   "frame": 4,
+   "P": 6,
+   "movem": false,
+   "jt": 77,
+   "calls": [
+    86,
+    86,
+    85
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    7198
+   ],
+   "name": "DRAWITEM",
+   "sig_src": [
+    6,
+    7198
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3732,
+   "link": 3736,
+   "end": 3948,
+   "frame": 4,
+   "P": 6,
+   "movem": false,
+   "jt": 78,
+   "calls": [
+    84,
+    84,
+    84
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    8852
+   ],
+   "name": "ERASEITE",
+   "sig_src": [
+    6,
+    8852
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3948,
+   "link": 3952,
+   "end": 3960,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": null,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    6,
+    4
+   ],
+   "ident": [
+    6,
+    4
+   ],
+   "name": "LOADSCRE",
+   "sig_src": [
+    6,
+    4
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 3960,
+   "link": 3964,
+   "end": 4396,
+   "frame": 526,
+   "P": 2,
+   "movem": false,
+   "jt": 74,
+   "calls": [
+    4,
+    29,
+    31,
+    30,
+    30,
+    30,
+    30,
+    63
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    5658
+   ],
+   "name": "INTROSCR",
+   "sig_src": [
+    6,
+    5658
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 4396,
+   "link": 4400,
+   "end": 4828,
+   "frame": 270,
+   "P": 0,
+   "movem": false,
+   "jt": 75,
+   "calls": [
+    30,
+    30,
+    30,
+    30,
+    30,
+    63
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    6210
+   ],
+   "name": "Tlintro",
+   "sig_src": [
+    6,
+    6210
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 4828,
+   "link": 4832,
+   "end": 5318,
+   "frame": 782,
+   "P": 0,
+   "movem": false,
+   "jt": 76,
+   "calls": [
+    4,
+    4,
+    29,
+    31,
+    31,
+    31,
+    30,
+    30,
+    4,
+    4,
+    29,
+    31,
+    31,
+    31,
+    30,
+    30,
+    63
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    6676
+   ],
+   "name": "Tlafter",
+   "sig_src": [
+    6,
+    6676
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 5318,
+   "link": 5322,
+   "end": 5794,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 92,
+   "calls": [
+    87,
+    87,
+    87,
+    87,
+    77,
+    77,
+    77,
+    87,
+    87,
+    87,
+    77,
+    77,
+    77,
+    63
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    10178
+   ],
+   "name": "SPLASHSC",
+   "sig_src": [
+    6,
+    10178
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 5794,
+   "link": 5798,
+   "end": 5830,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 79,
+   "calls": [
+    92
+   ],
+   "refs": [],
+   "code_src": [
+    6,
+    10788
+   ],
+   "ident": [
+    6,
+    10788
+   ],
+   "name": "ACTIVEEN",
+   "sig_src": [
+    6,
+    10788
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 5830,
+   "link": 5834,
+   "end": 5896,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 80,
+   "calls": [
+    83
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    6,
+    10832
+   ],
+   "name": "ACTIVEEX",
+   "sig_src": [
+    6,
+    10832
+   ]
+  },
+  {
+   "seg": 5,
+   "start": 5896,
+   "link": 5900,
+   "end": 5944,
+   "frame": 4,
+   "P": 0,
+   "movem": false,
+   "jt": 81,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C05_170C",
+   "sig_src": [
+    6,
+    134
+   ]
+  }
+ ],
+ "6": [
+  {
+   "seg": 6,
+   "start": 0,
+   "link": 4,
+   "end": 16,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 95,
+   "calls": [
+    44
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    1156
+   ],
+   "ident": [
+    7,
+    1156
+   ],
+   "name": "S07_0484",
+   "sig_src": [
+    7,
+    1156
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 16,
+   "link": 20,
+   "end": 84,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 96,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    26
+   ],
+   "ident": [
+    7,
+    26
+   ],
+   "name": "S07_001A",
+   "sig_src": [
+    7,
+    26
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 84,
+   "link": 88,
+   "end": 168,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 97,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    94
+   ],
+   "ident": [
+    7,
+    94
+   ],
+   "name": "S07_005E",
+   "sig_src": [
+    7,
+    94
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 168,
+   "link": 172,
+   "end": 252,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 98,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    178
+   ],
+   "ident": [
+    7,
+    178
+   ],
+   "name": "S07_00B2",
+   "sig_src": [
+    7,
+    178
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 252,
+   "link": 256,
+   "end": 316,
+   "frame": 2,
+   "P": 4,
+   "movem": false,
+   "jt": 99,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    262
+   ],
+   "ident": [
+    7,
+    262
+   ],
+   "name": "S07_0106",
+   "sig_src": [
+    7,
+    262
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 316,
+   "link": 316,
+   "end": 770,
+   "frame": 282,
+   "P": 0,
+   "movem": true,
+   "jt": 100,
+   "calls": [
+    41,
+    45,
+    9,
+    8,
+    46
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    322
+   ],
+   "name": "S07_0142",
+   "sig_src": [
+    7,
+    322
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 770,
+   "link": 774,
+   "end": 1144,
+   "frame": 302,
+   "P": 0,
+   "movem": false,
+   "jt": 94,
+   "calls": [
+    43,
+    45,
+    9,
+    8,
+    42,
+    46
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    776
+   ],
+   "name": "S07_0308",
+   "sig_src": [
+    7,
+    776
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 1144,
+   "link": 1148,
+   "end": 1204,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 101,
+   "calls": [
+    41
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    1172
+   ],
+   "name": "S07_0494",
+   "sig_src": [
+    7,
+    1172
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 1204,
+   "link": 1208,
+   "end": 1612,
+   "frame": 64,
+   "P": 0,
+   "movem": false,
+   "jt": 102,
+   "calls": [
+    41,
+    99,
+    98,
+    98,
+    98,
+    98,
+    98,
+    98,
+    32,
+    34,
+    35,
+    101
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    1228
+   ],
+   "name": "S07_04CC",
+   "sig_src": [
+    7,
+    1228
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 1612,
+   "link": 1616,
+   "end": 1918,
+   "frame": 4,
+   "P": 4,
+   "movem": false,
+   "jt": 104,
+   "calls": [
+    97,
+    98,
+    98,
+    98,
+    98,
+    97,
+    97,
+    98,
+    98,
+    98,
+    98,
+    97
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    1640
+   ],
+   "ident": [
+    7,
+    1640
+   ],
+   "name": "S07_0668",
+   "sig_src": [
+    7,
+    1640
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 1918,
+   "link": 1922,
+   "end": 2620,
+   "frame": 64,
+   "P": 0,
+   "movem": false,
+   "jt": 103,
+   "calls": [
+    41,
+    99,
+    104,
+    98,
+    98,
+    104,
+    32,
+    34,
+    35,
+    102
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    1946
+   ],
+   "name": "S07_079A",
+   "sig_src": [
+    7,
+    1946
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 2620,
+   "link": 2624,
+   "end": 2996,
+   "frame": 2,
+   "P": 4,
+   "movem": false,
+   "jt": 106,
+   "calls": [
+    97,
+    97,
+    97,
+    98,
+    98,
+    98,
+    98,
+    97,
+    97,
+    97,
+    97,
+    98,
+    98,
+    98,
+    98,
+    97
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    2706
+   ],
+   "ident": [
+    7,
+    2706
+   ],
+   "name": "S07_0A92",
+   "sig_src": [
+    7,
+    2706
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 2996,
+   "link": 2996,
+   "end": 3944,
+   "frame": 98,
+   "P": 0,
+   "movem": true,
+   "jt": 105,
+   "calls": [
+    41,
+    99,
+    106,
+    98,
+    98,
+    106,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    103
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    3078
+   ],
+   "name": "S07_0C06",
+   "sig_src": [
+    7,
+    3078
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 3944,
+   "link": 3948,
+   "end": 4016,
+   "frame": 2,
+   "P": 4,
+   "movem": false,
+   "jt": 107,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    4022
+   ],
+   "ident": [
+    7,
+    4022
+   ],
+   "name": "SwapLevelOrder",
+   "sig_src": [
+    7,
+    4022
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 4016,
+   "link": 4020,
+   "end": 5840,
+   "frame": 256,
+   "P": 2,
+   "movem": false,
+   "jt": 108,
+   "calls": [
+    38,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    4094
+   ],
+   "ident": [
+    7,
+    4094
+   ],
+   "name": "InitPlayerClass",
+   "sig_src": [
+    7,
+    4094
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 5840,
+   "link": 5844,
+   "end": 6234,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": 109,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    5918
+   ],
+   "ident": [
+    7,
+    5918
+   ],
+   "name": "S07_171E",
+   "sig_src": [
+    7,
+    5918
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 6234,
+   "link": 6238,
+   "end": 6658,
+   "frame": 32,
+   "P": 4,
+   "movem": false,
+   "jt": 110,
+   "calls": [
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    35
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    6312
+   ],
+   "ident": [
+    7,
+    6312
+   ],
+   "name": "S07_18A8",
+   "sig_src": [
+    7,
+    6312
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 6658,
+   "link": 6658,
+   "end": 6710,
+   "frame": 0,
+   "P": 2,
+   "movem": true,
+   "jt": 111,
+   "calls": [
+    109
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    6732
+   ],
+   "ident": [
+    7,
+    6732
+   ],
+   "name": "S07_1A4C",
+   "sig_src": [
+    7,
+    6732
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 6710,
+   "link": 6714,
+   "end": 7352,
+   "frame": 36,
+   "P": 2,
+   "movem": false,
+   "jt": 112,
+   "calls": [
+    109,
+    32,
+    34,
+    35,
+    111,
+    32,
+    34,
+    35,
+    111,
+    32,
+    34,
+    35,
+    111,
+    32,
+    34,
+    35,
+    111,
+    109
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    6788
+   ],
+   "ident": [
+    7,
+    6788
+   ],
+   "name": "S07_1A84",
+   "sig_src": [
+    7,
+    6788
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 7352,
+   "link": 7352,
+   "end": 8110,
+   "frame": 38,
+   "P": 2,
+   "movem": true,
+   "jt": 113,
+   "calls": [
+    110,
+    32,
+    34,
+    35,
+    111,
+    32,
+    34,
+    35,
+    111,
+    32,
+    34,
+    35,
+    111,
+    32,
+    34,
+    35,
+    111,
+    109
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    7426
+   ],
+   "name": "S07_1D02",
+   "sig_src": [
+    7,
+    7426
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 8110,
+   "link": 8110,
+   "end": 8374,
+   "frame": 2,
+   "P": 0,
+   "movem": true,
+   "jt": 114,
+   "calls": [
+    96,
+    108,
+    112,
+    113,
+    108,
+    112,
+    113
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    8184
+   ],
+   "ident": [
+    7,
+    8184
+   ],
+   "name": "Resurrect",
+   "sig_src": [
+    7,
+    8184
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 8374,
+   "link": 8374,
+   "end": 8666,
+   "frame": 4,
+   "P": 0,
+   "movem": true,
+   "jt": 115,
+   "calls": [
+    96,
+    108,
+    108,
+    107
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    8448
+   ],
+   "ident": [
+    7,
+    8448
+   ],
+   "name": "InitNewGame",
+   "sig_src": [
+    7,
+    8448
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 8666,
+   "link": 8670,
+   "end": 8804,
+   "frame": 36,
+   "P": 12,
+   "movem": false,
+   "jt": 117,
+   "calls": [
+    18,
+    32,
+    33,
+    35,
+    17
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    8744
+   ],
+   "ident": [
+    7,
+    8744
+   ],
+   "name": "S07_2228",
+   "sig_src": [
+    7,
+    8744
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 8804,
+   "link": 8808,
+   "end": 10168,
+   "frame": 394,
+   "P": 0,
+   "movem": false,
+   "jt": 116,
+   "calls": [
+    96,
+    3,
+    42,
+    30,
+    16,
+    32,
+    33,
+    35,
+    25,
+    32,
+    33,
+    35,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    117,
+    17,
+    32,
+    33,
+    35,
+    38,
+    38,
+    39,
+    40
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    8882
+   ],
+   "name": "LoadGame",
+   "sig_src": [
+    7,
+    8882
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 10168,
+   "link": 10172,
+   "end": 10236,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 118,
+   "calls": [
+    41
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    10242
+   ],
+   "name": "S07_2802",
+   "sig_src": [
+    7,
+    10242
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 10236,
+   "link": 10240,
+   "end": 10374,
+   "frame": 36,
+   "P": 12,
+   "movem": false,
+   "jt": 120,
+   "calls": [
+    19,
+    32,
+    33,
+    35,
+    17
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    10312
+   ],
+   "name": "S07_2848",
+   "sig_src": [
+    7,
+    10312
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 10374,
+   "link": 10378,
+   "end": 11756,
+   "frame": 374,
+   "P": 0,
+   "movem": false,
+   "jt": 119,
+   "calls": [
+    2,
+    42,
+    30,
+    22,
+    20,
+    118,
+    22,
+    24,
+    32,
+    33,
+    33,
+    35,
+    23,
+    32,
+    33,
+    35,
+    16,
+    32,
+    33,
+    35,
+    25,
+    32,
+    33,
+    35,
+    17,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    17,
+    22,
+    32,
+    33,
+    33,
+    35
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    10450
+   ],
+   "name": "SaveGame",
+   "sig_src": [
+    7,
+    10450
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 11756,
+   "link": 11760,
+   "end": 12100,
+   "frame": 264,
+   "P": 4,
+   "movem": false,
+   "jt": 121,
+   "calls": [
+    100,
+    94,
+    47,
+    114,
+    115,
+    116,
+    119,
+    105,
+    103,
+    102,
+    101
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    11828
+   ],
+   "name": "S07_2E34",
+   "sig_src": [
+    7,
+    11828
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 12100,
+   "link": 12104,
+   "end": 12170,
+   "frame": 18,
+   "P": 4,
+   "movem": false,
+   "jt": 122,
+   "calls": [
+    121
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    12148
+   ],
+   "ident": [
+    7,
+    12148
+   ],
+   "name": "S07_2F74",
+   "sig_src": [
+    7,
+    12148
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 12170,
+   "link": 12174,
+   "end": 12294,
+   "frame": 28,
+   "P": 4,
+   "movem": false,
+   "jt": 123,
+   "calls": [
+    121
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    12218
+   ],
+   "name": "S07_2FBA",
+   "sig_src": [
+    7,
+    12218
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 12294,
+   "link": 12298,
+   "end": 12386,
+   "frame": 24,
+   "P": 4,
+   "movem": false,
+   "jt": 124,
+   "calls": [
+    41,
+    42
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    12346
+   ],
+   "name": "S07_303A",
+   "sig_src": [
+    7,
+    12346
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 12386,
+   "link": 12390,
+   "end": 12460,
+   "frame": 22,
+   "P": 4,
+   "movem": false,
+   "jt": 125,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    7,
+    12466
+   ],
+   "ident": [
+    7,
+    12466
+   ],
+   "name": "S07_30B2",
+   "sig_src": [
+    7,
+    12466
+   ]
+  },
+  {
+   "seg": 6,
+   "start": 12460,
+   "link": 12464,
+   "end": 12658,
+   "frame": 150,
+   "P": 0,
+   "movem": false,
+   "jt": 93,
+   "calls": [
+    123,
+    122,
+    125,
+    124,
+    96,
+    41
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    7,
+    12540
+   ],
+   "name": "S07_30FC",
+   "sig_src": [
+    7,
+    12540
+   ]
+  }
+ ],
+ "7": [
+  {
+   "seg": 7,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 142,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    4
+   ],
+   "ident": [
+    8,
+    4
+   ],
+   "name": "S08_0004",
+   "sig_src": [
+    8,
+    4
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 12,
+   "link": 16,
+   "end": 180,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 126,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    16
+   ],
+   "ident": [
+    8,
+    16
+   ],
+   "name": "IsArea2x2Free",
+   "sig_src": [
+    8,
+    16
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 180,
+   "link": 184,
+   "end": 574,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": 127,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    184
+   ],
+   "ident": [
+    8,
+    184
+   ],
+   "name": "PlaceCollisionObject",
+   "sig_src": [
+    8,
+    184
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 574,
+   "link": 578,
+   "end": 3728,
+   "frame": 0,
+   "P": 12,
+   "movem": false,
+   "jt": 128,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    578
+   ],
+   "ident": [
+    8,
+    578
+   ],
+   "name": "MoveActor",
+   "sig_src": [
+    8,
+    578
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 3728,
+   "link": 3732,
+   "end": 4362,
+   "frame": 36,
+   "P": 4,
+   "movem": false,
+   "jt": 143,
+   "calls": [
+    127,
+    32,
+    34,
+    35,
+    136,
+    32,
+    34,
+    35,
+    136,
+    32,
+    34,
+    35,
+    136,
+    32,
+    34,
+    35,
+    136,
+    127
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    8,
+    3732
+   ],
+   "name": "S08_0E94",
+   "sig_src": [
+    8,
+    3732
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 4362,
+   "link": 4362,
+   "end": 4662,
+   "frame": 2,
+   "P": 2,
+   "movem": true,
+   "jt": 129,
+   "calls": [
+    139,
+    69,
+    143,
+    143,
+    143
+   ],
+   "refs": [],
+   "code_src": [
+    8,
+    4398
+   ],
+   "ident": [
+    8,
+    4398
+   ],
+   "name": "PlayerDies",
+   "sig_src": [
+    8,
+    4398
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 4662,
+   "link": 4662,
+   "end": 4918,
+   "frame": 0,
+   "P": 6,
+   "movem": true,
+   "jt": 130,
+   "calls": [
+    139,
+    141
+   ],
+   "refs": [],
+   "code_src": [
+    8,
+    4698
+   ],
+   "ident": [
+    8,
+    4698
+   ],
+   "name": "DamagePlayer",
+   "sig_src": [
+    8,
+    4698
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 4918,
+   "link": 4918,
+   "end": 5050,
+   "frame": 2,
+   "P": 12,
+   "movem": true,
+   "jt": 131,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    4954
+   ],
+   "ident": [
+    8,
+    4954
+   ],
+   "name": "LaunchProjectile",
+   "sig_src": [
+    8,
+    4954
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 5050,
+   "link": 5054,
+   "end": 5130,
+   "frame": 4,
+   "P": 4,
+   "movem": false,
+   "jt": 132,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    5090
+   ],
+   "ident": [
+    8,
+    5090
+   ],
+   "name": "S08_13E2",
+   "sig_src": [
+    8,
+    5090
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 5130,
+   "link": 5134,
+   "end": 5248,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 144,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    5170
+   ],
+   "ident": [
+    8,
+    5170
+   ],
+   "name": "S08_1432",
+   "sig_src": [
+    8,
+    5170
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 5248,
+   "link": 5252,
+   "end": 5546,
+   "frame": 2,
+   "P": 6,
+   "movem": false,
+   "jt": null,
+   "calls": [
+    144,
+    144
+   ],
+   "refs": [],
+   "code_src": [
+    8,
+    5288
+   ],
+   "ident": [
+    8,
+    5288
+   ],
+   "name": "S08_14A8",
+   "sig_src": [
+    8,
+    5288
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 5546,
+   "link": 5550,
+   "end": 5878,
+   "frame": 34,
+   "P": 4,
+   "movem": false,
+   "jt": 133,
+   "calls": [
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    59
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    8,
+    5586
+   ],
+   "name": "SetFloorShadow",
+   "sig_src": [
+    8,
+    5586
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 5878,
+   "link": 5882,
+   "end": 5906,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 134,
+   "calls": [
+    127
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    8,
+    5910
+   ],
+   "name": "S08_1716",
+   "sig_src": [
+    8,
+    5910
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 5906,
+   "link": 5910,
+   "end": 6192,
+   "frame": 34,
+   "P": 4,
+   "movem": false,
+   "jt": 135,
+   "calls": [
+    32,
+    34,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    134,
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    8,
+    5950
+   ],
+   "ident": [
+    8,
+    5950
+   ],
+   "name": "HitGenerator",
+   "sig_src": [
+    8,
+    5950
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 6192,
+   "link": 6192,
+   "end": 6244,
+   "frame": 0,
+   "P": 2,
+   "movem": true,
+   "jt": 136,
+   "calls": [
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    7,
+    6732
+   ],
+   "ident": [
+    8,
+    6232
+   ],
+   "name": "KillMonster",
+   "sig_src": [
+    7,
+    6732
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 6244,
+   "link": 6244,
+   "end": 6318,
+   "frame": 0,
+   "P": 2,
+   "movem": true,
+   "jt": 137,
+   "calls": [
+    136
+   ],
+   "refs": [],
+   "code_src": [
+    8,
+    6296
+   ],
+   "ident": [
+    8,
+    6296
+   ],
+   "name": "MeleeHitMonster",
+   "sig_src": [
+    8,
+    6296
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 6318,
+   "link": 6318,
+   "end": 6496,
+   "frame": 2,
+   "P": 8,
+   "movem": true,
+   "jt": 138,
+   "calls": [
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    8,
+    6370
+   ],
+   "ident": [
+    8,
+    6370
+   ],
+   "name": "SpawnMonster",
+   "sig_src": [
+    8,
+    6370
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 6496,
+   "link": 6500,
+   "end": 6594,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 139,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    6552
+   ],
+   "ident": [
+    8,
+    6552
+   ],
+   "name": "PlaySound",
+   "sig_src": [
+    8,
+    6552
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 6594,
+   "link": 6598,
+   "end": 6672,
+   "frame": 0,
+   "P": 4,
+   "movem": false,
+   "jt": 141,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    8,
+    6650
+   ],
+   "ident": [
+    8,
+    6650
+   ],
+   "name": "S08_19FA",
+   "sig_src": [
+    8,
+    6650
+   ]
+  },
+  {
+   "seg": 7,
+   "start": 6672,
+   "link": 6676,
+   "end": 6746,
+   "frame": 6,
+   "P": 0,
+   "movem": false,
+   "jt": 140,
+   "calls": [
+    139,
+    139
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    8,
+    6728
+   ],
+   "name": "S08_1A48",
+   "sig_src": [
+    8,
+    6728
+   ]
+  }
+ ],
+ "8": [
+  {
+   "seg": 8,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 147,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    9,
+    4
+   ],
+   "ident": [
+    9,
+    4
+   ],
+   "name": "S09_0004",
+   "sig_src": [
+    9,
+    4
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 12,
+   "link": 16,
+   "end": 110,
+   "frame": 8,
+   "P": 6,
+   "movem": false,
+   "jt": 148,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    9,
+    16
+   ],
+   "ident": [
+    9,
+    16
+   ],
+   "name": "GetLevelByte",
+   "sig_src": [
+    9,
+    16
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 110,
+   "link": 114,
+   "end": 722,
+   "frame": 6,
+   "P": 6,
+   "movem": false,
+   "jt": 150,
+   "calls": [
+    127,
+    127,
+    127,
+    127,
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    114
+   ],
+   "ident": [
+    9,
+    114
+   ],
+   "name": "WallStream_Step",
+   "sig_src": [
+    9,
+    114
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 722,
+   "link": 726,
+   "end": 1248,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 151,
+   "calls": [
+    127,
+    127,
+    127,
+    127,
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    726
+   ],
+   "ident": [
+    9,
+    726
+   ],
+   "name": "WallStream_Goto",
+   "sig_src": [
+    9,
+    726
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 1248,
+   "link": 1252,
+   "end": 1890,
+   "frame": 280,
+   "P": 6,
+   "movem": false,
+   "jt": 149,
+   "calls": [
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    148,
+    148,
+    148,
+    148,
+    150,
+    151,
+    150,
+    150,
+    150,
+    151,
+    151,
+    151,
+    150
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    1252
+   ],
+   "ident": [
+    9,
+    1252
+   ],
+   "name": "DecodeWallStream",
+   "sig_src": [
+    9,
+    1252
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 1890,
+   "link": 1894,
+   "end": 1992,
+   "frame": 2,
+   "P": 6,
+   "movem": false,
+   "jt": 153,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    9,
+    1894
+   ],
+   "ident": [
+    9,
+    1894
+   ],
+   "name": "SkipCells",
+   "sig_src": [
+    9,
+    1894
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 1992,
+   "link": 1996,
+   "end": 3702,
+   "frame": 0,
+   "P": 6,
+   "movem": false,
+   "jt": 154,
+   "calls": [
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    138,
+    138,
+    138,
+    138,
+    138,
+    138
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    1996
+   ],
+   "ident": [
+    9,
+    1996
+   ],
+   "name": "PlaceObjectCode",
+   "sig_src": [
+    9,
+    1996
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 3702,
+   "link": 3706,
+   "end": 3820,
+   "frame": 0,
+   "P": 8,
+   "movem": false,
+   "jt": 155,
+   "calls": [
+    154,
+    154
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    3706
+   ],
+   "ident": [
+    9,
+    3706
+   ],
+   "name": "PlaceRun",
+   "sig_src": [
+    9,
+    3706
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 3820,
+   "link": 3824,
+   "end": 4148,
+   "frame": 276,
+   "P": 8,
+   "movem": false,
+   "jt": 152,
+   "calls": [
+    29,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    148,
+    148,
+    154,
+    153,
+    154,
+    155
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    3824
+   ],
+   "ident": [
+    9,
+    3824
+   ],
+   "name": "DecodeObjectStream",
+   "sig_src": [
+    9,
+    3824
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 4148,
+   "link": 4152,
+   "end": 4252,
+   "frame": 32,
+   "P": 8,
+   "movem": false,
+   "jt": 157,
+   "calls": [
+    32,
+    34,
+    34,
+    35
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    4152
+   ],
+   "ident": [
+    9,
+    4152
+   ],
+   "name": "IsWallOrDoorCell",
+   "sig_src": [
+    9,
+    4152
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 4252,
+   "link": 4256,
+   "end": 4644,
+   "frame": 36,
+   "P": 0,
+   "movem": false,
+   "jt": 156,
+   "calls": [
+    32,
+    34,
+    34,
+    35,
+    157,
+    157
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    4256
+   ],
+   "ident": [
+    9,
+    4256
+   ],
+   "name": "AutoTileWallsDoors",
+   "sig_src": [
+    9,
+    4256
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 4644,
+   "link": 4648,
+   "end": 4732,
+   "frame": 32,
+   "P": 8,
+   "movem": false,
+   "jt": 159,
+   "calls": [
+    32,
+    34,
+    35
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    4648
+   ],
+   "ident": [
+    9,
+    4648
+   ],
+   "name": "IsConnectorCell",
+   "sig_src": [
+    9,
+    4648
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 4732,
+   "link": 4736,
+   "end": 5376,
+   "frame": 38,
+   "P": 0,
+   "movem": false,
+   "jt": 158,
+   "calls": [
+    32,
+    34,
+    35,
+    159,
+    159,
+    159,
+    159
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    4736
+   ],
+   "ident": [
+    9,
+    4736
+   ],
+   "name": "AutoTileConnectors",
+   "sig_src": [
+    9,
+    4736
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 5376,
+   "link": 5380,
+   "end": 5762,
+   "frame": 14,
+   "P": 0,
+   "movem": false,
+   "jt": 160,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    9,
+    5380
+   ],
+   "ident": [
+    9,
+    5380
+   ],
+   "name": "MirrorMapA",
+   "sig_src": [
+    9,
+    5380
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 5762,
+   "link": 5766,
+   "end": 6148,
+   "frame": 14,
+   "P": 0,
+   "movem": false,
+   "jt": 161,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    9,
+    5766
+   ],
+   "ident": [
+    9,
+    5766
+   ],
+   "name": "MirrorMapB",
+   "sig_src": [
+    9,
+    5766
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 6148,
+   "link": 6152,
+   "end": 6244,
+   "frame": 338,
+   "P": 0,
+   "movem": false,
+   "jt": 162,
+   "calls": [
+    30,
+    14
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": null,
+   "name": "C08_1808",
+   "sig_src": null
+  },
+  {
+   "seg": 8,
+   "start": 6244,
+   "link": 6248,
+   "end": 7292,
+   "frame": 318,
+   "P": 2,
+   "movem": false,
+   "jt": 163,
+   "calls": [
+    162,
+    25,
+    5,
+    18,
+    148,
+    149,
+    127,
+    148,
+    152,
+    127,
+    127,
+    160,
+    161,
+    127,
+    127,
+    156,
+    32,
+    34,
+    35,
+    133,
+    158,
+    17
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    9,
+    6152
+   ],
+   "name": "LoadLevel",
+   "sig_src": [
+    9,
+    6152
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 7292,
+   "link": 7292,
+   "end": 8116,
+   "frame": 338,
+   "P": 2,
+   "movem": true,
+   "jt": 145,
+   "calls": [
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    34,
+    35,
+    163,
+    64,
+    65,
+    127,
+    126,
+    127,
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    7230
+   ],
+   "ident": [
+    9,
+    7230
+   ],
+   "name": "PickNextLevel",
+   "sig_src": [
+    9,
+    7230
+   ]
+  },
+  {
+   "seg": 8,
+   "start": 8116,
+   "link": 8116,
+   "end": 8708,
+   "frame": 274,
+   "P": 0,
+   "movem": true,
+   "jt": 146,
+   "calls": [
+    163,
+    127,
+    126,
+    127,
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    9,
+    8054
+   ],
+   "ident": [
+    9,
+    8054
+   ],
+   "name": "LoadTreasureRoom",
+   "sig_src": [
+    9,
+    8054
+   ]
+  }
+ ],
+ "9": [
+  {
+   "seg": 9,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 165,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    10,
+    4
+   ],
+   "ident": [
+    10,
+    4
+   ],
+   "name": "S10_0004",
+   "sig_src": [
+    10,
+    4
+   ]
+  },
+  {
+   "seg": 9,
+   "start": 12,
+   "link": 12,
+   "end": 428,
+   "frame": 10,
+   "P": 4,
+   "movem": true,
+   "jt": 166,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    10,
+    12
+   ],
+   "ident": [
+    10,
+    12
+   ],
+   "name": "ChooseDirToNearestPlayer",
+   "sig_src": [
+    10,
+    12
+   ]
+  },
+  {
+   "seg": 9,
+   "start": 428,
+   "link": 428,
+   "end": 1364,
+   "frame": 36,
+   "P": 4,
+   "movem": true,
+   "jt": 167,
+   "calls": [
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    128,
+    130,
+    136,
+    139,
+    130,
+    136,
+    139
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    10,
+    428
+   ],
+   "name": "MonsterStepChase",
+   "sig_src": [
+    10,
+    428
+   ]
+  },
+  {
+   "seg": 9,
+   "start": 1364,
+   "link": 1364,
+   "end": 2076,
+   "frame": 36,
+   "P": 4,
+   "movem": true,
+   "jt": 168,
+   "calls": [
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    128
+   ],
+   "refs": [],
+   "code_src": [
+    10,
+    1364
+   ],
+   "ident": [
+    10,
+    1364
+   ],
+   "name": "MonsterStepFlee",
+   "sig_src": [
+    10,
+    1364
+   ]
+  },
+  {
+   "seg": 9,
+   "start": 2076,
+   "link": 2076,
+   "end": 3734,
+   "frame": 62,
+   "P": 0,
+   "movem": true,
+   "jt": 164,
+   "calls": [
+    32,
+    34,
+    35,
+    126,
+    127,
+    131,
+    131,
+    139,
+    131,
+    130,
+    139,
+    166,
+    168,
+    166,
+    168,
+    166,
+    167,
+    166,
+    167,
+    127,
+    166,
+    167,
+    166,
+    167,
+    166,
+    167,
+    166,
+    167
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    10,
+    2076
+   ],
+   "name": "UpdateMonsters",
+   "sig_src": [
+    10,
+    2076
+   ]
+  }
+ ],
+ "10": [
+  {
+   "seg": 10,
+   "start": 0,
+   "link": 4,
+   "end": 12,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 173,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    11,
+    4
+   ],
+   "ident": [
+    11,
+    4
+   ],
+   "name": "S11_0004",
+   "sig_src": [
+    11,
+    4
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 12,
+   "link": 16,
+   "end": 396,
+   "frame": 32,
+   "P": 8,
+   "movem": false,
+   "jt": 175,
+   "calls": [
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    133,
+    127,
+    175,
+    175,
+    175,
+    175,
+    32,
+    34,
+    35,
+    133,
+    127
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    16
+   ],
+   "ident": [
+    11,
+    16
+   ],
+   "name": "OpenDoorCell",
+   "sig_src": [
+    11,
+    16
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 396,
+   "link": 400,
+   "end": 604,
+   "frame": 32,
+   "P": 6,
+   "movem": false,
+   "jt": 174,
+   "calls": [
+    139,
+    78,
+    32,
+    34,
+    35,
+    175
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    400
+   ],
+   "ident": [
+    11,
+    400
+   ],
+   "name": "OpenDoorWithKey",
+   "sig_src": [
+    11,
+    400
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 604,
+   "link": 608,
+   "end": 916,
+   "frame": 4,
+   "P": 0,
+   "movem": false,
+   "jt": 171,
+   "calls": [
+    139,
+    133,
+    127,
+    133,
+    127,
+    59
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    608
+   ],
+   "name": "IdleRemoveConnectors",
+   "sig_src": [
+    11,
+    608
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 916,
+   "link": 920,
+   "end": 1150,
+   "frame": 36,
+   "P": 0,
+   "movem": false,
+   "jt": 172,
+   "calls": [
+    139,
+    32,
+    34,
+    35,
+    59,
+    127
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    876
+   ],
+   "name": "IdleWallsToExits",
+   "sig_src": [
+    11,
+    876
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 1150,
+   "link": 1154,
+   "end": 2350,
+   "frame": 38,
+   "P": 0,
+   "movem": false,
+   "jt": 176,
+   "calls": [
+    139,
+    32,
+    34,
+    35,
+    133,
+    127,
+    32,
+    34,
+    35,
+    59,
+    59,
+    59,
+    59,
+    133,
+    127,
+    32,
+    34,
+    35,
+    133,
+    32,
+    34,
+    35,
+    133,
+    32,
+    34,
+    35,
+    133
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    1102
+   ],
+   "name": "TrapOpensDoors",
+   "sig_src": [
+    11,
+    1102
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 2350,
+   "link": 2350,
+   "end": 2910,
+   "frame": 44,
+   "P": 4,
+   "movem": true,
+   "jt": 170,
+   "calls": [
+    139,
+    32,
+    34,
+    35,
+    136,
+    136,
+    32,
+    34,
+    35,
+    135,
+    67
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    2266
+   ],
+   "ident": [
+    11,
+    2266
+   ],
+   "name": "MagicBlast",
+   "sig_src": [
+    11,
+    2266
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 2910,
+   "link": 2914,
+   "end": 3036,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 177,
+   "calls": [
+    170,
+    78
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    2830
+   ],
+   "ident": [
+    11,
+    2830
+   ],
+   "name": "UseMagicPotion",
+   "sig_src": [
+    11,
+    2830
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 3036,
+   "link": 3040,
+   "end": 3494,
+   "frame": 34,
+   "P": 6,
+   "movem": false,
+   "jt": null,
+   "calls": [
+    32,
+    34,
+    34,
+    35,
+    32,
+    34,
+    34,
+    35,
+    32,
+    34,
+    34,
+    35
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    2956
+   ],
+   "ident": [
+    11,
+    2956
+   ],
+   "name": "ProbeForTarget",
+   "sig_src": [
+    11,
+    2956
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 3494,
+   "link": 3494,
+   "end": 4778,
+   "frame": 132,
+   "P": 16,
+   "movem": true,
+   "jt": 178,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    3410
+   ],
+   "name": "ReadControls",
+   "sig_src": [
+    11,
+    3410
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 4778,
+   "link": 4778,
+   "end": 5040,
+   "frame": 2,
+   "P": 4,
+   "movem": true,
+   "jt": 180,
+   "calls": [
+    78
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    4686
+   ],
+   "ident": [
+    11,
+    4686
+   ],
+   "name": "PoisonRemovePower",
+   "sig_src": [
+    11,
+    4686
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 5040,
+   "link": 5040,
+   "end": 6238,
+   "frame": 4,
+   "P": 6,
+   "movem": true,
+   "jt": 179,
+   "calls": [
+    127,
+    139,
+    127,
+    130,
+    180,
+    139,
+    127,
+    139,
+    127,
+    139,
+    77,
+    127,
+    139,
+    77,
+    127,
+    139,
+    77,
+    127,
+    139,
+    77,
+    127,
+    139
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    4948
+   ],
+   "name": "PickupItem",
+   "sig_src": [
+    11,
+    4948
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 6238,
+   "link": 6238,
+   "end": 6382,
+   "frame": 0,
+   "P": 4,
+   "movem": true,
+   "jt": 181,
+   "calls": [
+    136
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    6562
+   ],
+   "ident": [
+    11,
+    6562
+   ],
+   "name": "TelefragMonster",
+   "sig_src": [
+    11,
+    6562
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 6382,
+   "link": 6382,
+   "end": 8066,
+   "frame": 152,
+   "P": 6,
+   "movem": true,
+   "jt": 182,
+   "calls": [
+    32,
+    34,
+    35,
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    34,
+    35,
+    132,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    32,
+    34,
+    35,
+    181,
+    32,
+    34,
+    35,
+    181,
+    32,
+    34,
+    35,
+    181,
+    32,
+    34,
+    35,
+    181,
+    127,
+    127,
+    139
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    6706
+   ],
+   "name": "UseTransporter",
+   "sig_src": [
+    11,
+    6706
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 8066,
+   "link": 8066,
+   "end": 8390,
+   "frame": 4,
+   "P": 6,
+   "movem": true,
+   "jt": 183,
+   "calls": [
+    127,
+    127,
+    139,
+    176,
+    182
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    8390
+   ],
+   "ident": [
+    11,
+    8390
+   ],
+   "name": "StepOnSpecialCell",
+   "sig_src": [
+    11,
+    8390
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 8390,
+   "link": 8390,
+   "end": 10502,
+   "frame": 44,
+   "P": 6,
+   "movem": true,
+   "jt": 184,
+   "calls": [
+    127,
+    32,
+    34,
+    35,
+    137,
+    137,
+    131,
+    32,
+    34,
+    35,
+    135,
+    139,
+    128,
+    128,
+    128,
+    128,
+    132,
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    35,
+    130,
+    136,
+    139,
+    32,
+    33,
+    33,
+    35,
+    179,
+    183,
+    174,
+    128
+   ],
+   "refs": [],
+   "code_src": [
+    11,
+    8714
+   ],
+   "ident": [
+    11,
+    8714
+   ],
+   "name": "UpdatePlayer",
+   "sig_src": [
+    11,
+    8714
+   ]
+  },
+  {
+   "seg": 10,
+   "start": 10502,
+   "link": 10502,
+   "end": 11188,
+   "frame": 206,
+   "P": 0,
+   "movem": true,
+   "jt": 169,
+   "calls": [
+    178,
+    178,
+    184,
+    184,
+    32,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    35,
+    177,
+    184,
+    184,
+    32,
+    33,
+    33,
+    35,
+    32,
+    33,
+    33,
+    35,
+    177
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    11,
+    10826
+   ],
+   "name": "S11_2A4A",
+   "sig_src": [
+    11,
+    10826
+   ]
+  }
+ ],
+ "11": [
+  {
+   "seg": 11,
+   "start": 0,
+   "link": 4,
+   "end": 40,
+   "frame": 0,
+   "P": 0,
+   "movem": false,
+   "jt": 186,
+   "calls": [
+    62,
+    60,
+    82,
+    142,
+    165,
+    147,
+    173
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    12,
+    4
+   ],
+   "name": "S12_0004",
+   "sig_src": [
+    12,
+    4
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 40,
+   "link": 44,
+   "end": 82,
+   "frame": 0,
+   "P": 2,
+   "movem": false,
+   "jt": 187,
+   "calls": [],
+   "refs": [],
+   "code_src": [
+    12,
+    936
+   ],
+   "ident": [
+    12,
+    936
+   ],
+   "name": "S12_03A8",
+   "sig_src": [
+    12,
+    936
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 82,
+   "link": 82,
+   "end": 3186,
+   "frame": 56,
+   "P": 0,
+   "movem": true,
+   "jt": 188,
+   "calls": [
+    132,
+    32,
+    34,
+    35,
+    136,
+    135,
+    135,
+    127,
+    141,
+    127,
+    170,
+    133,
+    127,
+    32,
+    34,
+    35,
+    133,
+    32,
+    34,
+    35,
+    133,
+    32,
+    34,
+    35,
+    133,
+    130,
+    187,
+    130,
+    139,
+    32,
+    34,
+    35,
+    130,
+    130,
+    139,
+    32,
+    34,
+    35,
+    132,
+    137,
+    135,
+    127,
+    127,
+    133,
+    127,
+    32,
+    34,
+    35,
+    133,
+    32,
+    34,
+    35,
+    133,
+    32,
+    34,
+    35,
+    133,
+    130,
+    139
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    12,
+    974
+   ],
+   "name": "MoveShots",
+   "sig_src": [
+    12,
+    974
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 3186,
+   "link": 3190,
+   "end": 3710,
+   "frame": 8,
+   "P": 0,
+   "movem": false,
+   "jt": 189,
+   "calls": [],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    12,
+    48
+   ],
+   "name": "S12_0030",
+   "sig_src": [
+    12,
+    48
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 3710,
+   "link": 3714,
+   "end": 4062,
+   "frame": 40,
+   "P": 6,
+   "movem": false,
+   "jt": 190,
+   "calls": [
+    32,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    33,
+    35,
+    126,
+    138
+   ],
+   "refs": [],
+   "code_src": [
+    12,
+    584
+   ],
+   "ident": [
+    12,
+    584
+   ],
+   "name": "GeneratorSpawn",
+   "sig_src": [
+    12,
+    584
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 4062,
+   "link": 4062,
+   "end": 4290,
+   "frame": 6,
+   "P": 0,
+   "movem": true,
+   "jt": 191,
+   "calls": [
+    9,
+    8,
+    139
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    12,
+    4942
+   ],
+   "name": "S12_134E",
+   "sig_src": [
+    12,
+    4942
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 4290,
+   "link": 4294,
+   "end": 4336,
+   "frame": 2,
+   "P": 0,
+   "movem": false,
+   "jt": 192,
+   "calls": [
+    13,
+    12
+   ],
+   "refs": [],
+   "code_src": [
+    12,
+    5174
+   ],
+   "ident": [
+    12,
+    5174
+   ],
+   "name": "S12_1436",
+   "sig_src": [
+    12,
+    5174
+   ]
+  },
+  {
+   "seg": 11,
+   "start": 4336,
+   "link": 4336,
+   "end": 7238,
+   "frame": 318,
+   "P": 0,
+   "movem": true,
+   "jt": 185,
+   "calls": [
+    79,
+    32,
+    33,
+    33,
+    33,
+    33,
+    35,
+    72,
+    75,
+    146,
+    191,
+    71,
+    74,
+    145,
+    191,
+    71,
+    74,
+    145,
+    191,
+    71,
+    67,
+    68,
+    63,
+    32,
+    33,
+    33,
+    35,
+    141,
+    140,
+    140,
+    141,
+    140,
+    140,
+    192,
+    28,
+    130,
+    139,
+    130,
+    139,
+    189,
+    129,
+    129,
+    67,
+    164,
+    188,
+    169,
+    28,
+    127,
+    61,
+    61,
+    190,
+    61,
+    59,
+    59,
+    61,
+    61,
+    61,
+    61,
+    61,
+    66,
+    139,
+    70,
+    171,
+    172,
+    69,
+    81,
+    140,
+    67,
+    68,
+    63,
+    73,
+    76,
+    80
+   ],
+   "refs": [],
+   "code_src": null,
+   "ident": [
+    12,
+    5216
+   ],
+   "name": "GameLoop",
+   "sig_src": [
+    12,
+    5216
+   ]
+  }
+ ]
+}

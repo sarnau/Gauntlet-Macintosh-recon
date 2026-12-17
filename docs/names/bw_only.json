@@ -1,0 +1,4 @@
+{
+ "S07_0004": {"new": "RedrawWindowAndMenus", "what": "Hide the cursor, restore the saved window image, redraw the menu bar, show the cursor; called when a help dialog closes with Done", "bw_same": true},
+ "S07_0A62": {"new": "DisableInGameItems", "what": "Dead code: disable File items Resume, Resurrect and Save Game; passes the literal 2 instead of GetMHandle(2), so it would fail if called", "bw_same": true}
+}

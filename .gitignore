@@ -1,0 +1,15 @@
+# build outputs and emulator slots (tools/build_gauntlet.sh --make-slots recreates the slots)
+/build/
+# Apple ROM and emulator run files: not ours to distribute; disk1.dsk holds System + Turbo Pascal
+/tools/mvm/vMac.ROM
+/tools/mvm/disk1.dsk
+/tools/mvm/job.script
+*.ROM
+# Python
+/.venv/
+__pycache__/
+*.pyc
+# Ghidra lock files and macOS clutter
+Gauntlet.lock
+Gauntlet.lock~
+.DS_Store
