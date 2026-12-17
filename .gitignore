@@ -16,3 +16,4 @@ Gauntlet.lock~
 # level renders: tools/render_levels.py and render_levels_color.py recreate them
 /images/levels/level_*.png
 /images/levels_color/level_*.png
+Gauntlet.rep/**/tmp*.ps
