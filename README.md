@@ -36,9 +36,9 @@ original disk's. How this is checked is described under [Proof](#proof).
 
 Requirements:
 
-- **Python 3 venv** at `.venv` with `machfs`, `macresources` and `pillow`:
-  `python3 -m venv .venv && .venv/bin/pip install machfs macresources pillow numpy` (numpy is only
-  for the sprite browser, level viewer and Color level renders).
+- **Python 3 venv** at `.venv` with `machfs`, `macresources`, `pillow` and `numpy`; every tool runs
+  with `.venv/bin/python`: `python3 -m venv .venv && .venv/bin/pip install machfs macresources pillow numpy`
+  (numpy is only needed for the sprite browser, the level viewer and the level renders).
 - **vasm** (Motorola syntax, `vasmm68k_mot`), at `~/.local/bin/vasmm68k_mot` or wherever `$VASM`
   points.
 - **A Mac Plus ROM**, saved as `tools/mvm/vMac.ROM`. It is not included.
