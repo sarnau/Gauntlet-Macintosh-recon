@@ -18,6 +18,15 @@
 ;                    monsters 64 ghost 72 grunt 80 demon 88 lobber 96 sorcerer (+0..2 = strength 1-3), 104 Death
 ; tail               hex bytes after the object stream that the game never reads (leftover memory)
 ;
+; map                a level drawn instead of commands (`levels.py tomap levels.txt N` converts level N);
+;                    the encoder writes commands that the game reads back as exactly this map
+;   legend c code    character c stands for object code (one line each; the fixed ones need none)
+;   32 rows of 32    . floor  # wall  D door  E exit (wall pen)  % = connectors
+;                    T treasure  F f food  P p potion  A amulet  K key  @ start (exactly once)
+;                    X exit  4 exit to 4  8 exit to 8  ^ trap  < transporter  ( breakable wall  Z Death
+;                    The top row must be wall; a left column of wall becomes the left border.
+;                    A level in map form gets new commands, so `Level Data` no longer matches the disk.
+;
 ; grid: # wall, D door, E exit, % = connectors, T treasure, F f food, P potion, A amulet, K key, G generator,
 ;       m monster, Z Death, @ start, X 4 8 exits, ^ trap, < transporter, ( breakable wall, ? not handled
 ; Level 31: LoadLevel clears cell 18,2 after the walls (a fix in the code, not in the data).
