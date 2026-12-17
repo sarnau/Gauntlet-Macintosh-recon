@@ -105,7 +105,7 @@ The fields were renamed in both builds; both stayed identical.
 | `S09_0004` | `LoadLevelSeg` | both | Empty; called by PreloadSegments so the Segment Loader reads Color CODE 8 (level loader) |
 | `S10_0004` | `LoadMonsterSeg` | both | Empty; called by PreloadSegments so the Segment Loader reads Color CODE 9 (monster AI) |
 | `S11_0004` | `LoadPlayerSeg` | both | Empty; called by PreloadSegments so the Segment Loader reads Color CODE 10 (input, pickups, players) |
-| `S11_2A4A` | `MovePlayers` | both | Once per frame: GetKeys, Esc/` to menu, read each player's controls, move both players (unless stunned), use magic potions |
+| `S11_2A4A` | `MovePlayers` | both | Once per frame: GetKeys, Esc or backquote to menu, read each player's controls, move both players (unless stunned), use magic potions |
 | `S12_0004` | `PreloadSegments` | both | Call the empty LOAD* / Load*Seg procedures so the drawing and game segments are in memory before play |
 | `S12_0030` | `ScrollToPlayers` | both | Scroll the view by up to 2 cells towards the living player or the midpoint of both |
 | `S12_03A8` | `StunPlayer` | both | Freeze a player for 30 frames (hit by the other player's shot under 'Shots Now Stun') |
