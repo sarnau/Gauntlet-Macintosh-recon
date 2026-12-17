@@ -11,6 +11,22 @@ No placeholders are left in either source. The last seven were all B&W-only:
 | `g4FC9`, `g4FCA`, `g4FCE` | part of `g_DirVectors: array[0..12] of Point` | Not globals. The skeleton generator took CODE 11's `lea -20430/-20426/-20425(A5)` for globals, but those are `gShots[player].sPos/.sDir/.sStep` (the base of `gShots[0]` plus the field offset, before the index is added). The bytes at A5-20430..-20425, first declared as the gap `x4FCE` (with `x4FFA` below it), are the last entries of `g_DirVectors`: `InitConstTables` fills 52 bytes, 13 points, one per direction mask 0..12 |
 | `g5E16`, `g5E18` | `gMousePt.h`, `gMousePt.v` | Already merged into `gMousePt: Point` earlier; the old names survived only in comments |
 
+## Padding in the globals
+
+The sources declared the bytes between known globals as `xNNNN` padding (A5−$NNNN). No instruction of
+either original reads or writes any of them as data; the only accesses inside two of them are
+`lea`s of the element-0 base of the 1-based array next to them, which Turbo computes and then indexes.
+Comparing the two builds' layouts sorted them out (both builds still identical afterwards):
+
+| Padding | Now | Why |
+|---|---|---|
+| B&W `x5406`, `x5CF4`, `x5D14`, `x5E54`; Color `x5502`, `x5DF0`, `x5E10`, `x603A` | removed | Alignment: each follows a byte variable at an odd address and precedes a word-aligned one, so Turbo inserts the byte by itself (docs/TURBO_RULES.md 2.6) |
+| B&W `x5E19` | `gMouseDir: SignedByte` | Declared but unused in B&W: the byte right after `gMousePt`, where Color keeps its mouse direction |
+| Color `x5D82` | `gOldSoundVol: integer` | Declared but unused in Color: B&W's start-up sound volume, at the same place (B&W A5−23686, shifted by Color's −252); Color no longer calls GetSoundVol/SetSoundVol |
+| Color `x6046` | `gDirectScreen: SignedByte` | Declared but unused in Color: B&W's direct-screen flag, again just before `gSpeechFirst`; with its alignment byte it fills the 2 bytes |
+| B&W `x01C2` (4 bytes), `x5E26` (10); Color `x614C` (256, the size of a `Str255`) | kept | Unreferenced and with no counterpart in the other build, so what they were cannot be told |
+| B&W `x509C`, Color `x5198` (4 bytes) | kept | Unreferenced; they are exactly where `gDirProbes[0, 0]` would be, the base Turbo uses to index `gDirProbes[0..12, 1..3]`, but no code touches the bytes themselves |
+
 ## Record fields
 
 | Record | Old | New | Meaning |

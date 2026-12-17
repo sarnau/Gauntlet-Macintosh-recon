@@ -122,7 +122,7 @@ python3 tools/globpad.py spec.txt   # VAR section that puts globals at exact A5 
   - records, arrays and strings (string[n] is n+1 bytes), even when their size is odd
 - **Fields inside records:** these follow the same rules.
 - **Below-A5 size:** CODE 0's below-A5 size is the total, rounded up to even.
-- **Gauntlet:** the referenced global nearest A5 is the level-order table at A5-448. If nothing unreferenced sits above it, it is the first declared variable, 242 bytes at -448..-207.
+- **Gauntlet:** the first declared global is the level-order table `array[1..120] of integer` at A5-446..-207 in B&W (its element-0 base, A5-448, is the address the code uses); 4 unreferenced bytes follow at -450..-447. The single-byte padding Turbo inserts before word-aligned globals needs no declaration (both builds stay identical without it).
 - **Placing a global at a known offset:** use `tools/globpad.py` to generate padding arrays, as `m10a` does.
 
 ### 2.7 Units (`unit1`)

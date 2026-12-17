@@ -50,7 +50,7 @@ type
 
 var
   gLevelOrder: array[1..120] of integer;  { A5-446, known extent }
-  x01C2: array[0..3] of SignedByte;
+  x01C2: array[0..3] of SignedByte;        { A5-450: unreferenced (gone in Color) }
   gMap: array[0..31, 0..31] of SignedByte;  { A5-1474, known extent }
   gCollision: packed array[0..95, 0..95] of 0..255;  { A5-10690 }
   gPointerPic: array[0..12] of longint;     { A5-10742: 'PointerMaps' frames by direction mask }
@@ -67,7 +67,7 @@ var
   gShots: array[1..16] of ShotRec;  { A5-20424, known extent }
   g_DirVectors: array[0..12] of Point;  { A5-20476: step per direction mask (0..12), (0,0) if none }
   gDirProbes: array[0..12, 1..3] of DirProbe;  { A5-20632: 3 cells ahead per direction; origin A5-20636 }
-  x509C: array[0..3] of SignedByte;
+  x509C: array[0..3] of SignedByte;        { A5-20636: unreferenced; where gDirProbes[0, 0] would be }
   g_CellToPixel: array[0..43] of integer;  { A5-20724 }
   gPixelToCell: array[0..95] of integer;           { A5-20916: i div 3 (pixel -> cell) }
   gColTable: array[-96..192] of integer;  { A5-21494, origin A5-21302 }
@@ -77,7 +77,6 @@ var
   gLeftWall: boolean;  { A5-21504 }
   gFrameCount: longint;  { A5-21508: frame counter }
   gState: SignedByte;  { A5-21509: b28 }
-  x5406: SignedByte;
   g_TilePtrByCell: array[0..64] of longint; { A5-21770: tile bitmaps (72 bytes each) }
   gHeroPic: array[1..2] of SpriteSet;       { A5-22498: players' hero frames }
   gHeroShd: array[1..2] of SpriteSet;       { A5-23226: players' hero masks }
@@ -93,7 +92,6 @@ var
   gSoundVBL: VBLTask;                       { A5-23780: sound mixing VBL task }
   gMouseVBL: VBLTask;                       { A5-23794: mouse pinning VBL task }
   gInTreasureRoom: SignedByte;  { A5-23795: b8, a2 }
-  x5CF4: SignedByte;
   gNextTreasureLevel: integer;  { A5-23798: w3, a2 }
   gP1Treasure: integer;  { A5-23800: w6, a2 }
   gP2Treasure: integer;  { A5-23802: w6, a2 }
@@ -114,14 +112,13 @@ var
   gHiddenPotion: SignedByte;  { A5-23824: b10, a2 }
   g_OnScreenMonsterCount: integer;  { A5-23826: w6 }
   gTwoPlayers: SignedByte;  { A5-23827: b17 }
-  x5D14: SignedByte;
   gSaveName: Str255;                        { A5-24084: default saved-game name }
   gMousePt: Point;                          { A5-24088: v = old g5E18, h = old g5E16 }
-  x5E19: SignedByte;
+  gMouseDir: SignedByte;                    { A5-24089: unused here; the Color build's mouse direction }
   gP1Controls: SignedByte;  { A5-24090: b24, a2 }
   gP2Controls: SignedByte;  { A5-24091: b23, a2 }
   gShowPointer: SignedByte;  { A5-24092: b10 }
-  x5E26: array[0..9] of SignedByte;
+  x5E26: array[0..9] of SignedByte;        { A5-24102: unreferenced (gone in Color) }
   gTreasureClock: integer;  { A5-24104: w5 }
   gVRefNum: integer;                           { A5-24106: start-up volume }
   gWindow: WindowPtr;                       { A5-24110: the game window }
@@ -130,7 +127,6 @@ var
   gOffBits: BitMap;                         { A5-24132: offscreen BitMap }
   gScreenBits: BitMap;                      { A5-24146: copy of the window's portBits }
   gDirectScreen: SignedByte;                { A5-24147: 1 = window at (0,0) on a 512-pixel screen }
-  x5E54: SignedByte;
   gSpeechFirst: integer;  { A5-24150: w6 }
   gSpeechNext: integer;  { A5-24152: w8 }
 

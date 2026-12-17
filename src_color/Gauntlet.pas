@@ -72,7 +72,7 @@ var
   gLevelOrder: array[1..120] of integer;  { A5-20676 (B&W A5-446) }
   g_DirVectors: array[0..12] of Point;  { A5-20728 (B&W A5-20476): step per direction mask (0..12) }
   gDirProbes: array[0..12, 1..3] of DirProbe;  { A5-20884 (B&W A5-20632) }
-  x5198: array[0..3] of SignedByte;
+  x5198: array[0..3] of SignedByte;  { A5-20888: unreferenced; where gDirProbes[0, 0] would be }
   g_CellToPixel: array[0..43] of integer;  { A5-20976 (B&W A5-20724) }
   gPixelToCell: array[0..95] of integer;  { A5-21168 (B&W A5-20916) }
   gColTable: array[-96..192] of integer;  { A5-21746 (B&W A5-21494) }
@@ -82,7 +82,6 @@ var
   gLeftWall: boolean;  { A5-21756 (B&W A5-21504) }
   gFrameCount: longint;  { A5-21760 (B&W A5-21508) }
   gState: SignedByte;  { A5-21761 (B&W A5-21509) }
-  x5502: SignedByte;
   g_TilePtrByCell: array[0..64] of longint;  { A5-22022 (B&W A5-21770) }
   gHeroPic: array[1..2] of SpriteSet;  { A5-22750 (B&W A5-22498) }
   gHeroShd: array[1..2] of SpriteSet;  { A5-23478 (B&W A5-23226) }
@@ -93,12 +92,11 @@ var
   gSoundLen: array[0..30] of longint;  { A5-23928 (B&W A5-23676) }
   gCurSound: longint;  { A5-23932 (B&W A5-23680) }
   gCurPrio: longint;  { A5-23936 (B&W A5-23684) }
-  x5D82: array[0..1] of SignedByte;
+  gOldSoundVol: integer;  { A5-23938 (B&W A5-23686): declared, unused in Color }
   gSoundPB: ParamBlockRec;  { A5-24018 (B&W A5-23766) }
   gSoundVBL: VBLTask;  { A5-24032 (B&W A5-23780) }
   gMouseVBL: VBLTask;  { A5-24046 (B&W A5-23794) }
   gInTreasureRoom: SignedByte;  { A5-24047 (B&W A5-23795) }
-  x5DF0: SignedByte;
   gNextTreasureLevel: integer;  { A5-24050 (B&W A5-23798) }
   gP1Treasure: integer;  { A5-24052 (B&W A5-23800) }
   gP2Treasure: integer;  { A5-24054 (B&W A5-23802) }
@@ -119,7 +117,6 @@ var
   gHiddenPotion: SignedByte;  { A5-24076 (B&W A5-23824) }
   g_OnScreenMonsterCount: integer;  { A5-24078 (B&W A5-23826) }
   gTwoPlayers: SignedByte;  { A5-24079 (B&W A5-23827) }
-  x5E10: SignedByte;
   gMousePt: Point;  { A5-24084 (B&W A5-24088) }
   gMouseDir: SignedByte;  { A5-24085: b1; Color only }
   gP1Controls: SignedByte;  { A5-24086 (B&W A5-24090) }
@@ -132,14 +129,13 @@ var
   gGlyphPort: CGrafPort;  { A5-24628: Color only, opened with OpenCPort }
   gWindow: WindowPtr;  { A5-24632 (B&W A5-24110) }
   gPaletteID: SignedByte;  { A5-24633: b4; Color only }
-  x603A: SignedByte;
   gWindowRect: Rect;                        { A5-24642: the window's bounds; Color only }
   gVRefNum: integer;  { A5-24644 (B&W A5-24106) }
-  x6046: array[0..1] of SignedByte;
+  gDirectScreen: SignedByte;  { A5-24645 (B&W A5-24147): declared, unused in Color }
   gSpeechFirst: integer;  { A5-24648 (B&W A5-24150) }
   gSpeechNext: integer;  { A5-24650 (B&W A5-24152) }
   gTreasureClock: integer;  { A5-24652 (B&W A5-24104) }
-  x614C: array[0..255] of SignedByte;
+  x614C: array[0..255] of SignedByte;  { A5-24908: unreferenced, the size of a Str255 }
 
 {$I seg02.inc}
 {$I seg03.inc}

@@ -299,7 +299,7 @@ CODE 0 is identical except for the JT *offsets*, which follow once every procedu
   - `gSaveName: Str255` moved to the top (A5−462..−207), replacing `gLevelOrder` + 4 bytes: everything from `gMap` to `gShots` moves by −12.
   - `gLevelOrder` (240 bytes) moved below `gShots` (A5−20676): everything from `g_DirVectors` to `g5D13` moves by −252.
   - The tail is new: `gMousePt`, `gMouseDir` and the control bytes (+4), five 108-byte colour ports at A5−24196 (`gScreenPort`), −24304 (`gOffPort`, the offscreen; B&W `gOffBits` is its `portBits`), −24412 (`gScaleSrcPort`), −24520 (`gScaleDstPort`), −24628 (`gGlyphPort`), all opened with `OpenCPort`, then `gWindow` (−24632), `gPaletteID`, `gWindowRect` (8 bytes), `gVRefNum` (−24644), `gSpeechFirst` (−24648), `gSpeechNext` (−24650), `gTreasureClock` (−24652) and 256 unreferenced bytes at the bottom.
-  - Gone: `gOldSoundVol`, `gOffscreen`, `gScreenBase`, `gScreenBits`, `gDirectScreen`.
+  - Gone: `gOffscreen`, `gScreenBase`, `gScreenBits`. `gOldSoundVol` (A5−23938) and `gDirectScreen` (A5−24645) are still declared but unused (see the padding table in `docs/NAMES.md`).
   - New, referenced only by Color code: the entries marked "Color only" in `src_color/Gauntlet.pas`, all named (`docs/NAMES.md`).
 - **Segments:** `{$S Seg02}`..`{$S Seg11}` in that order. Color CODE 5 = B&W CODE 5 + 6 in one segment: `LOADSCRO` first, `Scroll` gone, and B&W CODE 6's empty `LOADSCRE` survives as a dead procedure at $0F6C. The JT order is reproduced by the generated forward declarations (identical in every segment).
 - **`$D`:** `{$D-}` everywhere; the Color build has no MacsBug names (also not in CODE 3–5).
