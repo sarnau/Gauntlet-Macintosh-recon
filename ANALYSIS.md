@@ -362,8 +362,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
 - **`disk_images/`:** the original flux captures `Gauntlet - Disk 1.a2r` and `Gauntlet - Disk 2.a2r`, and `disk1.dsk`, `disk2.dsk` decoded from them (raw 819,200‑byte images) plus `.tags` (12‑byte sector tags).
 - **`macbinary/`:** each file as MacBinary II (`tools/extract_disks.py` writes it and `resources/` from `disk_images/`).
 - **`resources/`:** every resource dumped raw (`TYPE_ID.bin`).
-- **`images/`:**
-  - `bw/` and `color/`: every sprite and tile sheet.
+- **`images/`:** (every sprite and tile sheet is in `src/rsrc/` and `src_color/rsrc/` as PNG)
   - `sprites_comparison.png`: the B&W and Color character sprites side by side; `level_010_bw_vs_color.png`: level 10 in both graphics sets.
 - **`sounds/`:** all GSND sounds as WAV.
 - **`data/`:** the other files of the disks: `Gauntlet.snds.r` (the sound file, compiled by `tools/rez.py` from `sounds/*.wav`), `levels.txt` (the levels, compiled by `tools/levels.py`), and `disk1.json`/`disk2.json` (volume, Finder information, leftover memory). `tools/mkdisk.py` builds both floppies from them and the built applications, and compares every file with the original disks; `build_gauntlet.sh` runs it last.
@@ -376,7 +375,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
   - `a2r2dsk.py`: A2R flux → GCR → .dsk, with a PLL.
   - `extract_disks.py`: .dsk → `macbinary/` and `resources/` (both reproduced byte for byte).
   - `rsrc.py`: MacBinary and resource‑fork parser.
-  - The renderers and `gsnd2wav.py`.
+  - The level renderers, `render_color.py` (reads `CLUT 1000`) and `gsnd2wav.py`.
   - `levels.py`: `Level Data` ↔ `data/levels.txt` (see §4).
   - `art.py`: `maps` and PICT resources ↔ PNG (see §3); `rez.py derez` uses it to write `rsrc/`.
   - `disasm/`: the disassembler scripts. `dis.py <dir of CODE_n.bin> <out dir>` writes annotated objdump listings (trap names and jump‑table calls resolved; needs `m68k-elf-objdump`). The listings are no longer kept: the Ghidra project and the source replace them.
