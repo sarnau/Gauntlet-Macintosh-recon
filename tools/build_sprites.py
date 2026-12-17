@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build sprites/index.html: every hero, monster, shot and object frame of Gauntlet (Mac), in both builds,
+"""Build sprites.html: every hero, monster, shot and object frame of Gauntlet (Mac), in both builds,
 animated in the 8 directions the game uses. Run from the Gauntlet folder:
     python3 tools/build_sprites.py
 
@@ -70,5 +70,5 @@ for build, fr in (('color', co_frames), ('bw', bw_frames)):
 tpl = open(os.path.join(os.path.dirname(__file__), 'sprites_template.html')).read()
 os.makedirs('sprites', exist_ok=True)
 out = tpl.replace('/*__DATA__*/null', json.dumps(data, separators=(',', ':')))
-open('sprites/index.html', 'w').write(out)
-print('sprites/index.html', len(out) // 1024, 'KB')
+open('sprites.html', 'w').write(out)
+print('sprites.html', len(out) // 1024, 'KB')

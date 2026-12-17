@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build viewer/index.html: an interactive browser for all 127 Gauntlet (Mac) levels.
+"""Build map_viewer.html: an interactive browser for all 127 Gauntlet (Mac) levels.
 Reuses the decoder in render_levels.py (which follows CODE 9 as read in Ghidra) and embeds
 the B&W tiles and sprites as PNG atlases. Run from the Gauntlet folder:
     python3 tools/build_viewer.py"""
@@ -90,5 +90,5 @@ data = {'tiles': png_uri(atlas), 'sprites': png_uri(satlas), 'nObj': len(rl.OBJ)
 tpl = open(os.path.join(os.path.dirname(__file__), 'viewer_template.html')).read()
 os.makedirs('viewer', exist_ok=True)
 out = tpl.replace('/*__DATA__*/null', json.dumps(data, separators=(',', ':')))
-open('viewer/index.html', 'w').write(out)
-print('viewer/index.html', len(out), 'bytes')
+open('map_viewer.html', 'w').write(out)
+print('map_viewer.html', len(out), 'bytes')
