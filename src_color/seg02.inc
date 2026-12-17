@@ -289,6 +289,8 @@ end;
   no shadow masks except for objects and shots):
   tiles are 288 bytes (24x24), sprite frames 512 bytes (32x32), one per direction mask
   1, 2, 3, 4, 6, 8, 9, 12 (up, left, up-left, down, down-left, right, up-right, down-right). }
+{ PointerMaps is 512 bytes (one 32 x 32 4-bit sprite) but BlockMove copies 4608, reading past
+  the resource. }
 procedure InitGlobalsAndTileTable;
 var unused: longint;
     tile, obj, dir, spare, shot, kind: SmallInt;
@@ -583,6 +585,7 @@ end;
 { $2220 JT[56] 3102 bytes, frame 258; B&W CODE 2 $163A JT[54] InitConstTables loose }
 { REUSED: B&W source, verbatim }
 { Constant tables (StuffHex) and the lookup tables for cell/pixel conversion. }
+{ gColTable maps -96..192 to 0..95 (mod 96): the collision grid wraps like the map. }
 procedure InitConstTables;
 var i: integer;
 begin

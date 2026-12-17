@@ -36,6 +36,8 @@ function GetScreenBase: longint;
 { Allocates every graphics buffer and builds the frame address tables:
   tiles are 72 bytes (24x24), sprite frames 128 bytes (32x32), one per direction mask
   1, 2, 3, 4, 6, 8, 9, 12 (up, left, up-left, down, down-left, right, up-right, down-right). }
+{ PointerMaps and PointerShdw are 128 bytes each (one 32 x 32 sprite) but LoadMap copies 1152,
+  reading past the resource. }
 procedure InitGlobalsAndTileTable;
 var unused: longint;
     tile, obj, dir, spare, shot, kind: SmallInt;
@@ -267,6 +269,7 @@ end;
 
 { $163E JT[54] 3102 bytes, frame 258 }
 { Constant tables (StuffHex) and the lookup tables for cell/pixel conversion. }
+{ gColTable maps -96..192 to 0..95 (mod 96): the collision grid wraps like the map. }
 procedure InitConstTables;
 var i: integer;
 begin

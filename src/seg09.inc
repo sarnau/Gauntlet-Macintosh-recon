@@ -32,6 +32,11 @@ end;
 
 { $04E4 JT[150] 642 bytes, frame 280 }
 { Walls: a turtle-graphics byte stream from byte 4 to len+4 of the level record. }
+{ A goto pair is x or pen shl 5, y or pen shl 5; a step is dir shl 5 or (cells - 1), dir 0..7 = n ne e
+  se s sw w nw, pen 0 none, 1 exit, 2/4 connectors, 5/6 doors, 7 wall.  Pair or step is decided by a
+  look-ahead on the top 3 bits: with 1 byte left a step; with 2 a pair if both match; with 3 a pair if
+  the first two match and the third differs; otherwise a pair if all four match, or if the first two
+  match and the third differs.  Lines wrap at the map edges (and 31). }
 procedure DecodeWallStream(len: integer; data: Ptr);
 var
   x, y: integer;                   { current cell }
@@ -139,6 +144,10 @@ end;
 
 { $0EF0 JT[153] 328 bytes, frame 276 }
 { Objects: run-length coded, row-major, from byte first+4 up to last. }
+{ A repeat ... until i >= last loop: a byte with the high bit skips (b and $7F) + 1 cells; otherwise
+  a following byte of $80 or more, or 19 or more, means one object, and a smaller one a run of
+  next + 2 objects.  In 8 records (11, 45, 47, 70, 77, 82, 94, 114) the last command reads one byte
+  past last.  Cells wrap at the map edges. }
 procedure DecodeObjectStream(first, last: integer; data: Ptr);
 var
   x, y: integer;                   { current cell }
@@ -342,6 +351,10 @@ end;
 
 { $1808 JT[163] 1082 bytes, frame 318 }
 { Reads record n of 'Level Data' and builds the map, the collision grid and the monsters. }
+{ The map wraps in both directions (drawing uses and 31, collision gColTable mod 96), so row 0 and
+  column 0 are also the bottom and right border.  The top border covers row 0; the left border (byte 1
+  bit 7 clear) rows 1-31.  Border cells overwrite the 3 x 3 collision block, so an object under a
+  border is gone, while a monster placed there stays (record 117: two ghosts under the top wall). }
 procedure LoadLevel(n: integer);
 var
   err: integer;
