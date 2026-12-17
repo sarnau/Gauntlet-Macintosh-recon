@@ -48,7 +48,7 @@ def render(n, out):
         if s is None: continue
         reg = img[r * 24:r * 24 + 32, c * 24:c * 24 + 32]; h, w = reg.shape
         reg[:] = np.where(s[:h, :w] == 7, reg, s[:h, :w])
-    Image.fromarray(PAL[img[:768, :768]]).save(out)
+    Image.fromarray(rl.with_wrap(PAL[img[:768, :768]])).save(out)
 
 if __name__ == '__main__':
     os.makedirs('images/levels_color', exist_ok=True)

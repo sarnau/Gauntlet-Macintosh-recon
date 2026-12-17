@@ -20,8 +20,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:12p
 .frame{background:#0c0b0f;border:1px solid var(--line);border-radius:10px;padding:10px}
 .wrap{overflow:auto;max-height:min(80vh,1600px);border-radius:4px}
 .wrap.fit{max-height:none}
-canvas#map{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair;width:100%;max-width:768px}
-.wrap.x2 canvas#map{width:1536px;max-width:none}
+canvas#map{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair;width:100%;max-width:792px}
+.wrap.x2 canvas#map{width:1584px;max-width:none}
 #info{min-height:3.2em;margin:10px 2px 0;font-size:15px}
 #info b{color:var(--gold);font-weight:600}
 aside{display:grid;gap:14px}
@@ -64,11 +64,11 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:13px;max-width:12
 <body>
 <header>
   <h1>Gauntlet level viewer</h1>
-  <p>All 127 maps from the Macintosh release (1989), decoded from the original disks and drawn with the game's own tiles, in colour or black and white.</p>
+  <p>All 127 maps from the Macintosh release (1989), decoded from the original disks and drawn with the game's own tiles, in colour or black and white. The maze wraps around at its edges, so the dimmed row and column at the bottom and right repeat the top and left border.</p>
 </header>
 <main>
   <section class="frame">
-    <div class="wrap fit" id="wrap"><canvas id="map" width="768" height="768" tabindex="0" aria-label="Level map"></canvas></div>
+    <div class="wrap fit" id="wrap"><canvas id="map" width="792" height="792" tabindex="0" aria-label="Level map"></canvas></div>
     <div id="info">Hover over the map, or tap a cell, to see what is there.</div>
   </section>
   <aside>
@@ -231,16 +231,21 @@ function tileXY(v, n){
   if(t>=22 && t<22+DATA.wallN) return [t-22, 9+W];
   return [t, 0];
 }
+// The map wraps in both directions (the game draws and collides modulo 32 cells), so row 0 and
+// column 0 are also the bottom and right border: they are drawn once more, dimmed, as row/column 32.
 function draw(){
   const n = cur, L = variant(n);
-  for(let r=0;r<32;r++) for(let c=0;c<32;c++){
-    const [tx,ty] = tileXY(L.cells[r*32+c], n);
+  for(let r=0;r<33;r++) for(let c=0;c<33;c++){
+    const [tx,ty] = tileXY(L.cells[(r%32)*32+c%32], n);
     ctx.drawImage(tiles, tx*24, ty*24, 24, 24, c*24, r*24, 24, 24);
   }
   if(showObj) for(const o of L.objs){
     const s = sprIndex(o.code); if(s<0) continue;
-    ctx.drawImage(sprites, s*32, 0, 32, 32, o.x, o.y, 32, 32);
+    for(const dy of o.y<24 ? [0,768] : [0]) for(const dx of o.x<24 ? [0,768] : [0])
+      ctx.drawImage(sprites, s*32, 0, 32, 32, o.x+dx, o.y+dy, 32, 32);
   }
+  ctx.fillStyle = look==='bw' ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)';
+  ctx.fillRect(0, 768, 792, 24); ctx.fillRect(768, 0, 24, 768);
   ctx.lineWidth = 3; ctx.strokeStyle = '#e5432f';
   if(sel){
     const isCell = CELLCAT.find(k=>k[0]===sel);
@@ -360,7 +365,8 @@ function showInfo(r,c,px,py){
 }
 function cellAt(e){
   const rc = map.getBoundingClientRect();
-  const px = (e.clientX-rc.left)/rc.width*768, py = (e.clientY-rc.top)/rc.height*768;
+  let px = (e.clientX-rc.left)/rc.width*792, py = (e.clientY-rc.top)/rc.height*792;
+  if(px >= 768) px -= 768; if(py >= 768) py -= 768;     // the wrapped row/column is row/column 0
   return {r: Math.min(31, Math.floor(py/24)), c: Math.min(31, Math.floor(px/24)), px, py};
 }
 map.addEventListener('mousemove', e => { if(!pinned){ const p = cellAt(e); showInfo(p.r,p.c,p.px,p.py); } });

@@ -100,6 +100,14 @@ def decode(rec, raw=False):
                 if m in M: g[rr][c2] = M[m]
     return g, objs
 
+def with_wrap(px):
+    """The map wraps in both directions (the game draws and collides modulo 32 cells), so the top row
+    and left column are also the bottom and right border. Add them once more, dimmed, below and right."""
+    pad = ((0, 24), (0, 24)) + ((0, 0),) * (px.ndim - 2)
+    out = np.pad(px, pad, mode='wrap').astype(np.uint16)
+    out[768:] = out[768:] // 2 + 64; out[:768, 768:] = out[:768, 768:] // 2 + 64
+    return out.astype(np.uint8)
+
 def tile_for(cell, bank):
     if cell <= 40: return bank[cell]
     if cell <= 56: return bank[22 + cell - 41]
@@ -136,7 +144,7 @@ def render(n, out):
         pic, mask = s; y0, x0 = rr * 24, c2 * 24
         reg = img[y0:y0 + 32, x0:x0 + 32]; h, w = reg.shape
         reg[:] = np.where(mask[:h, :w] == 0, pic[:h, :w], reg)
-    Image.fromarray(((1 - img[:768, :768]) * 255).astype(np.uint8)).save(out)
+    Image.fromarray(with_wrap(((1 - img[:768, :768]) * 255).astype(np.uint8))).save(out)
     return unknown
 
 if __name__ == '__main__':

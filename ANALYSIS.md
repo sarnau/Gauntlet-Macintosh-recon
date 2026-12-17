@@ -159,7 +159,7 @@ GetKeys is read once per frame. Up to 2 players, each choosing one of 4 control 
 
 The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for level *n* is at offset (n−1)·512.
 
-- **Map layout:** the game stores the 32×32 map column by column (index = y + 32·x), as the screen‑drawing loop in `GameLoop` shows. The first version of our decoder read it row by row in places, which swapped axes and gave broken walls.
+- **Map layout:** the game stores the 32×32 map column by column (index = y + 32·x), as the screen‑drawing loop in `GameLoop` shows. The map wraps in both directions: the screen drawing reads cells modulo 32 and the collision grid wraps modulo 96, so there is no bottom or right border of its own. Row 31 lies against the top wall and column 31 against the left wall, which is why the renders and the viewer repeat row 0 and column 0, dimmed, below and to the right. The first version of our decoder read it row by row in places, which swapped axes and gave broken walls.
 - **Header:** byte 0 (+256 if byte 2 bit 7) = end of the object section; byte 1 bit 7 clear = draw a left border wall (rows 1–31); byte 3 = N, the wall‑stream length. The top row is always wall. Bits 0–6 of bytes 1 and 2 are never read.
 - **After the objects:** the rest of each record is never read. It is leftover memory from whatever saved the file: zeros, fragments of other levels, and in several of the last records (117, 123–127) bytes that look like 6502 code.
 - **Walls** (`DecodeWallStream` $904E8): a turtle‑graphics byte stream from byte 4 to N+4.
