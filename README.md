@@ -27,7 +27,7 @@ information.
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
 | `disk_images/`, `macbinary/`, `resources/` | The original flux images (`Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r`: Applesauce A2R, imaged by 4am), the 800K disks decoded from them (`tools/a2r2dsk.py`), and the files on them as MacBinary II plus every resource extracted (`tools/extract_disks.py`) |
-| `images/`, `sprites.html`, `map_viewer.html`, `sounds/` | Rendered sprite and tile sheets, every level as an ASCII grid (`images/levels/levels.txt`; the level renders are made by `tools/render_levels*.py`), the sprite browser (`tools/build_sprites.py`), the interactive level viewer (`tools/build_viewer.py`), and the sounds as WAV |
+| `images/`, `sprites.html`, `map_viewer.html`, `sound.html`, `sounds/` | Rendered sprite and tile sheets, every level as an ASCII grid (`images/levels/levels.txt`; the level renders are made by `tools/render_levels*.py`), the sprite browser (`tools/build_sprites.py`), the interactive level viewer (`tools/build_viewer.py`), the sound player (`tools/build_sounds.py`), and the sounds as WAV |
 | `Gauntlet.gpr` + `Gauntlet.rep/` | The Ghidra project (both builds named and commented from the source) |
 
 ## Building

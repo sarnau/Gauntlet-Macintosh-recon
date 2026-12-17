@@ -117,7 +117,7 @@ GetKeys is read once per frame. Up to 2 players, each choosing one of 4 control 
 - **Driver:** the old **Sound Driver**, not the Sound Manager.
 - **Mixing:** a VBL task (every 2 ticks) keeps an async free‑form `_Write` to driver −4 running. Near the end of each buffer it patches the request to chain the next pending sound or silence, using a slot/priority table. Speech has the highest priority (150), then Exit (100), then Magic (70).
 - **`GSND` format:** a raw `FFSynthRec`: `mode.w = 0`, `rate = $00005500` (≈7,389 Hz), then 8‑bit unsigned samples.
-- **Contents:** 38 sounds, including weapon swishes, the "Welcome", "Warrior/Valkyrie/Wizard/Elf", "…needs food badly" and "…is about to die" speech, and 17.7 s of music. All are exported to `sounds/*.wav`.
+- **Contents:** 38 sounds, including weapon swishes, the "Welcome", "Warrior/Valkyrie/Wizard/Elf", "…needs food badly" and "…is about to die" speech, and 17.7 s of music. All are exported to `sounds/*.wav`; `sound.html` plays them, with each sound's slot, priority and the code that plays it.
 
 ### Source recreation (B&W build)
 
@@ -359,6 +359,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
   - `bw/` and `color/`: every sprite and tile sheet.
   - `sprites_comparison.png`: the B&W and Color character sprites side by side; `level_010_bw_vs_color.png`: level 10 in both graphics sets.
 - **`sounds/`:** all GSND sounds as WAV.
+- **`sound.html`:** the sound player (built by `tools/build_sounds.py` from `tools/sounds_template.html`): every sound grouped by use, with waveform, slot, priority, where the game plays it, and a sentence maker for the two-part speech.
 - **`map_viewer.html`:** the interactive level viewer (also kept as a private Claude artifact).
 - **`sprites.html`:** the sprite browser (built by `tools/build_sprites.py` from `tools/sprites_template.html`, also a private Claude artifact): every hero, monster, shot and object frame in both builds, animated in the 8 directions. Frame order, from CODE 2: one frame per direction mask in the order 1, 2, 3, 4, 6, 8, 9, 12 (up, left, up‑left, down, down‑left, right, up‑right, down‑right); heroes have 4 rows (walk cycle f0 f1 f2 f1; f3 only while going down an exit), monsters 3, shots 7 types × 8. A readable write‑up of this file is a Claude doc, "Gauntlet for the Macintosh: how it works".
 - **`images/levels/levels.txt`:** all 127 maps as ASCII grids (`tools/disasm/leveldec.py`). The level renders (`level_NNN.png` here and in `images/levels_color/`) are made by the two render scripts and not kept in git.

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gauntlet sound player</title>
+<meta name="claude:search" content="All 38 sounds of Gauntlet for the Macintosh (1989), decoded from the original disk: game effects, each hero's weapon, groans and name, the spoken warnings and the music, with the slot, priority and the game code that plays each one. A sound player with waveforms in a dark frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16141b;--panel:#211e28;--line:#34303d;--ink:#ece6da;--dim:#a49d92;--acc:#e5432f;--gold:#d9b25a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;max-width:1240px}
+h1{font:700 clamp(28px,4vw,44px)/1.05 Cinzel,Georgia,serif;margin:0;letter-spacing:.01em}
+header p{margin:0;color:var(--dim);font-size:15px}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 20px;align-items:start;max-width:1240px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-size:15px;font-weight:600;margin:0 0 8px;color:var(--dim)}
+h3{font-size:13px;font-weight:600;margin:14px 0 4px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center}
+h3:first-child{margin-top:0}
+button,select{font:inherit;color:var(--ink);background:#2d2935;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--dim)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h3 button{min-height:32px;padding:0 10px;font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--dim)}
+.list{display:grid;gap:2px}
+.list button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;background:none;border-color:transparent;text-align:left;padding:0 8px;min-height:40px}
+.list button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.list .ic{font-size:12px;color:var(--dim);text-align:center}
+.list button[aria-pressed=true] .ic,.list button[aria-pressed=true] .t{color:#fff}
+.list .playing .ic{color:var(--gold)}
+.list button[aria-pressed=true].playing .ic{color:#fff}
+.list .t{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.stage{display:grid;gap:14px}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.title h2{font:700 clamp(24px,3vw,34px)/1.1 Cinzel,Georgia,serif;color:var(--ink);margin:0}
+.title span{color:var(--dim);font-size:14px}
+.wave{position:relative;background:#0c0b0f;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.wave canvas{display:block;width:100%;height:160px}
+.wave .head{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);left:0;pointer-events:none;opacity:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#play{min-width:110px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.row a{color:var(--gold);font-size:14px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;font-size:14px}
+dt{color:var(--dim)}
+dd{margin:0}
+.use{margin:0;font-size:15px;max-width:66ch}
+.sentence{display:grid;gap:10px}
+.sentence p{margin:0;color:var(--dim);font-size:14px;max-width:66ch}
+.sentence label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.sentence .row{align-items:end}
+.note{color:var(--dim);font-size:13px;margin:0;max-width:72ch}
+footer{padding:0 max(4vw,16px) 32px;color:var(--dim);font-size:13px;max-width:1240px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gauntlet sounds</h1>
+  <p>All 38 sounds of Gauntlet for the Macintosh (1989), from <code>Gauntlet.snds</code> on the original disk.</p>
+</header>
+<main>
+  <nav class="card" aria-label="Sounds"><div id="groups"></div></nav>
+  <section class="stage">
+    <div class="card stage">
+      <div class="title"><h2 id="name"></h2><span id="sub"></span></div>
+      <div class="wave" id="wave" title="Click to play from here"><canvas id="cv"></canvas><div class="head" id="head"></div></div>
+      <div class="row">
+        <button id="play" type="button">▶ Play</button>
+        <button id="prev" type="button">◀ Previous</button>
+        <button id="next" type="button">Next ▶</button>
+        <a id="dl" download>Download WAV</a>
+      </div>
+      <p class="use" id="use"></p>
+      <dl id="facts"></dl>
+    </div>
+    <div class="card sentence">
+      <h2>Make a sentence</h2>
+      <p>The game speaks in two parts: the class name, then a phrase (QueueSpeech), except “Welcome”, which comes first.</p>
+      <div class="row">
+        <label>Hero<select id="cls"></select></label>
+        <label>Phrase<select id="phr"></select></label>
+        <button id="say" type="button">▶ Say it</button>
+      </div>
+    </div>
+    <p class="note">Space plays or stops the selected sound; the arrow keys move through the list. All sounds are 8-bit mono at 7,389 Hz, the rate the game asks of the Sound Driver (FFSynthRec rate $5500). Each one is a GSND resource: a mode word, the rate, then the raw samples.</p>
+  </section>
+</main>
+<footer>Sounds © 1989 Mindscape / Tengen, from the original disk; shown here for study. Built by <code>tools/build_sounds.py</code>.</footer>
+<script>
+const S = /*__DATA__*/null;
+const GROUPS = ['Game', 'Elf', 'Valkyrie', 'Warrior', 'Wizard', 'Speech', 'Music'];
+const TITLES = {Game: 'Game effects', Speech: 'Speech', Music: 'Music'};
+const $ = id => document.getElementById(id);
+const audio = new Audio();
+let cur = 0, queue = [], playingIdx = -1;
+
+S.forEach(s => {
+  const bin = atob(s.wav), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  let p = 12;  // find the data chunk
+  while (p < u.length - 8 && String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]) !== 'data')
+    p += 8 + (u[p + 4] | u[p + 5] << 8 | u[p + 6] << 16 | u[p + 7] << 24);
+  s.samples = u.subarray(p + 8, p + 8 + s.n);
+  s.url = 'data:audio/wav;base64,' + s.wav;
+  s.dur = s.n / s.hz;
+});
+const fmt = t => t < 10 ? t.toFixed(2) + ' s' : t.toFixed(1) + ' s';
+
+// list
+const btns = [];
+for (const g of GROUPS) {
+  const items = S.map((s, i) => [s, i]).filter(([s]) => s.group === g);
+  const h = document.createElement('h3');
+  h.textContent = TITLES[g] || g;
+  const all = document.createElement('button');
+  all.type = 'button'; all.textContent = 'Play all';
+  all.onclick = () => playSeq(items.map(([, i]) => i));
+  h.append(all);
+  const box = document.createElement('div'); box.className = 'list';
+  for (const [s, i] of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<span class="ic">▶</span><span></span><span class="t"></span>';
+    b.children[1].textContent = s.name;
+    b.children[2].textContent = fmt(s.dur);
+    b.onclick = () => { select(i); playSeq([i]); };
+    btns[i] = b; box.append(b);
+  }
+  $('groups').append(h, box);
+}
+
+function drawWave() {
+  const cv = $('cv'), s = S[cur], dpr = devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  c.fillStyle = '#34303d'; c.fillRect(0, h / 2, w, 1);
+  c.fillStyle = '#e5432f';
+  const n = s.samples.length;
+  for (let x = 0; x < w; x++) {
+    let lo = 255, hi = 0;
+    const a = Math.floor(x * n / w), b = Math.max(a + 1, Math.floor((x + 1) * n / w));
+    for (let i = a; i < b && i < n; i++) { const v = s.samples[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const y0 = (255 - hi) / 255 * h, y1 = (255 - lo) / 255 * h;
+    c.fillRect(x, y0, 1, Math.max(1, y1 - y0));
+  }
+}
+
+function select(i) {
+  cur = (i + S.length) % S.length;
+  const s = S[cur];
+  btns.forEach((b, j) => b.setAttribute('aria-pressed', j === cur));
+  $('name').textContent = s.name;
+  $('sub').textContent = (TITLES[s.group] || s.group) + ' · ' + fmt(s.dur);
+  $('use').textContent = s.use;
+  const f = [['Resource', 'GSND ' + s.id + ' “' + s.name + '”'], ['Length', fmt(s.dur) + ', ' + s.n.toLocaleString('en') + ' samples']];
+  if (s.slot != null) f.push(['Sound slot', String(s.slot)], ['Priority', s.pri + (s.pri === 150 ? ' (speech, the highest)' : '')]);
+  $('facts').replaceChildren(...f.flatMap(([k, v]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v; return [dt, dd];
+  }));
+  $('dl').href = s.url; $('dl').download = s.file;
+  drawWave(); updateHead();
+}
+
+function playSeq(list, from = 0) {
+  queue = list.slice(1);
+  start(list[0], from);
+}
+function start(i, from = 0) {
+  playingIdx = i;
+  if (i !== cur) select(i);
+  audio.src = S[i].url;
+  audio.currentTime = from;
+  audio.play();
+  mark();
+}
+function stop() { queue = []; audio.pause(); playingIdx = -1; mark(); }
+audio.onended = () => { if (queue.length) start(queue.shift()); else { playingIdx = -1; mark(); } };
+function mark() {
+  btns.forEach((b, j) => { b.classList.toggle('playing', j === playingIdx); b.children[0].textContent = j === playingIdx ? '■' : '▶'; });
+  $('play').textContent = playingIdx === cur ? '■ Stop' : '▶ Play';
+}
+function updateHead() {
+  const hd = $('head');
+  if (playingIdx === cur && !audio.paused) {
+    hd.style.opacity = 1;
+    hd.style.left = Math.min(100, audio.currentTime / S[cur].dur * 100) + '%';
+  } else hd.style.opacity = 0;
+}
+(function loop() { updateHead(); requestAnimationFrame(loop); })();
+
+$('play').onclick = () => playingIdx === cur ? stop() : playSeq([cur]);
+$('prev').onclick = () => select(cur - 1);
+$('next').onclick = () => select(cur + 1);
+$('wave').onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  playSeq([cur], Math.max(0, (e.clientX - r.left) / r.width) * S[cur].dur);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.closest('select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); playingIdx === cur ? stop() : playSeq([cur]); }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(cur + 1); btns[cur].focus(); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(cur - 1); btns[cur].focus(); }
+});
+addEventListener('resize', drawWave);
+
+// sentence maker
+const idx = name => S.findIndex(s => s.name === name);
+for (const c of ['Elf', 'Valkyrie', 'Warrior', 'Wizard']) $('cls').add(new Option(c, idx(c)));
+for (const s of S.filter(s => s.group === 'Speech')) $('phr').add(new Option(s.name === 'Welcome' ? 'Welcome …' : '… ' + s.name, idx(s.name)));
+$('say').onclick = () => {
+  const c = +$('cls').value, p = +$('phr').value;
+  playSeq(S[p].name === 'Welcome' ? [p, c] : [c, p]);
+};
+
+select(0);
+</script>
+</body>
+</html>
