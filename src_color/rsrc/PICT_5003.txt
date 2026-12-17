@@ -1,0 +1,16 @@
+; PICT 5003: built by tools/rez.py from this recipe and PICT_5003.png, which holds the pixels.
+; hex: bytes as they are (frame, opcodes). bits: a bitmap band, from its opcode up to its pixel data
+;   (rowBytes, bounds, [pixmap, colour table], srcRect, dstRect, mode); its rows come from the PNG.
+; pack: which PackBits packer made the packed rows; row: a packed row kept as it was.
+pack plain
+hex 00 00 00 00 00 91 00 f9
+hex 11 01 01 00 0a 00 00 00 00 00 91 00 f9
+bits 98 00 20 00 00 00 00 00 28 01 00 00            ; band 0: rows 0-39, 32 bytes a row, 1-bit, packed
+  00 00 00 00 28 00 f9 00 00 00 00 00 28 00 f9 00 00
+bits 98 00 20 00 28 00 00 00 50 01 00 00            ; band 1: rows 40-79, 32 bytes a row, 1-bit, packed
+  28 00 00 00 50 00 f9 00 28 00 00 00 50 00 f9 00 00
+bits 98 00 20 00 50 00 00 00 78 01 00 00            ; band 2: rows 80-119, 32 bytes a row, 1-bit, packed
+  50 00 00 00 78 00 f9 00 50 00 00 00 78 00 f9 00 00
+bits 98 00 20 00 78 00 00 00 91 01 00 00            ; band 3: rows 120-144, 32 bytes a row, 1-bit, packed
+  78 00 00 00 91 00 f9 00 78 00 00 00 91 00 f9 00 00
+hex ff

@@ -6,14 +6,20 @@ The developer made Gauntlet.Rsrc with ResEdit (every dialog still has ResEdit's 
 This tool keeps that file as text:
 
   rez.py derez <fork> <out.r> <artdir>   write the non-CODE resources of a resource fork as text;
-                                         PICT and maps go to <artdir> as binary files
+                                         PICT and maps go to <artdir> as PNG
+                                         (tools/art.py)
   rez.py rez <in.r> <out.rsrc>           compile the text back into a resource file
 
 Text format (Rez syntax, a subset; the field order follows Apple's Types.r):
   resource 'DLOG' (1005, "Help Treasure", purgeable) { ... };     structured: DLOG DITL MENU MBAR
                                                                    BNDL FREF SIZE IRON clut
   data 'FONT' (786, purgeable) { $"0000 ..." };                    raw bytes
-  read 'PICT' (5005) "rsrc/PICT_5005.pict";                        raw bytes from a file
+  read 'PICT' (5005) "rsrc/PICT_5005.png";                         a picture: pixels from the PNG, the
+                                                                   rest from rsrc/PICT_5005.txt
+  read 'maps' (90, "ObjPicMaps") "rsrc/ObjPicMaps.png", 32, 32, 22, 1;
+                                                                   a bitmap sheet: frame width, height,
+                                                                   number of frames, bits per pixel
+  read 'XXXX' (1) "file";                                          raw bytes from a file
   read 'GSND' (81, "Zow") "../sounds/81_Zow.wav", 0x5500;          a GSND sound: 8-bit mono WAV samples,
                                                                    mode 0 and the given rate (Fixed); the
                                                                    WAV's whole-hertz rate is not exact
@@ -24,7 +30,7 @@ protected preload changed (or a number).
 """
 import os, re, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
-import rsrcfile
+import art, rsrcfile
 
 ATTRS = [('sysheap', 0x40), ('purgeable', 0x20), ('locked', 0x10), ('protected', 0x08),
          ('preload', 0x04), ('changed', 0x02)]
@@ -183,7 +189,6 @@ def de_CLUT(d):
 
 DECOMP = {'DLOG': de_DLOG, 'DITL': de_DITL, 'MENU': de_MENU, 'MBAR': de_MBAR, 'BNDL': de_BNDL,
           'FREF': de_FREF, 'SIZE': de_SIZE, 'IRON': de_IRON, 'CLUT': de_CLUT}
-FILES = {'PICT': '.pict', 'maps': '.bin'}
 
 
 def wav_to_gsnd(raw, rate):
@@ -391,12 +396,24 @@ def compile_r(path):
             data = open(os.path.join(base, fn), 'rb').read()
             if t == 'GSND' and fn.lower().endswith('.wav'):
                 p.get('p', ','); data = wav_to_gsnd(data, p.get('num'))
+            elif t == 'PICT' and fn.lower().endswith('.png'):
+                data = art.pict_build(os.path.join(base, fn))
+            elif t == 'maps' and fn.lower().endswith('.png'):
+                geo = []
+                for _ in range(4): p.get('p', ','); geo.append(p.get('num'))
+                data = ('maps', os.path.join(base, fn), geo)    # needs the clut: built below
         elif kw == 'resource':
             data = COMP[t](p.block())
         else:
             raise SyntaxError('unknown statement ' + kw)
         p.get('p', ';')
         refs.append(dict(type=t, id=rid, name=name, attrs=attrs, data=data))
+    # 'maps' from PNG: 4-bit sheets may be RGB, matched against the build's CLUT 1000
+    clut = next((r['data'] for r in refs if r['type'] == 'CLUT' and r['id'] == 1000), None)
+    for r in refs:
+        if isinstance(r['data'], tuple):
+            _, fn, (w, h, n, depth) = r['data']
+            r['data'] = art.png_to_maps(fn, w, h, n, depth, art.cspec_palette(clut) if clut else None)
     # names: in the order of 'layout names'
     names = bytearray(); byk = {(r['type'], r['id']): r for r in refs}
     for r in refs: r['noff'] = 0xffff
@@ -421,6 +438,9 @@ def derez(fork, out_r, artdir, title=''):
              '   Turbo Pascal copies it into the application with {$R Gauntlet.Rsrc}. */', '']
     fallback = []
     body = []
+    clut = next((r['data'] for r in refs if r['type'] == 'CLUT' and r['id'] == 1000), None)
+    # both builds carry the CLUTs; only the B&W build has 1-bit masks (…ShdMaps)
+    color = not any(r['type'] == 'maps' and r['name'].endswith(('ShdMaps', 'Shdw')) for r in refs)
     for r in refs:
         t = r['type']; d = r['data']; text = None
         if t in DECOMP:
@@ -435,10 +455,16 @@ def derez(fork, out_r, artdir, title=''):
             if text is None: fallback.append(f'{t} {r["id"]}')
         if text is not None:
             body.append(f'resource {qtype(t)} {header(r)} {{\n{text}\n}};\n')
-        elif t in FILES:
-            fn = f'{t}_{r["id"]}{FILES[t]}'
-            open(os.path.join(artdir, fn), 'wb').write(d)
+        elif t == 'PICT':
+            fn = f'PICT_{r["id"]}.png'
+            art.pict_export(d, os.path.join(artdir, fn), os.path.join(artdir, f'PICT_{r["id"]}.txt'), r['id'])
             body.append(f'read {qtype(t)} {header(r)} "{rel}/{fn}";')
+        elif t == 'maps':
+            fn = f'{r["name"]}.png'
+            w, h, n, depth, cols = art.maps_geometry(r['name'], len(d), color)
+            img, _ = art.maps_to_png(d, w, h, depth, art.cspec_palette(clut) if color else None, cols)
+            img.save(os.path.join(artdir, fn))
+            body.append(f'read {qtype(t)} {header(r)} "{rel}/{fn}", {w}, {h}, {n}, {depth};')
         else:
             body.append(f'data {qtype(t)} {header(r)} {{\n{hexlines(d, HEXROW.get(t, 16))}\n}};\n')
     order = sorted(refs, key=lambda r: r['off'])

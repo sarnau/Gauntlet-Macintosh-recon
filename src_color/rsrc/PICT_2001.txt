@@ -1,0 +1,10 @@
+; PICT 2001: built by tools/rez.py from this recipe and PICT_2001.png, which holds the pixels.
+; hex: bytes as they are (frame, opcodes). bits: a bitmap band, from its opcode up to its pixel data
+;   (rowBytes, bounds, [pixmap, colour table], srcRect, dstRect, mode); its rows come from the PNG.
+; pack: which PackBits packer made the packed rows; row: a packed row kept as it was.
+pack plain
+hex 01 c0 00 60 01 e1 00 81
+hex 11 01 01 00 0a 01 c0 00 60 01 e1 00 81
+bits 90 00 06 01 c0 00 60 01 e1 00 88 01            ; band 0: rows 448-480, 6 bytes a row, 1-bit, not packed
+  c0 00 60 01 e1 00 81 01 c0 00 60 01 e1 00 81 00 00
+hex ff

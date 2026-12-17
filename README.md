@@ -22,7 +22,7 @@ original disk's. How this is checked is described under [Proof](#proof).
 
 | Path | Contents |
 |---|---|
-| `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds. Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (pictures and maps used by `Gauntlet.r`) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
+| `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds. Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (the pictures and bitmap sheets used by `Gauntlet.r`, as PNG; each picture also has a `.txt` recipe with its non-pixel bytes) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
 | `data/` | The other two files on each disk: `Gauntlet.snds.r` (the sound file; its sounds are read from `sounds/*.wav`), `levels.txt` (the 127 levels as wall and object commands, each with an ASCII grid of the map; `tools/levels.py` turns it into `Level Data` and back) and `disk1.json`/`disk2.json` (volume name and dates, Finder information, and the leftover memory in the sound file) |
 | `research/recreation/` | The record of how the skeletons were generated (`tools/skelgen.py`, `tools/colorskel.py`): procedure tables, the first names, and in `colormap/` the Color↔B&W maps and the early Ghidra function exports they were made from (`tools/colormap.py` regenerates `docs/COLOR_MAP.md` from them) |
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |
@@ -59,7 +59,7 @@ tools/build_gauntlet.sh --color --slot 2     # Color build
 Each build:
 
 1. checks that the assembled machine code in the Pascal files is up to date (`tools/asm2inc.py`);
-2. compiles `Gauntlet.r` to a resource file (`tools/rez.py`);
+2. compiles `Gauntlet.r` to a resource file (`tools/rez.py`, with the graphics read from PNG by `tools/art.py`);
 3. compiles the program in the emulator;
 4. compares every CODE resource with the original;
 5. applies `Gauntlet.stamp` and compares the whole application with the file on the original disk;
@@ -121,7 +121,7 @@ free blocks, and on disk 2 boot blocks), which is not part of the game.
 Both builds are byte-identical, application files included, and the build writes both floppies.
 
 - All 61 machine-code routines are assembler source.
-- The sounds and the levels are built from editable files (`sounds/*.wav`, `data/levels.txt`).
+- The graphics, sounds and levels are built from editable files (`rsrc/*.png`, `sounds/*.wav`, `data/levels.txt`).
 - Every procedure, global and record field has a meaningful name.
 - Every procedure has a comment, including the bugs found in the original code.
 
