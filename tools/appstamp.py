@@ -12,7 +12,8 @@ uninitialised memory on the machine that built it, not from the sources:
                                                      (fork as above, plus the Finder's name, flags,
                                                      icon position and dates) to stdout
   appstamp.py apply built.rsrc App.stamp out.rsrc     put it into a Turbo build
-apply refuses anything else: the build must already match the original in every other byte."""
+apply only overwrites those fields; any other difference from the original remains, and the whole-file
+comparison in tools/appfile.py reports it."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 import rsrcfile

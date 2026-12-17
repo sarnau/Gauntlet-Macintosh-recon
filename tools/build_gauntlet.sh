@@ -10,6 +10,9 @@
 # into the application with {$R Gauntlet.Rsrc}. After the scoreboard, tools/appfile.py puts the recorded
 # run-time residue (<srcdir>/Gauntlet.stamp) into the result, writes build/out_<slot>/app/<name>.bin
 # (MacBinary II) and compares the whole application file with the one on the original disk.
+# Last, tools/mkdisk.py writes the floppy, build/out_<slot>/Gauntlet - Disk N.dsk (disk 1 B&W, disk 2
+# Color): the application, Gauntlet.snds compiled from data/Gauntlet.snds.r and data/Level_Data.bin,
+# and compares every file on it with the original disk image.
 #
 # Each concurrent build needs its own emulator slot: pass --slot N (= MVM_DIR=build/mvmN) or set
 # MVM_DIR yourself. Output goes to build/out_<slot>/ (Gauntlet.rsrc, Gauntlet/CODE_n.bin,
@@ -35,11 +38,11 @@ if [ "$1" = "--make-slots" ]; then
   done
   exit 0
 fi
-SB=""; SRCDIR=src; REF=""; DISK=disk_images/disk1.dsk
+SB=""; SRCDIR=src; REF=""; DISK=disk_images/disk1.dsk; DISKN=1; APPNAME=Gauntlet
 while [ $# -gt 0 ]; do
   case $1 in
     --slot) MVM_DIR=$ROOT/build/mvm$2; shift 2;;
-    --color) SRCDIR=src_color; REF="--ref $ROOT/resources/d2_Gauntlet_(Color)"; DISK=disk_images/disk2.dsk; shift;;
+    --color) SRCDIR=src_color; REF="--ref $ROOT/resources/d2_Gauntlet_(Color)"; DISK=disk_images/disk2.dsk; DISKN=2; APPNAME="Gauntlet (Color)"; shift;;
     *) SB="$SB $1"; shift;;
   esac
 done
@@ -62,3 +65,4 @@ fi
 APP=$(ls "$OUT"/*.rsrc | head -1)
 .venv/bin/python tools/scoreboard.py "$APP" $SB $REF
 .venv/bin/python tools/appfile.py "$OUT" $SRCDIR/Gauntlet.stamp $DISK
+.venv/bin/python tools/mkdisk.py build $DISKN "$OUT/app/$APPNAME.bin" "$OUT/Gauntlet - Disk $DISKN.dsk"

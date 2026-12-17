@@ -11,7 +11,7 @@ The source is two Applesauce A2R flux captures, imaged by 4am on 2020‑01‑09.
 
 - **Format:** standard Mac GCR, format byte `$22` (double‑sided, 2:1 interleave), 12→8 sectors per track by speed zone.
 - **No copy protection.** All 1600 sectors per disk decode with valid checksums. The flux shows no non‑standard tracks, and the code has no key‑disk, serial or manual check.
-- **Identical on both disks:** `Level Data` is byte‑identical, and `Gauntlet.snds` has identical resources (only the Finder metadata differs).
+- **Identical on both disks:** `Level Data` is byte‑identical, and `Gauntlet.snds` has identical resources; its two copies differ only in 121 bytes of leftover memory in the fork header and map handles, and in the Finder metadata.
 - **Credits:** the `IRON` signature resources read "Gauntlet ©1985, 1989 Tengen" (B&W) and "Atari™ Gauntlet ©1989, 1986 Tengen" (Color). `SIZE` asks for 640 KB.
 
 ## 2. Program structure
@@ -359,6 +359,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
   - `bw/` and `color/`: every sprite and tile sheet.
   - `sprites_comparison.png`: the B&W and Color character sprites side by side; `level_010_bw_vs_color.png`: level 10 in both graphics sets.
 - **`sounds/`:** all GSND sounds as WAV.
+- **`data/`:** the other files of the disks: `Gauntlet.snds.r` (the sound file, compiled by `tools/rez.py` from `sounds/*.wav`), `Level_Data.bin`, and `disk1.json`/`disk2.json` (volume, Finder information, leftover memory). `tools/mkdisk.py` builds both floppies from them and the built applications, and compares every file with the original disks; `build_gauntlet.sh` runs it last.
 - **`sound.html`:** the sound player (built by `tools/build_sounds.py` from `tools/sounds_template.html`): every sound grouped by use, with waveform, slot, priority, where the game plays it, and a sentence maker for the two-part speech.
 - **`map_viewer.html`:** the interactive level viewer (also kept as a private Claude artifact).
 - **`sprites.html`:** the sprite browser (built by `tools/build_sprites.py` from `tools/sprites_template.html`, also a private Claude artifact): every hero, monster, shot and object frame in both builds, animated in the 8 directions. Frame order, from CODE 2: one frame per direction mask in the order 1, 2, 3, 4, 6, 8, 9, 12 (up, left, up‑left, down, down‑left, right, up‑right, down‑right); heroes have 4 rows (walk cycle f0 f1 f2 f1; f3 only while going down an exit), monsters 3, shots 7 types × 8. A readable write‑up of this file is a Claude doc, "Gauntlet for the Macintosh: how it works".

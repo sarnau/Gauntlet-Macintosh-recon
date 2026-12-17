@@ -5,7 +5,8 @@ Gauntlet for the Mac (Mindscape / Tengen, 1989) ships in two builds: black-and-w
 source recreation**. Compiling `src/` and `src_color/` with the original compiler, Borland Turbo
 Pascal 1.1 for the Macintosh, inside an emulated Mac gives application files identical to the ones
 on the original disks. That covers every CODE resource, the whole resource fork and the Finder
-information.
+information. The build ends with a floppy image for each build whose files are all identical to the
+original disk's. How this is checked is described under [Proof](#proof).
 
 - **[ANALYSIS.md](ANALYSIS.md):** the analysis. It covers the media, program structure, compiler,
   graphics, level format, monster AI, scoring and items, sound, the save format, bugs, and the
@@ -22,6 +23,7 @@ information.
 | Path | Contents |
 |---|---|
 | `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds. Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (pictures and maps used by `Gauntlet.r`) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
+| `data/` | The other two files on each disk: `Gauntlet.snds.r` (the sound file; its sounds are read from `sounds/*.wav`), `Level_Data.bin` (the 127 levels, kept as the original data) and `disk1.json`/`disk2.json` (volume name and dates, Finder information, and the leftover memory in the sound file) |
 | `research/recreation/` | The record of how the skeletons were generated (`tools/skelgen.py`, `tools/colorskel.py`): procedure tables, the first names, and in `colormap/` the Color↔B&W maps and the early Ghidra function exports they were made from (`tools/colormap.py` regenerates `docs/COLOR_MAP.md` from them) |
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
@@ -60,18 +62,61 @@ Each build:
 2. compiles `Gauntlet.r` to a resource file (`tools/rez.py`);
 3. compiles the program in the emulator;
 4. compares every CODE resource with the original;
-5. applies `Gauntlet.stamp` and compares the whole application with the file on the original disk.
+5. applies `Gauntlet.stamp` and compares the whole application with the file on the original disk;
+6. writes the floppy, `build/out_mvmN/Gauntlet - Disk 1.dsk` (B&W) or `... Disk 2.dsk` (Color), with
+   the application, `Gauntlet.snds` compiled from `data/Gauntlet.snds.r` and `Level Data`, and
+   compares every file on it with the original disk (`tools/mkdisk.py`).
 
-The last line says `IDENTICAL` when everything matches. `--seg NN` limits the scoreboard to one
+The last lines say `IDENTICAL` when everything matches. `--seg NN` limits the scoreboard to one
 segment, `--procs` lists every procedure. After editing an `asm/*.s` file, run `.venv/bin/python
 tools/asm2inc.py` before building.
 
 To copy the source's names, comments and types into Ghidra, see the files section of ANALYSIS.md
 (`tools/ghidra_names.py` + `tools/ghidra/GauntletSyncNames.java`).
 
+## Proof
+
+The claim is that this source, compiled by the original compiler, gives exactly the shipped files.
+Each build checks that itself, in four layers, and anyone can repeat it with the commands above.
+
+1. **The reference is the original disk.** `disk_images/` holds the flux images of the original
+   floppies (A2R). `tools/a2r2dsk.py` decodes them to 800K disk images, and `tools/extract_disks.py`
+   extracts the files and resources that everything below is compared with.
+2. **The compiler is the original one.** The source is compiled by Borland Turbo Pascal 1.1 itself,
+   unmodified, running in an emulated Mac Plus; nothing reimplements or post-processes the compiler's
+   code. The assembler routines are assembled with vasm into the INLINE words and code strings of the
+   `.inc` files, and the build stops if those differ from what `asm/*.s` assembles to
+   (`tools/asm2inc.py --check`).
+3. **The code is compared byte for byte, untouched.** `tools/scoreboard.py` compares every CODE
+   resource the compiler wrote with the original, and reports each procedure: B&W CODE 0–12,
+   160 procedures, 118,482 bytes; Color CODE 0–11, 163 procedures, 93,270 bytes. All are identical
+   before anything else is applied.
+4. **The whole files are compared.** `tools/appfile.py` takes the application Turbo wrote and the one
+   on the original disk, and compares them as complete MacBinary files: resource fork, data fork and
+   Finder information. `tools/mkdisk.py` does the same for every file on the built floppy, the sound
+   file and the level data included.
+
+**What is not compiled.** Some bytes in the original files are not output of the source: memory
+that happened to be left over on the developer's Mac when the file was written, and what the Finder
+recorded later. They are kept as readable JSON and listed field by field: `Gauntlet.stamp` for each
+application (Turbo's file-info buffer after the fork header, the map's handle and file reference
+number, the master-pointer addresses of resources loaded when the file was written, the Color build's
+CODE names read through a stray pointer, and the Finder's flags, icon position and dates), and
+`data/diskN.json` for the disk (volume name and dates, each file's Finder information, the same kind
+of leftover memory in `Gauntlet.snds`). Before these are applied, 220 bytes of the B&W application,
+246 of the Color application and 222 of the sound file differ, all in those places; none is code or
+resource data. They only overwrite those fields, so any other difference still shows up in the
+comparison of the whole files.
+
+**What it does not prove.** That the text is the developers' text. Names, comments and layout do not
+change the compiled bytes, so many sources compile identically; this is one of them. The disk images
+are new HFS volumes, not copies of the originals: their files are identical, but the originals also
+carry their history (a write count of 37 and 2,206, old catalog nodes, a Desktop file, the contents of
+free blocks, and on disk 2 boot blocks), which is not part of the game.
+
 ## Status
 
-Both builds are byte-identical, application files included.
+Both builds are byte-identical, application files included, and the build writes both floppies.
 
 - All 61 machine-code routines are assembler source.
 - Every procedure, global and record field has a meaningful name.

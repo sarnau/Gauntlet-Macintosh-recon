@@ -14,6 +14,9 @@ Text format (Rez syntax, a subset; the field order follows Apple's Types.r):
                                                                    BNDL FREF SIZE IRON clut
   data 'FONT' (786, purgeable) { $"0000 ..." };                    raw bytes
   read 'PICT' (5005) "rsrc/PICT_5005.pict";                        raw bytes from a file
+  read 'GSND' (81, "Zow") "../sounds/81_Zow.wav", 0x5500;          a GSND sound: 8-bit mono WAV samples,
+                                                                   mode 0 and the given rate (Fixed); the
+                                                                   WAV's whole-hertz rate is not exact
   layout data  { 'BNDL' 1000, 'DITL' 1000, ... };                  physical order of the data
   layout names { 'DITL' 1005, ... };                               order of the name list
 The map order is the order of the resource statements. Attributes: sysheap purgeable locked
@@ -181,6 +184,14 @@ def de_CLUT(d):
 DECOMP = {'DLOG': de_DLOG, 'DITL': de_DITL, 'MENU': de_MENU, 'MBAR': de_MBAR, 'BNDL': de_BNDL,
           'FREF': de_FREF, 'SIZE': de_SIZE, 'IRON': de_IRON, 'CLUT': de_CLUT}
 FILES = {'PICT': '.pict', 'maps': '.bin'}
+
+
+def wav_to_gsnd(raw, rate):
+    """GSND (Sound Driver FFSynthRec): mode.w = 0, rate (Fixed), 8-bit unsigned samples."""
+    import io, wave
+    with wave.open(io.BytesIO(raw)) as w:
+        assert w.getnchannels() == 1 and w.getsampwidth() == 1, 'GSND needs 8-bit mono'
+        return struct.pack('>hI', 0, rate) + w.readframes(w.getnframes())
 HEXROW = {'ICN#': 4, 'ICON': 4}
 
 
@@ -376,7 +387,10 @@ def compile_r(path):
         if kw == 'data':
             data = b''.join(x[1] for x in flat(p.block()))
         elif kw == 'read':
-            data = open(os.path.join(base, p.get('str').decode('mac_roman')), 'rb').read()
+            fn = p.get('str').decode('mac_roman')
+            data = open(os.path.join(base, fn), 'rb').read()
+            if t == 'GSND' and fn.lower().endswith('.wav'):
+                p.get('p', ','); data = wav_to_gsnd(data, p.get('num'))
         elif kw == 'resource':
             data = COMP[t](p.block())
         else:
