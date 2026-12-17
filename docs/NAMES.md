@@ -8,7 +8,7 @@ No placeholders are left in either source. The last seven were all B&W-only:
 |---|---|---|
 | `S07_0004` | `RedrawWindowAndMenus` | Hides the cursor, restores the saved window image, redraws the menu bar and shows the cursor again; runs when the Treasure or Monsters help dialog closes with Done |
 | `S07_0A62` | `DisableInGameItems` | Dead code (no jump-table entry, never called): disables File › Resume, Resurrect and Save Game. It pushes the menu ID 2 (`move.l #2,-(sp)`) where the live code passes `GetMHandle(2)`, so it would not have worked |
-| `g4FC9`, `g4FCA`, `g4FCE` | `x4FCE: array[0..5] of SignedByte` | Not globals: an unused 6-byte gap below `gShots` (A5-20430..-20425). The skeleton generator took CODE 11's `lea -20430/-20426/-20425(A5)` for global references, but they are `gShots[player].sPos/.sDir/.sStep` (base of `gShots[0]` plus the field offset, before the index is added). Declared as one gap array like the other `x` gaps; the layout is unchanged |
+| `g4FC9`, `g4FCA`, `g4FCE` | part of `g_DirVectors: array[0..12] of Point` | Not globals. The skeleton generator took CODE 11's `lea -20430/-20426/-20425(A5)` for globals, but those are `gShots[player].sPos/.sDir/.sStep` (the base of `gShots[0]` plus the field offset, before the index is added). The bytes at A5-20430..-20425, first declared as the gap `x4FCE` (with `x4FFA` below it), are the last entries of `g_DirVectors`: `InitConstTables` fills 52 bytes, 13 points, one per direction mask 0..12 |
 | `g5E16`, `g5E18` | `gMousePt.h`, `gMousePt.v` | Already merged into `gMousePt: Point` earlier; the old names survived only in comments |
 
 ## Record fields

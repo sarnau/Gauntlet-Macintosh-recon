@@ -298,126 +298,36 @@ CODE 0 is identical except for the JT *offsets*, which follow once every procedu
 - **Globals (24,908 bytes, +756):**
   - `gSaveName: Str255` moved to the top (A5−462..−207), replacing `gLevelOrder` + 4 bytes: everything from `gMap` to `gShots` moves by −12.
   - `gLevelOrder` (240 bytes) moved below `gShots` (A5−20676): everything from `g_DirVectors` to `g5D13` moves by −252.
-  - The tail is new: `gMousePt`/`g5E1A`–`g5E1C` (+4), five 108-byte colour ports at A5−24196, −24304 (`gOffPort`, the offscreen; B&W `gOffBits` is its `portBits`), −24412, −24520, −24628 (opened with `OpenCPort`), then `gWindow` (−24632), `g6039`, `g6042` (8 bytes), `g5E2A` (−24644), `g5E56` (−24648), `g5E58` (−24650), `g5E28` (−24652) and 256 unreferenced bytes at the bottom.
+  - The tail is new: `gMousePt`, `gMouseDir` and the control bytes (+4), five 108-byte colour ports at A5−24196 (`gScreenPort`), −24304 (`gOffPort`, the offscreen; B&W `gOffBits` is its `portBits`), −24412 (`gScaleSrcPort`), −24520 (`gScaleDstPort`), −24628 (`gGlyphPort`), all opened with `OpenCPort`, then `gWindow` (−24632), `gPaletteID`, `gWindowRect` (8 bytes), `gVRefNum` (−24644), `gSpeechFirst` (−24648), `gSpeechNext` (−24650), `gTreasureClock` (−24652) and 256 unreferenced bytes at the bottom.
   - Gone: `gOldSoundVol`, `gOffscreen`, `gScreenBase`, `gScreenBits`, `gDirectScreen`.
-  - New, referenced only by Color code: the `gNNNN` entries marked "Color only" in `src_color/Gauntlet.pas` (types are guesses from the access width).
+  - New, referenced only by Color code: the entries marked "Color only" in `src_color/Gauntlet.pas`, all named (`docs/NAMES.md`).
 - **Segments:** `{$S Seg02}`..`{$S Seg11}` in that order. Color CODE 5 = B&W CODE 5 + 6 in one segment: `LOADSCRO` first, `Scroll` gone, and B&W CODE 6's empty `LOADSCRE` survives as a dead procedure at $0F6C. The JT order is reproduced by the generated forward declarations (identical in every segment).
 - **`$D`:** `{$D-}` everywhere; the Color build has no MacsBug names (also not in CODE 3–5).
 
-## Still to do, per Color segment
+## Status
 
-(`tools/colortodo.py --md` on the build above; "source now" = what `src_color/` holds.)
+All 163 Color procedures are byte-identical (`tools/colortodo.py` reports 0 procedures, 0 bytes left in
+every segment), and so is the whole application file. The per-segment to-do lists that stood here
+during the recreation are gone; the history is in `docs/notes_color/`.
 
-### Color CODE 2: 13 procedures, 7670 bytes to do
+## Questions from the recreation, answered
 
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $013C | 49 | LoadMap | 404 | STUB | new |
-| $02D0 | 38 | S02_225C | 834 | STUB | CODE 2 S02_225C similar 0.88 |
-| $0612 | 39 | SelectFloorSet | 556 | ADAPTED | CODE 2 SelectFloorSet similar 0.83 |
-| $083E | 40 | SelectWallSet | 468 | ADAPTED | CODE 2 SelectWallSet similar 0.80 |
-| $0A12 | 47 | AllocOffscreen | 56 | STUB | CODE 2 AllocOffscreen similar 0.57 |
-| $0A4A | 50 | InitGlobalsAndTileTable | 568 | STUB | new |
-| $0C82 | 51 | C02_0C82 | 2478 | ADAPTED | CODE 2 InitGlobalsAndTileTable similar 0.79 |
-| $1630 | 52 | LoadMaps | 792 | STUB | CODE 2 LoadMaps similar 0.52 |
-| $1948 | 53 | LoadSounds | 744 | ADAPTED | CODE 2 LoadSounds similar 0.95 |
-| $2E3A | dead | C02_2E3E | 40 | STUB | new |
-| $2E62 | 41 | C02_2E66 | 136 | STUB | new |
-| $2F44 | 43 | S02_31B6 | 362 | STUB | new |
-| $31D0 | 36 | S02_327A | 232 | ADAPTED | CODE 2 S02_327A similar 0.90 |
-
-### Color CODE 3: 1 procedures, 5756 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $000C | 59 | DRAWBLOC | 5756 | STUB | new |
-
-### Color CODE 4: 1 procedures, 9416 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $000C | 61 | DRAWSPRI | 9416 | STUB | new |
-
-### Color CODE 5: 24 procedures, 4992 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $0036 | 63 | COPYTOSC | 42 | STUB | CODE 6 COPYFROM similar 0.58 |
-| $0060 | 64 | LOADFLOO | 556 | ADAPTED | CODE 6 LOADFLOO similar 0.77 |
-| $028C | 65 | LOADWALL | 468 | ADAPTED | CODE 6 LOADWALL similar 0.72 |
-| $0460 | 66 | SHOWPOIN | 206 | ADAPTED | CODE 6 SHOWPOIN similar 0.84 |
-| $0822 | 84 | ERASESPR | 112 | STUB | new |
-| $0892 | 85 | C05_0896 | 100 | STUB | new |
-| $08F6 | 86 | C05_08FA | 100 | STUB | new |
-| $09B8 | 88 | C05_09BC | 92 | STUB | new |
-| $0A14 | 89 | DRAW2DIG | 96 | STUB | new |
-| $0A74 | 90 | DRAW4DIG | 196 | STUB | new |
-| $0B38 | 91 | DRAW6DIG | 296 | STUB | new |
-| $0C60 | 69 | DRAWSCOR | 92 | ADAPTED | CODE 6 DRAWSCOR similar 0.67 |
-| $0CBC | 70 | DRAWCLOC | 46 | STUB | CODE 6 DRAWCLOC similar 0.62 |
-| $0CEA | 71 | DRAWCODE | 96 | STUB | CODE 6 DRAWCODE similar 0.55 |
-| $0D4A | 72 | C05_0D4E | 44 | STUB | CODE 8 S08_1716 similar 0.64 |
-| $0D76 | 73 | HIDEPOIN | 40 | STUB | CODE 6 HIDEPOIN similar 0.61 |
-| $0D9E | 77 | DRAWITEM | 246 | STUB | new |
-| $0E94 | 78 | ERASEITE | 216 | STUB | new |
-| $0F78 | 74 | INTROSCR | 436 | STUB | CODE 6 INTROSCR similar 0.88 |
-| $112C | 75 | Tlintro | 432 | ADAPTED | CODE 6 Tlintro similar 0.95 |
-| $12DC | 76 | Tlafter | 490 | ADAPTED | CODE 6 Tlafter similar 0.95 |
-| $14C6 | 92 | SPLASHSC | 476 | STUB | new |
-| $16C6 | 80 | ACTIVEEX | 66 | ADAPTED | CODE 6 ACTIVEEX similar 0.79 |
-| $1708 | 81 | C05_170C | 48 | STUB | CODE 6 COPYTOSC similar 0.64 |
-
-### Color CODE 6: 9 procedures, 3496 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $0302 | 94 | S07_0308 | 374 | ADAPTED | CODE 7 S07_0308 similar 0.98 |
-| $04B4 | 102 | S07_04CC | 408 | STUB | CODE 7 S07_04CC similar 0.96 |
-| $064C | 104 | S07_0668 | 306 | STUB | CODE 7 S07_0668 loose |
-| $077E | 103 | S07_079A | 702 | STUB | CODE 7 S07_079A similar 0.98 |
-| $0BB4 | 105 | S07_0C06 | 948 | ADAPTED | CODE 7 S07_0C06 similar 0.88 |
-| $2DEC | 121 | S07_2E34 | 344 | STUB | CODE 7 S07_2E34 similar 0.97 |
-| $2F8A | 123 | S07_2FBA | 124 | ADAPTED | CODE 7 S07_2FBA similar 0.99 |
-| $3006 | 124 | S07_303A | 92 | ADAPTED | CODE 7 S07_303A similar 0.82 |
-| $30AC | 93 | S07_30FC | 198 | ADAPTED | CODE 7 S07_30FC similar 0.85 |
-
-### Color CODE 7: 0 procedures, 0 bytes to do
-
-
-### Color CODE 8: 2 procedures, 1144 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $1804 | 162 | C08_1808 | 96 | STUB | new |
-| $1864 | 163 | LoadLevel | 1048 | STUB | CODE 9 LoadLevel similar 0.98 |
-
-### Color CODE 9: 1 procedures, 1658 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $081C | 164 | UpdateMonsters | 1658 | ADAPTED | CODE 10 UpdateMonsters similar 0.91 |
-
-### Color CODE 10: 2 procedures, 1596 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $025C | 171 | IdleRemoveConnectors | 312 | STUB | CODE 11 IdleRemoveConnectors similar 0.57 |
-| $0DA6 | 178 | ReadControls | 1284 | ADAPTED | CODE 11 ReadControls similar 1.00 |
-
-### Color CODE 11: 2 procedures, 6006 bytes to do
-
-| offset | JT | name | size | source now | B&W counterpart |
-|---|---|---|---|---|---|
-| $0052 | 188 | MoveShots | 3104 | STUB | CODE 12 MoveShots similar 0.87 |
-| $10F0 | 185 | GameLoop | 2902 | STUB | CODE 12 GameLoop similar 0.96 |
-
-
-**Total: 55 procedures, 41,734 bytes.**
-
-
-## Open questions
-
-- CODE 3/4 (`DRAWBLOC` 5,756 bytes, `DRAWSPRI` 9,416 bytes) are new 4-bit blitters; like B&W they are probably Pascal with INLINE procedures, so a generator script like `build/work_seg03`/`04` is needed. Their parameter lists differ from B&W (DRAWBLOC pops 12 bytes; the generated signature is a guess).
-- Types of the Color-only globals and the exact extent of the five ports (declared `CGrafPort`, `gOffPort` as `GrafPort` because reused code accesses `portBits`/`portRect`).
-- The 256 unreferenced bytes at A5−24908 and the 20 bytes between `gLevelOrder` and `g_DirVectors` (probably `g_DirVectors` is `array[0..12] of Point`).
-- Several Color procedures still carry guessed signatures (`C05_*`, `DRAWCODE`, `C05_0D4E`, `ERASESPR` = Color JT[84] `EraseStatusGlyph`); fix them in the owning segment and tell the callers' owners.
+- **CODE 3/4 blitters** (`DRAWBLOC` 5,756 bytes, `DRAWSPRI` 9,416 bytes): Pascal with INLINE
+  procedures, as in B&W. The machine code is assembler source in `src_color/asm/tilecopy.s` (the
+  24x24 tile copies) and `src_color/asm/sprblit.s` (the masked 4-bit sprite blitters). The parameter
+  lists are `DRAWBLOC(x, y, tile: longint)` (12 bytes popped) and
+  `DRAWSPRI(col, row: integer; image, mask: longint)`.
+- **Color-only globals and the five ports:** all named and typed (`docs/NAMES.md`). Each port is
+  108 bytes, the size of a `CGrafPort`. `gOffPort` stays declared as `GrafPort` (same size), because
+  the code reused from B&W reads its `portBits` and `portRect`.
+- **The 20 bytes between `gLevelOrder` and `g_DirVectors`:** part of `g_DirVectors`, which is
+  `array[0..12] of Point`, one step per direction mask like `g_DirRotations` and `gDirProbes`.
+  `InitConstTables` fills all 52 bytes with `StuffHex`. B&W has the same table, whose last 20 bytes
+  had been declared as the gaps `x4FFA` and `x4FCE`. Both sources now declare the full table, and
+  both builds are still identical.
+- **The 256 bytes at A5−24908** (`x614C`, the bottom of the globals): no Color code reads or writes
+  them. They stay as padding.
+- **Guessed signatures:** none left. The placeholders have real names (`C05_0D4E` =
+  `ClearLevelPanel`, Color `DRAWCODE` = `DrawLevelPanel`, Color `ERASESPR` = `EraseStatusGlyph`, see
+  `docs/NAMES.md`), and every parameter list matches the compiled code, since each procedure is
+  byte-identical.

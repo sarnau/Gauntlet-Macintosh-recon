@@ -70,8 +70,7 @@ var
   gMonsters: array[1..224] of MonsterRec;  { A5-20244 (B&W A5-20232) }
   gShots: array[1..16] of ShotRec;  { A5-20436 (B&W A5-20424) }
   gLevelOrder: array[1..120] of integer;  { A5-20676 (B&W A5-446) }
-  x50D8: array[0..19] of SignedByte;
-  g_DirVectors: array[0..7] of Point;  { A5-20728 (B&W A5-20476) }
+  g_DirVectors: array[0..12] of Point;  { A5-20728 (B&W A5-20476): step per direction mask (0..12) }
   gDirProbes: array[0..12, 1..3] of DirProbe;  { A5-20884 (B&W A5-20632) }
   x5198: array[0..3] of SignedByte;
   g_CellToPixel: array[0..43] of integer;  { A5-20976 (B&W A5-20724) }

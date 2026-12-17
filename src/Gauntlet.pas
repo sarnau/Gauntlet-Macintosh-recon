@@ -65,9 +65,7 @@ var
   g_DirRotations: array[0..12, 0..7] of SignedByte;  { A5-17096: [dir mask, k] = dir turned by k*90 degrees }
   gMonsters: array[1..224] of MonsterRec;  { A5-20232, known extent }
   gShots: array[1..16] of ShotRec;  { A5-20424, known extent }
-  x4FCE: array[0..5] of SignedByte;  { A5-20430: unused gap }
-  x4FFA: array[0..13] of SignedByte;
-  g_DirVectors: array[0..7] of Point;  { A5-20476 }
+  g_DirVectors: array[0..12] of Point;  { A5-20476: step per direction mask (0..12), (0,0) if none }
   gDirProbes: array[0..12, 1..3] of DirProbe;  { A5-20632: 3 cells ahead per direction; origin A5-20636 }
   x509C: array[0..3] of SignedByte;
   g_CellToPixel: array[0..43] of integer;  { A5-20724 }
