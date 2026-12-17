@@ -262,7 +262,7 @@ sh tools/build_gauntlet.sh --slot N --color --mine NN --seg NN  # your src_color
 .venv/bin/python tools/colordiff.py build/out_mvmN/Gauntlet.rsrc [--seg N] [--all]   # instruction diff of DIFF procedures
 ```
 
-Everything in `docs/AGENT_GUIDE.md` applies, with Color numbering: CODE *NN* is `src_color/segNN.inc` (NN = 02..11), and JT indices are Color JT indices. Disassembly of the original: `disassembly/color/CODEn.s` (offsets include the 4-byte header). Ghidra: `Gauntlet_Color_Mac.bin` in the project (CODE n at n·$10000, A5 = $200000).
+Everything in `docs/AGENT_GUIDE.md` applies, with Color numbering: CODE *NN* is `src_color/segNN.inc` (NN = 02..11), and JT indices are Color JT indices. Disassembly of the original: `python3 tools/disasm/dis.py 'resources/d2_Gauntlet_(Color)' <out dir>` (offsets include the 4-byte header). Ghidra: `Gauntlet_Color_Mac.bin` in the project (CODE n at n·$10000, A5 = $200000).
 
 Scoreboard of the first full build (all 193 JT entries in the right segment and order, globals 24,908 bytes, CODE 1 identical):
 

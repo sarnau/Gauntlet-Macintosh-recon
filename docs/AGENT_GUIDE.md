@@ -68,7 +68,7 @@ tools/build_gauntlet.sh --make-slots 8                        # creates build/mv
   - `bytes`: bytes of the original covered by `same` and `moved` procedures.
 - **Disassembly:**
   - `.venv/bin/python tools/tpdis.py build/out_mvmN/Gauntlet.rsrc NN [start end]` disassembles your build;
-  - `disassembly/bw/CODENN.s` is the original (its offsets *include* the 4-byte header, so they are 4 higher);
+  - the original is in Ghidra (below), or as a listing from `python3 tools/disasm/dis.py resources/d1_Gauntlet <out dir>` (its offsets *include* the 4-byte header, so they are 4 higher);
   - `tools/cmpseg.py <app.rsrc> --seg NN --procs` gives a second opinion.
 - **Ghidra:** the B&W image puts CODE n at n·$10000, +4 for the header, with A5 = $200000. So global A5−d is at $200000−d.
 

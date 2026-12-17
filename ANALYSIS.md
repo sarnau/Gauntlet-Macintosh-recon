@@ -189,7 +189,7 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
 - **Tile table** (`InitGlobalsAndTileTable` $20180): each cell value points at a 24×24 tile in the `MazeMaps` bank.
   - `SelectFloorSet` copies Floor*n* over tiles 0–21. `SelectWallSet` copies Wall*n* over tiles 22–40.
   - Cells 0–40 use tile = cell. Doors 41–56 reuse the wall tiles 22–37. Cells 57–62 use the extra tiles 41–46 (EXIT, EXIT 4, EXIT 8, three transporter tiles).
-- **Rendered maps:** all 127 records are in `images/levels/level_NNN.png` (B&W, `tools/render_levels.py`) and `images/levels_color/level_NNN.png` (Color, `tools/render_levels_color.py`), drawn with the real tiles and sprites, unmirrored. Check: only 2 of the 12,861 objects land on a wall cell (2,569 with the earlier, transposed decoder). `disassembly/levels_decoded.txt` has the ASCII grids.
+- **Rendered maps:** all 127 records are in `images/levels/level_NNN.png` (B&W, `tools/render_levels.py`) and `images/levels_color/level_NNN.png` (Color, `tools/render_levels_color.py`), drawn with the real tiles and sprites, unmirrored. Check: only 2 of the 12,861 objects land on a wall cell (2,569 with the earlier, transposed decoder). `images/levels/levels.txt` has the ASCII grids.
 - **Interactive viewer:** `viewer/index.html` (built by `tools/build_viewer.py` from `tools/viewer_template.html`) shows every level in the Color or B&W graphics, with the game's mirroring, how each level gets picked, a few of the game's sounds, hover descriptions, per‑level counts and highlighting across all levels. Records 118–127 hold no monsters, lots of treasure and many exits: they are the treasure rooms.
 
 ## 5. Gameplay rules found in code
@@ -361,18 +361,13 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
 - **`sounds/`:** all GSND sounds as WAV.
 - **`viewer/index.html`:** the interactive level viewer (also kept as a private Claude artifact).
 - **`sprites/index.html`:** the sprite browser (built by `tools/build_sprites.py` from `tools/sprites_template.html`, also a private Claude artifact): every hero, monster, shot and object frame in both builds, animated in the 8 directions. Frame order, from CODE 2: one frame per direction mask in the order 1, 2, 3, 4, 6, 8, 9, 12 (up, left, up‑left, down, down‑left, right, up‑right, down‑right); heroes have 4 rows (walk cycle f0 f1 f2 f1; f3 only while going down an exit), monsters 3, shots 7 types × 8. A readable write‑up of this file is a Claude doc, "Gauntlet for the Macintosh: how it works".
-- **`disassembly/`:**
-  - Annotated 68000 listings for both builds (trap names and jump‑table calls resolved).
-  - Per‑function call summaries.
-  - The rebuilt sound VBL task.
-  - The decoded levels.
-- **`images/levels/`, `images/levels_color/`:** all 127 maps rendered with the B&W and the Color tiles and sprites.
+- **`images/levels/`, `images/levels_color/`:** all 127 maps rendered with the B&W and the Color tiles and sprites; `levels.txt` has them as ASCII grids (`tools/disasm/leveldec.py`).
 - **`ghidra_input/`:** flat 68000 images of both builds (each CODE segment at n·$10000, A5 = $200000, jump table patched to its loaded form) plus jump‑table and MacsBug symbol lists. The Ghidra project `Gauntlet/` holds `Gauntlet_BW_Mac.bin` and `Gauntlet_Color_Mac.bin`, both analysed with the `68000:BE:32:Macintosh` language and named. `bw_funcs.tsv`, `color_funcs.tsv` and `color_names.tsv` are the function exports and the B&W→Color name matches.
 - **`tools/`:**
   - `a2r2dsk.py`: A2R flux → GCR → .dsk, with a PLL.
   - `rsrc.py`: MacBinary and resource‑fork parser.
   - The renderers and `gsnd2wav.py`.
-  - `disasm/`: the disassembler and level‑decoder scripts.
+  - `disasm/`: the disassembler and level‑decoder scripts. `dis.py <dir of CODE_n.bin> <out dir>` writes annotated objdump listings (trap names and jump‑table calls resolved; needs `m68k-elf-objdump`). The listings are no longer kept: the Ghidra project and the source replace them.
   - `build_flat.py`, `render_levels.py`, `render_levels_color.py`, `build_viewer.py` + `viewer_template.html`, and `ghidra/` (setup and naming scripts for the Ghidra project; `ExportFuncs.java` + `match_builds.py` + `ApplyColorNames.java` carry names from B&W to Color; `pair_by_calls.py` + `NameColorDrawing.java` name the rewritten Color drawing routines). Since the source recreation, `tools/ghidra_names.py` + `ghidra/GauntletSyncNames.java` copy the source into both programs. This covers:
     - every procedure's name, with its Pascal header, comment and source offset as the plate comment (the B&W build has 159 procedures, the Color build 162);
     - every global's name and type at its A5 offset;

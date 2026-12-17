@@ -28,8 +28,8 @@ information.
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
 | `Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r` | The original flux images (Applesauce A2R, imaged by 4am) |
 | `disk_images/`, `macbinary/`, `resources/` | The decoded 800K disks, the files as MacBinary, and every resource extracted |
-| `images/`, `sprites/`, `viewer/`, `sounds/` | Rendered graphics and levels, the sprite browser, the interactive level viewer, and the sounds as WAV |
-| `disassembly/`, `ghidra_input/`, `Gauntlet.gpr` + `Gauntlet.rep/` | Disassemblies, the flat 68000 images loaded into Ghidra, and the Ghidra project (both builds named and commented from the source) |
+| `images/`, `sprites/`, `viewer/`, `sounds/` | Rendered graphics and levels (`images/levels/levels.txt` has every level as an ASCII grid), the sprite browser, the interactive level viewer, and the sounds as WAV |
+| `ghidra_input/`, `Gauntlet.gpr` + `Gauntlet.rep/` | The flat 68000 images loaded into Ghidra and the Ghidra project (both builds named and commented from the source) |
 
 ## Building
 
