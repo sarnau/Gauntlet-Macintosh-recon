@@ -378,6 +378,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
   - The level renderers, `render_color.py` (reads `CLUT 1000`) and `gsnd2wav.py`.
   - `levels.py`: `Level Data` ↔ `data/levels.txt` (see §4).
   - `art.py`: `maps` and PICT resources ↔ PNG (see §3); `rez.py derez` uses it to write `rsrc/`.
+  - `sources.py`: the resources and `Level Data` as the build makes them from `src*/` and `data/levels.txt`; the sprite browser, the level viewer and both level renderers read the game's data through it, so they show edits. Built from the unchanged sources, all their output is byte‑identical to what the original disks gave.
   - `disasm/`: the disassembler scripts. `dis.py <dir of CODE_n.bin> <out dir>` writes annotated objdump listings (trap names and jump‑table calls resolved; needs `m68k-elf-objdump`). The listings are no longer kept: the Ghidra project and the source replace them.
   - `build_flat.py`, `render_levels.py`, `render_levels_color.py`, `build_viewer.py` + `viewer_template.html`, and `ghidra/` (setup and naming scripts for the Ghidra project; `ExportFuncs.java` + `match_builds.py` + `ApplyColorNames.java` carry names from B&W to Color; `pair_by_calls.py` + `NameColorDrawing.java` name the rewritten Color drawing routines). Since the source recreation, `tools/ghidra_names.py` + `ghidra/GauntletSyncNames.java` copy the source into both programs. This covers:
     - every procedure's name, with its Pascal header, comment and source offset as the plate comment (the B&W build has 159 procedures, the Color build 162);

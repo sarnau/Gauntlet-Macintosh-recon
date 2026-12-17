@@ -3,7 +3,7 @@
 import sys, struct, numpy as np
 from PIL import Image
 def clut(path):
-    d=open(path,'rb').read(); pal=np.zeros((16,3),np.uint8)
+    d=path if isinstance(path,(bytes,bytearray)) else open(path,'rb').read(); pal=np.zeros((16,3),np.uint8)
     for i in range(len(d)//8):
         v,r,g,b=struct.unpack('>HHHH',d[i*8:i*8+8]); pal[v&15]=(r>>8,g>>8,b>>8)
     return pal

@@ -7,16 +7,16 @@ Usage: render_levels.py [record ...]   (default: all 127) -> images/levels/level
 import os, sys, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-R = 'resources/d1_Gauntlet/'
-LV = open('resources/d1_Level_Data/_datafork', 'rb').read()
+import sources as S   # the build's resources and Level Data, from src/ and data/levels.txt
+LV = S.LEVELS
 def tiles(data, w, h):
     a = np.unpackbits(np.frombuffer(data, np.uint8)).reshape(-1, h, w)
     return a
-maze = bytearray(open(R + 'maps_1807.bin', 'rb').read())
+maze = bytearray(S.BW['maps', 1807])
 FLOORS = [25357, 10923, 31407, 21885, 6003, 13488, 23197, 4954]
 WALLS = [21887, 5792, 12652, 16113, 31692, 26999]
-OBJ = tiles(open(R + 'maps_90.bin', 'rb').read(), 32, 32); OBJM = tiles(open(R + 'maps_29250.bin', 'rb').read(), 32, 32)
-MON = {k: (tiles(open(R + f'maps_{p}.bin', 'rb').read(), 32, 32), tiles(open(R + f'maps_{s}.bin', 'rb').read(), 32, 32))
+OBJ = tiles(S.BW['maps', 90], 32, 32); OBJM = tiles(S.BW['maps', 29250], 32, 32)
+MON = {k: (tiles(S.BW['maps', p], 32, 32), tiles(S.BW['maps', s], 32, 32))
        for k, p, s in (('ghost', 18889, 24085), ('grunt', 468, 22541), ('demon', 3810, 29631), ('lobber', 1691, 2340),
                        ('sorcerer', 8549, 6712), ('death', 31949, 32415), ('elf', 28860, 23514))}
 DIRS = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]
@@ -128,7 +128,7 @@ def obj_sprite(code):
 def render(n, out):
     rec = LV[(n - 1) * 512: n * 512]
     bank = bytearray(maze)
-    fl = open(R + f'maps_{FLOORS[(n - 1) % 8]}.bin', 'rb').read(); wl = open(R + f'maps_{WALLS[((n - 1) // 4) % 6]}.bin', 'rb').read()
+    fl = S.BW['maps', FLOORS[(n - 1) % 8]]; wl = S.BW['maps', WALLS[((n - 1) // 4) % 6]]
     bank[0:len(fl)] = fl; bank[22 * 72:22 * 72 + len(wl)] = wl
     T = tiles(bytes(bank), 24, 24)
     g, objs = decode(rec)

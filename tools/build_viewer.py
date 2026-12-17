@@ -25,8 +25,8 @@ def ink(bits, mask=None):
 
 # Tile atlas: row 0 = MazeMaps (47), rows 1-8 = Floor sets (22 each), rows 9-14 = Wall sets (19 each)
 maze = rl.tiles(bytes(rl.maze), 24, 24)
-floors = [rl.tiles(open(rl.R + f'maps_{i}.bin', 'rb').read(), 24, 24) for i in rl.FLOORS]
-walls = [rl.tiles(open(rl.R + f'maps_{i}.bin', 'rb').read(), 24, 24) for i in rl.WALLS]
+floors = [rl.tiles(rl.S.BW['maps', i], 24, 24) for i in rl.FLOORS]
+walls = [rl.tiles(rl.S.BW['maps', i], 24, 24) for i in rl.WALLS]
 rows = [maze] + floors + walls
 W = max(len(r) for r in rows)
 atlas = np.zeros((24 * len(rows), 24 * W, 4), np.uint8)
@@ -43,12 +43,11 @@ satlas = np.concatenate(spr, axis=1)
 
 # Color build: 4 bits per pixel with CLUT 1000. Tiles are 24x24; sprites are 16x16 and the game
 # pixel-doubles them to 32x32 at load time (its blitter draws 32 rows and skips $77 bytes, so colour 7 is transparent).
-CR = 'resources/d2_Gauntlet_(Color)/'
 sys.path.insert(0, os.path.dirname(__file__))
 from render_color import clut
-PAL = clut(CR + 'CLUT_1000.bin')
-def c4(path, w, h):
-    d = np.frombuffer(open(CR + path, 'rb').read(), np.uint8)
+PAL = clut(rl.S.COLOR['CLUT', 1000])
+def c4(rid, w, h):
+    d = np.frombuffer(rl.S.COLOR['maps', rid], np.uint8)
     px = np.stack([d >> 4, d & 15], 1).reshape(-1)
     return px[:len(px) // (w * h) * w * h].reshape(-1, h, w)
 def crgba(idx, transparent=False):
@@ -57,15 +56,15 @@ def crgba(idx, transparent=False):
     return a
 CFLOORS = [19310, 21358, 22011, 23489, 16546, 15754, 10412, 7561]
 CWALLS = [17634, 31111, 5123, 12406, 2605, 12210]
-cextra = c4('maps_21394.bin', 24, 24)
-crows = [[None] * 41 + list(cextra)] + [c4(f'maps_{i}.bin', 24, 24) for i in CFLOORS] + [c4(f'maps_{i}.bin', 24, 24) for i in CWALLS]
+cextra = c4(21394, 24, 24)
+crows = [[None] * 41 + list(cextra)] + [c4(i, 24, 24) for i in CFLOORS] + [c4(i, 24, 24) for i in CWALLS]
 catlas = np.zeros((24 * len(crows), 24 * W, 4), np.uint8)
 for y, row in enumerate(crows):
     for x, t in enumerate(row):
         if t is not None: catlas[y * 24:y * 24 + 24, x * 24:x * 24 + 24] = crgba(t)
 CMON = {'ghost': 27864, 'grunt': 8431, 'demon': 10950, 'lobber': 5751, 'sorcerer': 7197, 'death': 16745, 'elf': 20103}
-cobj = c4('maps_18827.bin', 16, 16)
-cspr = [crgba(f, True) for f in cobj] + [crgba(c4(f'maps_{CMON[k]}.bin', 16, 16)[4], True) for k in MONS]
+cobj = c4(18827, 16, 16)
+cspr = [crgba(f, True) for f in cobj] + [crgba(c4(CMON[k], 16, 16)[4], True) for k in MONS]
 csatlas = np.concatenate([s.repeat(2, 0).repeat(2, 1) for s in cspr], axis=1)
 
 # A few of the game's sounds (sounds/*.wav, exported from Gauntlet.snds), picked by resource name

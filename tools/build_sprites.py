@@ -14,19 +14,19 @@ import os, sys, io, json, base64
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-from rsrc import macbinary, resources
+import sources
 from render_color import clut
 
 def png_uri(rgba):
     b = io.BytesIO(); Image.fromarray(rgba, 'RGBA').save(b, 'PNG', optimize=True)
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
-def maps(path):
-    return {rn: rd for rt, rid, rn, attr, rd in resources(macbinary(path)[4]) if rt == 'maps'}
+def maps(res):
+    return {n: d for (t, n), d in res.named.items() if t == 'maps'}
 
-BW = maps('macbinary/disk1/Gauntlet.bin')
-CO = maps('macbinary/disk2/Gauntlet_(Color).bin')
-PAL = clut('resources/d2_Gauntlet_(Color)/CLUT_1000.bin')
+BW = maps(sources.BW)            # from src/rsrc/*.png, as the build compiles them
+CO = maps(sources.COLOR)
+PAL = clut(sources.COLOR['CLUT', 1000])
 
 def bw_frames(name):
     """32x32 1-bit frames with the matching Shd mask (mask bit 1 = transparent), black ink on white."""

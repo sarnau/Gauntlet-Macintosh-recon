@@ -12,14 +12,13 @@ argv, sys.argv = sys.argv[1:], sys.argv[:1]
 import render_levels as rl
 from render_color import clut
 
-CR = 'resources/d2_Gauntlet_(Color)/'
-PAL = clut(CR + 'CLUT_1000.bin')
+PAL = clut(rl.S.COLOR['CLUT', 1000])
 CFLOORS = [19310, 21358, 22011, 23489, 16546, 15754, 10412, 7561]
 CWALLS = [17634, 31111, 5123, 12406, 2605, 12210]
 CMON = {'ghost': 27864, 'grunt': 8431, 'demon': 10950, 'lobber': 5751, 'sorcerer': 7197, 'death': 16745, 'elf': 20103}
 
 def c4(rid, w, h):
-    d = np.frombuffer(open(CR + f'maps_{rid}.bin', 'rb').read(), np.uint8)
+    d = np.frombuffer(rl.S.COLOR['maps', rid], np.uint8)
     px = np.stack([d >> 4, d & 15], 1).reshape(-1)
     return px[:len(px) // (w * h) * w * h].reshape(-1, h, w)
 
