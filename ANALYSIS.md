@@ -352,7 +352,7 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
 
 ## 7. Folder contents
 
-- **`disk_images/`:** `disk1.dsk`, `disk2.dsk` (raw 819,200‑byte images) plus `.tags` (12‑byte sector tags).
+- **`disk_images/`:** the original flux captures `Gauntlet - Disk 1.a2r` and `Gauntlet - Disk 2.a2r`, and `disk1.dsk`, `disk2.dsk` decoded from them (raw 819,200‑byte images) plus `.tags` (12‑byte sector tags).
 - **`macbinary/`:** each file as MacBinary II (`tools/extract_disks.py` writes it and `resources/` from `disk_images/`).
 - **`resources/`:** every resource dumped raw (`TYPE_ID.bin`).
 - **`images/`:**

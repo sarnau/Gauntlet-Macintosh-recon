@@ -26,8 +26,7 @@ information.
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
-| `Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r` | The original flux images (Applesauce A2R, imaged by 4am) |
-| `disk_images/`, `macbinary/`, `resources/` | The decoded 800K disks (`tools/a2r2dsk.py`), and the files on them as MacBinary II plus every resource extracted (`tools/extract_disks.py`) |
+| `disk_images/`, `macbinary/`, `resources/` | The original flux images (`Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r`: Applesauce A2R, imaged by 4am), the 800K disks decoded from them (`tools/a2r2dsk.py`), and the files on them as MacBinary II plus every resource extracted (`tools/extract_disks.py`) |
 | `images/`, `sprites/`, `viewer/`, `sounds/` | Rendered sprite and tile sheets, every level as an ASCII grid (`images/levels/levels.txt`; the level renders are made by `tools/render_levels*.py`), the sprite browser, the interactive level viewer, and the sounds as WAV |
 | `Gauntlet.gpr` + `Gauntlet.rep/` | The Ghidra project (both builds named and commented from the source) |
 
