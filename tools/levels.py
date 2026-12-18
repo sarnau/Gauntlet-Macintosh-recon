@@ -185,7 +185,8 @@ def map_block(rec):
         pool = MONPOOL if mon else GENPOOL
         pref = ['gudls'[(code - 64) // 8]] if mon else ['GUOLS'[(code - 32) // 3]] if 32 <= code <= 46 else []
         used = set(ch.values()) | set(WALLCH) | set(FIXED) | {'.'}
-        c = next(k for k in pref + list(pool) if k not in used)
+        c = next((k for k in pref + list(pool) if k not in used), None)
+        if c is None: raise ValueError('too many kinds of objects for the legend')
         ch[v] = c; L.append(f'  legend {c} {code}'.ljust(24) + f'; {objname(code)}')
     for y in range(32):
         L.append('  ' + ''.join(ch[cells[x, y]] if (x, y) in cells else '.' for x in range(32)))
@@ -260,19 +261,28 @@ def wall_bytes(cmds):
                     for c in cmds)
 
 
+class shuffle32:
+    """xorshift32, so that tools/levels.js shuffles exactly the same way (seed 0 becomes 1)."""
+    def __init__(self, seed): self.s = (seed & 0xFFFFFFFF) or 1
+
+    def below(self, n):
+        s = self.s; s ^= (s << 13) & 0xFFFFFFFF; s ^= s >> 17; s ^= (s << 5) & 0xFFFFFFFF
+        self.s = s; return s % n
+
+
 def reorder(cmds, seed):
     """Segments (a goto and its steps) draw disjoint lines, so their order does not change the map; it does
     change which byte follows which. Find an order the game reads back as these commands."""
-    import random
     segs = []
     for c in cmds:
         if c[0] == 'goto': segs.append([])
         segs[-1].append(c)
-    rnd = random.Random(seed)
+    g = shuffle32(seed)
     for _ in range(500):
         flat = [c for sg in segs for c in sg]
         if walls(bytes([0, 0, 0, len(wall_bytes(flat)) & 255]) + wall_bytes(flat) + bytes(8)) == flat: return flat
-        rnd.shuffle(segs)
+        for i in range(len(segs) - 1, 0, -1):
+            j = g.below(i + 1); segs[i], segs[j] = segs[j], segs[i]
     return cmds
 
 
