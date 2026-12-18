@@ -38,6 +38,8 @@ label.file input{display:none}
 #verdict.ok{color:var(--ok);font-weight:600}
 #verdict.bad{color:var(--acc);font-weight:600}
 #notice{padding:0 max(3vw,14px);color:var(--gold);font-size:14px}
+#ask{background:#221f29;color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:min(520px,92vw);padding:18px}
+#ask::backdrop{background:#0008}#askText{white-space:pre-wrap;margin:0 0 14px}
 .help{color:var(--dim);font-size:13px;margin:6px 0 0}
 </style>
 </head>
@@ -55,6 +57,7 @@ label.file input{display:none}
 </div>
 <div id="status"><span class="meter">Walls <b id="wb">0</b>/255</span><span class="meter">Record <b id="sz">0</b>/512</span><span id="verdict"></span></div>
 <div id="notice"></div>
+<dialog id="ask"><p id="askText"></p><div class="row"><button id="askNo">Cancel</button><button id="askYes">OK</button></div></dialog>
 <main>
   <div class="frame"><canvas id="map" width="792" height="792"></canvas><div id="hover">&nbsp;</div></div>
   <aside>
@@ -377,24 +380,47 @@ function block() {               // null: the level cannot be written as a map a
   }
   return null;
 }
-$('save').onclick = () => {
+// In-page replacements for confirm() and alert(), which a sandboxed frame (a Claude artifact) ignores.
+const say = t => { $('notice').textContent = t; };
+function ask(text, yes) {
+  return new Promise(r => {
+    const d = $('ask'); $('askText').textContent = text; $('askYes').textContent = yes;
+    $('askYes').onclick = () => { d.close(); r(true); }; $('askNo').onclick = () => { d.close(); r(false); };
+    d.oncancel = () => r(false); d.showModal();
+  });
+}
+// Published as a Claude artifact, the page saves through the platform's downloads capability.
+let dl = null;
+try { window.claude?.use?.('downloads')?.then(x => { dl = x; }, () => {}); } catch (e) {}
+$('save').onclick = async () => {
   check();
-  if (!result.ok && !confirm(`Record ${n} has an error, and the build will refuse it:\n${result.error}\n\nSave anyway?`)) return;
+  if (!result.ok && !await ask(`Record ${n} has an error, and the build will refuse it:\n${result.error}`, 'Save anyway')) return;
   const b = block();
-  if (!b) { alert(`Record ${n} cannot be saved: ${result.error}`); return; }
+  if (!b) { say(`Record ${n} cannot be saved: ${result.error}`); return; }
   try {
     const keep = Levels.parseLevels(fileText, {scanOnly: true})[n - 1].spare;   // the record's own spare bits
     fileText = Levels.replaceLevel(fileText, n, b, keep);
-  } catch (e) { alert(`Record ${n} was not saved: ${e.message}`); return; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([fileText], {type: 'text/plain'})); a.download = 'levels.txt'; a.click();
-  $('savehelp').textContent = `Saved record ${n}. Copy levels.txt into data/ and run tools/build_gauntlet.sh --slot 1 --disk-only (B&W disk) or tools/build_gauntlet.sh --color --slot 2 --disk-only (Color disk).`;
+  } catch (e) { say(`Record ${n} was not saved: ${e.message}`); return; }
+  const build = 'Copy levels.txt into data/ and run tools/build_gauntlet.sh --slot 1 --disk-only (B&W disk) or tools/build_gauntlet.sh --color --slot 2 --disk-only (Color disk).';
+  if (dl) {
+    try { await dl.save({filename: 'levels.txt', data: fileText}); }
+    catch (e) { say(`The download did not happen (${e.message || e}). Save again to retry.`); return; }
+  } else if (window.claude) {   // in a frame that cannot download: hand the file over through the clipboard
+    try { await navigator.clipboard.writeText(fileText); }
+    catch (e) { say(`This page cannot download here, and copying the file failed too: ${e.message || e}`); return; }
+    $('savehelp').textContent = `Record ${n} saved into the file and the whole levels.txt copied to the clipboard (this page cannot download here). Paste it into data/levels.txt, then run tools/build_gauntlet.sh --slot 1 --disk-only (B&W disk) or tools/build_gauntlet.sh --color --slot 2 --disk-only (Color disk).`;
+    return;
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([fileText], {type: 'text/plain'})); a.download = 'levels.txt'; a.click();
+  }
+  $('savehelp').textContent = `Saved record ${n}. ${build}`;
 };
-$('copy').onclick = () => {
+$('copy').onclick = async () => {
   check();
   const b = block();
-  if (!b) { alert(`Record ${n} cannot be copied: ${result.error}`); return; }
-  if (!result.ok && !confirm(`Record ${n} has an error, and the build will refuse it:\n${result.error}\n\nCopy anyway?`)) return;
+  if (!b) { say(`Record ${n} cannot be copied: ${result.error}`); return; }
+  if (!result.ok && !await ask(`Record ${n} has an error, and the build will refuse it:\n${result.error}`, 'Copy anyway')) return;
   const sp = spare[0] || spare[1] ? [`spare $${spare[0].toString(16).toUpperCase().padStart(2, '0')} $${spare[1].toString(16).toUpperCase().padStart(2, '0')}`] : [];
   Promise.resolve().then(() => navigator.clipboard.writeText([`level ${n}`, ...sp, ...b].join('\n') + '\n')).then(
     () => { $('notice').textContent = `Copied record ${n} as a map block.`; },
