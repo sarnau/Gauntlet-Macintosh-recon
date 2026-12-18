@@ -93,6 +93,9 @@ tools/build_gauntlet.sh --color --slot 2 --disk-only    # disk 2 (Color)
    `data/levels.txt` (Git shows what changed) and run `--disk-only`.
 4. Boot `build/out_mvm1/Gauntlet - Disk 1.dsk` in an emulator and play.
 
+While `data/levels.txt` holds your own levels, the full build reports `Level Data` as DIFFERENT, which is
+the proof working as intended; `git checkout data/levels.txt` brings back the original levels. The flip
+buttons show a level the way the game may mirror it (records 8–117), so you can check that it still works.
 The page keeps your drawing in the browser between visits. `tools/levels.js` is the same map compiler as
 `tools/levels.py`, and `tools/test_levels_js.py` holds the two to identical records and messages.
 

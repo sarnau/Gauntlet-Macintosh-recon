@@ -334,7 +334,10 @@ def encode(text):
             sect = None
         elif cur is None: fail('text before the first level')
         elif k == 'left-wall': cur['left'] = {'yes': True, 'no': False}.get(t[1]) if len(t) == 2 else None
-        elif k == 'spare': cur['spare'] = (int(t[1].lstrip('$'), 16), int(t[2].lstrip('$'), 16))
+        elif k == 'spare':
+            if len(t) != 3 or not all(re.fullmatch(r'\$?[0-7][0-9a-fA-F]', v) for v in t[1:]):
+                fail('spare $xx $yy: two hex bytes, 00..7F')
+            cur['spare'] = (int(t[1].lstrip('$'), 16), int(t[2].lstrip('$'), 16))
         elif k == 'map': sect = 'map'; cur['rows'] = []
         elif sect == 'map' and k == 'legend':
             if len(t) != 3 or len(t[1]) != 1 or t[1] in WALLCH or t[1] == '.': fail('legend char code')

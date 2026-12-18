@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parity test: tools/levels.js must judge drawn maps exactly as tools/levels.py does.
 Needs node. Run: .venv/bin/python tools/test_levels_js.py"""
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
 import levels
 
@@ -24,6 +24,11 @@ try { out.again = L.replaceLevel(broken, 1, L.mapBlock(lv1.rec), lv1.spare); } c
 try { const k = L.parseLevels(broken, {keepBroken: true}); out.kept = [k[0].error, k[0].rows && k[0].rows.length, k.slice(1).map(l => hex(l.rec)).join('')]; }
 catch (e) { out.kept = 'ERROR ' + e.message; }
 try { L.parseLevels(broken); out.strict = 'no error'; } catch (e) { out.strict = 'ERROR ' + e.message; }
+out.endings = job.endings.map(t => { try { const l = L.parseLevels(t), lv = l[126];
+  return [l.map(x => hex(x.rec)).join(''), L.replaceLevel(t, 127, L.mapBlock(lv.rec), lv.spare), L.replaceLevel(t, 1, L.mapBlock(l[0].rec), l[0].spare)]; }
+  catch (e) { return 'ERROR ' + e.message; } });
+out.spares = job.spares.map(t => { try { L.parseLevels(t); return 'no error'; } catch (e) { return 'ERROR ' + e.message; } });
+try { L.mapBlock(Uint8Array.from(Buffer.from(job.manyKinds, 'hex'))); out.manyKinds = 'no error'; } catch (e) { out.manyKinds = 'ERROR ' + e.message; }
 process.stdout.write(JSON.stringify(out));
 """
 fails = []
@@ -64,6 +69,13 @@ def with_level1(text, rows, legend=''):
     return block + text[text.index('\nlevel 2 ') + 1:]
 
 
+def same_but(a, b, n):
+    """Level Data a and b hold the same records, except that record n may be other bytes drawing the same map."""
+    i = (n - 1) * 512
+    return a[:i] == b[:i] and a[i + 512:] == b[i + 512:] \
+        and levels.final_state(a[i:i + 512])[0] == levels.final_state(b[i:i + 512])[0]
+
+
 def main():
     maptext = levels.tomap(TEXT, list(range(1, 128)))
     py_all = levels.encode(maptext)
@@ -84,10 +96,15 @@ def main():
     for name, rows in broken.items():
         maps.append({'rows': rows, 'legend': {}, 'spare': [0, 0]})
     garbage = re.sub(r'^left-wall yes$', 'left-wall maybe', TEXT, count=1, flags=re.M)
-    job = {'noStart': broken['no player start'], 'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
+    endings = [TEXT, TEXT.replace('\n', '\r\n'), TEXT.replace('\n', '\r')]
+    spares = [re.sub(r'^spare \$00 \$06$', bad, TEXT, count=1, flags=re.M) for bad in ('spare $ZZ $06', 'spare', 'spare $80 $06', 'spare $00')]
+    import test_levels_maps
+    job = {'endings': endings, 'spares': spares, 'manyKinds': test_levels_maps.many_kinds_record().hex(), 'noStart': broken['no player start'], 'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
 
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(DRIVER)
-    run = subprocess.run(['node', f.name, os.path.join(HERE, 'levels.js')], input=json.dumps(job),
+    node = shutil.which('node') or next((p for p in ('/opt/homebrew/bin/node', '/usr/local/bin/node') if os.path.exists(p)), None)
+    if not node: sys.exit('this test needs node (Node.js): install it, or put it on PATH')
+    run = subprocess.run([node, f.name, os.path.join(HERE, 'levels.js')], input=json.dumps(job),
                          capture_output=True, text=True)
     os.unlink(f.name)
     if run.returncode:
@@ -121,6 +138,20 @@ def main():
           and js['kept'][1] == 32 and js['kept'][2] == want)
     check(f'parseLevels without keepBroken refuses it as the build does ({js["strict"]!r})',
           js['strict'] == 'ERROR ' + str(py_error(js['broken'])))
+    want = levels.encode(TEXT).hex()
+    for name, text, got in zip(('LF', 'CRLF', 'CR'), endings, js['endings']):
+        ok = isinstance(got, list) and got[0] == want
+        if ok:
+            nl = {'LF': '\n', 'CRLF': '\r\n', 'CR': '\r'}[name]
+            for lvl, new_text in zip((127, 1), got[1:]):
+                ok &= new_text.endswith(nl) and (nl == '\n' or '\n' not in new_text.replace('\r\n', '')) \
+                      and same_but(levels.encode(new_text), levels.encode(TEXT), lvl)
+        check(f'{name} file: read like encode, and replacing level 1 or 127 keeps its line ends and final newline', ok)
+    for t, got in zip(spares, js['spares']):
+        want = py_error(t)
+        check(f'bad spare line refused as the build does ({got!r} / {want!r})', want is not None and got == 'ERROR ' + want)
+    check(f'mapBlock refuses too many kinds of objects ({js["manyKinds"]!r})',
+          js['manyKinds'] == 'ERROR too many kinds of objects for the legend')
     a, b = TEXT.split('\n'), new.split('\n')
     i2a, i2b = a.index(next(l for l in a if l.startswith('level 2 '))), b.index(next(l for l in b if l.startswith('level 2 ')))
     check('replaceLevel leaves the lines after level 1 unchanged', a[i2a:] == b[i2b:] and a[i2a - 1] == b[i2b - 1] == '')

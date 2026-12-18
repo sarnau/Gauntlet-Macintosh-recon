@@ -306,7 +306,7 @@ const int = (s, fail) => { if (!/^[+-]?\d+$/.test(s || '')) fail(`not a number: 
 // instead (the editor opens it to be fixed). opts.scanOnly: only {n, start, end, spare}, nothing compiled.
 function parseLevels(text, opts) {
   opts = opts || {};
-  const lines = text.split(/\r?\n/), recs = [];
+  const lines = text.split(/\r\n|\r|\n/), recs = [];
   let cur = null, sect = null, ln = 0;
   const fail = msg => { throw new Error(`levels.txt line ${ln}: ${msg}`); };
   lines.forEach((line, idx) => {
@@ -322,7 +322,10 @@ function parseLevels(text, opts) {
       recs.push(cur); sect = null;
     } else if (cur === null) fail('text before the first level');
     else if (k === 'left-wall') cur.left = t.length === 2 ? ({yes: true, no: false})[t[1]] ?? null : null;
-    else if (k === 'spare') cur.spare = [parseInt(t[1].replace(/^\$+/, ''), 16), parseInt(t[2].replace(/^\$+/, ''), 16)];
+    else if (k === 'spare') {
+      if (t.length !== 3 || !t.slice(1).every(v => /^\$?[0-7][0-9a-fA-F]$/.test(v))) fail('spare $xx $yy: two hex bytes, 00..7F');
+      cur.spare = [parseInt(t[1].replace(/^\$/, ''), 16), parseInt(t[2].replace(/^\$/, ''), 16)];
+    }
     else if (k === 'map') { sect = 'map'; cur.rows = []; }
     else if (sect === 'map' && k === 'legend') {
       if (t.length !== 3 || t[1].length !== 1 || t[1] in WALLCH || t[1] === '.') fail('legend char code');
@@ -377,13 +380,16 @@ function parseLevels(text, opts) {
   });
 }
 
-// The file with level n's lines replaced by a drawn map; every other line unchanged.
+// The file with level n's lines replaced by a drawn map; every other line, the line ends and the final
+// newline unchanged.
 function replaceLevel(text, n, block, spare) {
-  const levels = parseLevels(text, {scanOnly: true}), lv = levels[n - 1], lines = text.split(/\r?\n/);
+  const levels = parseLevels(text, {scanOnly: true}), lv = levels[n - 1], lines = text.split(/\r\n|\r|\n/);
+  const nl = text.includes('\r\n') ? '\r\n' : text.includes('\r') ? '\r' : '\n', final = /[\r\n]$/.test(text);
+  if (final) lines.pop();
   const head = [lines[lv.start]];
   if (spare && (spare[0] || spare[1])) head.push(`spare $${spare[0].toString(16).toUpperCase().padStart(2, '0')} $${spare[1].toString(16).toUpperCase().padStart(2, '0')}`);
   const tailBlank = lv.end < lines.length ? [''] : [];
-  return [...lines.slice(0, lv.start), ...head, ...block, ...tailBlank, ...lines.slice(lv.end)].join('\n');
+  return [...lines.slice(0, lv.start), ...head, ...block, ...tailBlank, ...lines.slice(lv.end)].join(nl) + (final ? nl : '');
 }
 
 const Levels = {PENS, DIRS, DXY, WALLCH, FIXED, objname, walls, objects, finalState, mapBlock, wallBytes,
