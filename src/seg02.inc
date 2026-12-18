@@ -310,7 +310,9 @@ var h: Handle;
     refNum: integer;
     spare: Str255;
 begin
+  { no such file exists, so the art comes from the application's own resource fork }
   refNum := OpenResFile('Gauntlet.maps');
+  { the hero's pictures for the class: 0 elf, 1 valkyrie, 2 warrior, 3 wizard }
   case cls of
     0: h := GetNamedResource('maps', 'ElfPicMaps');
     1: h := GetNamedResource('maps', 'ValPicMaps');
@@ -318,8 +320,10 @@ begin
     3: h := GetNamedResource('maps', 'WizPicMaps');
   end;
   HLock(h);
+  { 4096 bytes of images into this player's sprite table }
   BlockMove(h^, Ptr(gHeroPic[player][1, 0]), 4096);
   ReleaseResource(h);
+  { and the matching masks }
   case cls of
     0: h := GetNamedResource('maps', 'ElfShdMaps');
     1: h := GetNamedResource('maps', 'ValShdMaps');
@@ -330,6 +334,8 @@ begin
   BlockMove(h^, Ptr(gHeroShd[player][1, 0]), 4096);
   ReleaseResource(h);
   CloseResFile(refNum);
+  { the class sounds: slot 15 + player is the shot, 3 * player + 15..17 the two hurt cries and the
+    class name }
   refNum := OpenResFile('Gauntlet.snds');
   case cls of
     0: begin

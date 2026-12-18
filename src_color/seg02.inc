@@ -101,7 +101,9 @@ procedure LoadPlayerClass;
 var h: Handle;
     refNum: integer;
 begin
+  { no such file exists, so the art comes from the application's own resource fork }
   refNum := OpenResFile('M2Gauntlet.maps');
+  { the hero's pictures for the class: 0 elf, 1 valkyrie, 2 warrior, 3 wizard }
   case cls of
     0: h := GetNamedResource('maps', 'ElfPicMaps');
     1: h := GetNamedResource('maps', 'ValPicMaps');
@@ -109,9 +111,12 @@ begin
     3: h := GetNamedResource('maps', 'WizPicMaps');
   end;
   HLock(h);
+  { 32 frames at 16x16, doubled to 32x32; Color sprites have no separate mask }
   ExpandSprites(h, gHeroPic[player][1, 0], 32);
   ReleaseResource(h);
   CloseResFile(refNum);
+  { the class sounds: slot 15 + player is the shot, 3 * player + 15..17 the two hurt cries and the
+    class name }
   refNum := OpenResFile('Gauntlet.snds');
   case cls of
     0: begin
@@ -386,11 +391,15 @@ procedure LoadMaps;
 var h: Handle;
     refNum: integer;
 begin
+  { no such file exists, so the art comes from the application's own resource fork }
   refNum := OpenResFile('M2Gauntlet.maps');
+  { the six tiles after the wall set (exits and transporter, cells 57..62), 288 bytes each }
   h := GetNamedResource('maps', 'ExtraMaps');
   HLock(h);
   BlockMove(h^, Ptr(g_TilePtrByCell[57]), 1728);
   ReleaseResource(h);
+  { sprites are stored at 16x16 and ExpandSprites doubles them to 32x32; the last argument is the
+    number of frames }
   h := GetNamedResource('maps', 'ObjPicMaps');
   HLock(h);
   ExpandSprites(h, gObjPic[1], 22);
@@ -399,10 +408,12 @@ begin
   HLock(h);
   ExpandSprites(h, gShotPic[1, 1], 56);
   ReleaseResource(h);
+  { the mouse pointer images, copied as they are }
   h := GetNamedResource('maps', 'PointerMaps');
   HLock(h);
   BlockMove(h^, Ptr(gPointerPic[0]), 4608);
   ReleaseResource(h);
+  { the status-panel symbols and the digits, copied as they are }
   h := GetNamedResource('maps', 'SymbolMaps');
   HLock(h);
   BlockMove(h^, Ptr(g_TilePtrByCell[64]), 1280);
@@ -411,6 +422,7 @@ begin
   HLock(h);
   BlockMove(h^, Ptr(g_TilePtrByCell[63]), 1280);
   ReleaseResource(h);
+  { the monsters, 24 frames each: gMonPic 1 ghost, 2 grunt, 3 sorcerer, 4 lobber, 5 demon, 6 Death }
   h := GetNamedResource('maps', 'GhostPicMaps');
   HLock(h);
   ExpandSprites(h, gMonPic[1][1, 0], 24);

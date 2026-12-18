@@ -271,19 +271,26 @@ end;
 procedure DRAWBLOC;
 var base: Ptr;
 begin
+  { position relative to the view in units of 8 pixels, wrapped to 0..95: 0..41 is on screen,
+    94/95 means 2/1 units off the left or top edge }
   x := gColTable[x - gScroll.h + 96];
   y := gColTable[y - gScroll.v + 96];
   base := PixMapHandle(gOffPort.portBits.baseAddr)^^.baseAddr;
+  { a tile is 3 units square at 4 bits a pixel (12 bytes x 24 lines; +96 skips 8 lines); the
+    offscreen pixmap has 4 bytes per unit column and 2048 bytes per unit row. Clip it at the edges
+    of the 42x42-unit view }
   case x of
-    0..39:
+    0..39:  { all three columns visible }
       case y of
-        0..39: CopyTile3x24(y * 2048 + x * 4, tile, base);
+        0..39: CopyTile3x24(y * 2048 + x * 4, tile, base);  { all 24 lines visible }
+        { 2 units above the view: only the bottom 8 lines (tile + 192) }
         94: CopyTile3x8(x * 4, tile + 192, base);
-        95: CopyTile3x16(x * 4, tile + 96, base);
+        95: CopyTile3x16(x * 4, tile + 96, base);  { 1 unit above: the bottom 16 lines (tile + 96) }
+        { at the bottom edge: the top 16 lines at unit row 40 }
         40: CopyTile3x16(x * 4 + 81920, tile, base);
-        41: CopyTile3x8(x * 4 + 83968, tile, base);
+        41: CopyTile3x8(x * 4 + 83968, tile, base);  { the top 8 lines at unit row 41 }
       end;
-    94:
+    94:  { 2 units left of the view: only the right column (tile + 8), at column 0 }
       case y of
         0..39: CopyTile1x24(y * 2048, tile + 8, base);
         94: CopyTile1x8(0, tile + 200, base);
@@ -291,7 +298,7 @@ begin
         40: CopyTile1x16(81920, tile + 8, base);
         41: CopyTile1x8(83968, tile + 8, base);
       end;
-    95:
+    95:  { 1 unit left: the right two columns (tile + 4), at column 0 }
       case y of
         0..39: CopyTile2x24(y * 2048, tile + 4, base);
         94: CopyTile2x8(0, tile + 196, base);
@@ -299,7 +306,7 @@ begin
         40: CopyTile2x16(81920, tile + 4, base);
         41: CopyTile2x8(83968, tile + 4, base);
       end;
-    40:
+    40:  { at the right edge: the left two columns, at column 40 (byte 160) }
       case y of
         0..39: CopyTile2x24(y * 2048 + 160, tile, base);
         94: CopyTile2x8(160, tile + 192, base);
@@ -307,7 +314,7 @@ begin
         40: CopyTile2x16(82080, tile, base);
         41: CopyTile2x8(84128, tile, base);
       end;
-    41:
+    41:  { the left column only, at column 41 (byte 164) }
       case y of
         0..39: CopyTile1x24(y * 2048 + 164, tile, base);
         94: CopyTile1x8(164, tile + 192, base);

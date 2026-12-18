@@ -260,18 +260,25 @@ end;
 procedure DRAWBLOC;
 var cx, cy: integer;
 begin
+  { position relative to the view in units of 8 pixels, wrapped to 0..95: 0..41 is on screen,
+    94/95 means 2/1 units off the left or top edge }
   cx := gColTable[x - gScroll.h];
   cy := gColTable[y - gScroll.v];
+  { a tile is 3 units square (3 bytes x 24 lines, 72 bytes); the offscreen buffer has 512 bytes
+    per unit row. Clip it at the edges of the 42x42-unit view }
   case cx of
-    0..39:
+    0..39:  { all three columns visible }
       case cy of
-        0..39: CopyTile3x24(cy * 512 + gOffscreen + cx, tile);
+        0..39: CopyTile3x24(cy * 512 + gOffscreen + cx, tile);  { all 24 lines visible }
+        { 2 units above the view: only the bottom 8 lines (tile + 48) }
         94: CopyTile3x8(cx + gOffscreen, tile + 48);
+        { 1 unit above: the bottom 16 lines (tile + 24) }
         95: CopyTile3x16(cx + gOffscreen, tile + 24);
+        { at the bottom edge: the top 16 lines at unit row 40 }
         40: CopyTile3x16(gOffscreen + 20480 + cx, tile);
-        41: CopyTile3x8(gOffscreen + 20992 + cx, tile);
+        41: CopyTile3x8(gOffscreen + 20992 + cx, tile);  { the top 8 lines at unit row 41 }
       end;
-    94:
+    94:  { 2 units left of the view: only the right column (tile + 2), at column 0 }
       case cy of
         0..39: CopyTile1x24(cy * 512 + gOffscreen, tile + 2);
         94: CopyTile1x8(gOffscreen, tile + 50);
@@ -279,7 +286,7 @@ begin
         40: CopyTile1x16(gOffscreen + 20480, tile + 2);
         41: CopyTile1x8(gOffscreen + 20992, tile + 2);
       end;
-    95:
+    95:  { 1 unit left: the right two columns (tile + 1), at column 0 }
       case cy of
         0..39: CopyTile2x24(cy * 512 + gOffscreen, tile + 1);
         94: CopyTile2x8(gOffscreen, tile + 49);
@@ -287,7 +294,7 @@ begin
         40: CopyTile2x16(gOffscreen + 20480, tile + 1);
         41: CopyTile2x8(gOffscreen + 20992, tile + 1);
       end;
-    40:
+    40:  { at the right edge: the left two columns, at column 40 }
       case cy of
         0..39: CopyTile2x24(gOffscreen + 40 + cy * 512, tile);
         94: CopyTile2x8(gOffscreen + 40, tile + 48);
@@ -295,7 +302,7 @@ begin
         40: CopyTile2x16(gOffscreen + 20480 + 40, tile);
         41: CopyTile2x8(gOffscreen + 20992 + 40, tile);
       end;
-    41:
+    41:  { the left column only, at column 41 }
       case cy of
         0..39: CopyTile1x24(gOffscreen + 41 + cy * 512, tile);
         94: CopyTile1x8(gOffscreen + 41, tile + 48);

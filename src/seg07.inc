@@ -89,6 +89,7 @@ begin
   SetPort(dlg);
   pic1 := PicHandle(GetResource('PICT', 5003));
   pic2 := PicHandle(GetResource('PICT', 5004));
+  { play the tune through the game's own sound task, in slot 30 }
   StartSoundTask;
   refNum := OpenResFile('Gauntlet.snds');
   tune := GetNamedResource('GSND', 'Apprentice');
@@ -98,12 +99,14 @@ begin
     gSoundLen[30] := GetHandleSize(tune);
     gSoundPrio[30] := 100;
     gCurSound := 30;
-    while gCurSound > 0 do ;
+    while gCurSound > 0 do ;  { wait until the sound task has picked it up }
   end;
+  { start on the second picture; the loop flashes the first one for 20 ticks at random intervals
+    of up to 255 ticks }
   DrawPicture(pic2, dlg^.portRect);
   showing2 := false;
   nextTick := TickCount;
-  while not Button do
+  while not Button do  { until the mouse is pressed }
     if TickCount > nextTick then
       if showing2 then begin
         DrawPicture(pic2, dlg^.portRect);
@@ -114,6 +117,8 @@ begin
         nextTick := TickCount + 20;
         showing2 := true;
       end;
+  { if the tune is still playing, cut it off: play slot 0's silence through slot 29 at priority
+    110, then wait until it is taken and done }
   if gCurPrio > 0 then begin
     gSoundBufs[29] := gSoundBufs[0];
     gSoundLen[29] := gSoundLen[0];

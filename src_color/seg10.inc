@@ -209,8 +209,10 @@ procedure ReadControls(scheme: SignedByte; player: integer; var dir: SignedByte;
     keys: KeyMap);
 var dx, dy: integer;
 begin
+  { BitTst(@keys[i], b) tests key code 8 * i + 7 - b. Directions are bit masks: 1 up, 2 left, 4
+    down, 8 right. A later key wins }
   case scheme of
-    2: begin
+    2: begin  { left of the keyboard: Q W E / A D / Z X C, fire S or space }
          if BitTst(@keys[0], 1) then dir := 6;
          if BitTst(@keys[0], 0) then dir := 4;
          if BitTst(@keys[1], 7) then dir := 12;
@@ -221,7 +223,7 @@ begin
          if BitTst(@keys[1], 1) then dir := 9;
          fire := BitTst(@keys[0], 6) or BitTst(@keys[6], 6);
        end;
-    3: begin
+    3: begin  { right of the keyboard: U I O / J L / M , ., fire K or ; }
          if BitTst(@keys[5], 1) then dir := 6;
          if BitTst(@keys[5], 4) then dir := 4;
          if BitTst(@keys[5], 0) then dir := 12;
@@ -232,7 +234,7 @@ begin
          if BitTst(@keys[3], 0) then dir := 9;
          fire := BitTst(@keys[5], 7) or BitTst(@keys[5], 6);
        end;
-    1: begin
+    1: begin  { numeric keypad: 7 8 9 / 4 6 / 1 2 3, fire 5 or 0 }
          if BitTst(@keys[10], 4) then dir := 6;
          if BitTst(@keys[10], 3) then dir := 4;
          if BitTst(@keys[10], 2) then dir := 12;
@@ -243,20 +245,25 @@ begin
          if BitTst(@keys[11], 3) then dir := 9;
          fire := BitTst(@keys[10], 0) or BitTst(@keys[10], 5);
        end;
-    0: begin
+    0: begin  { mouse: walk towards the pointer, fire with the button }
          dir := 0;
+         { pointer minus player in units, wrapped: 2..47 is right of or below the player, 48..94
+           left of or above; within 1 unit no move }
          dx := gColTable[gMousePt.h - gScroll.h] - gColTable[gPlayers[player].x - gScroll.h];
          dy := gColTable[gMousePt.v - gScroll.v] - gColTable[gPlayers[player].y - gScroll.v];
+         { go sideways unless the pointer is more than three times as far up or down }
          case gColTable[dx] of
            2..47: if abs(dx * 3) > abs(dy) then dir := ord(dir) or 8;
            48..94: if abs(dx * 3) > abs(dy) then dir := ord(dir) or 2;
          end;
+         { go up or down unless the pointer is more than three times as far sideways; both give a
+           diagonal }
          case gColTable[dy] of
            2..47: if abs(dx) < dy * 3 then dir := ord(dir) or 4;
            48..94: if abs(dx) < abs(dy * 3) then dir := ord(dir) or 1;
          end;
          if Button then fire := true;
-         gMouseDir := dir;
+         gMouseDir := dir;  { new in Color: stored, but nothing reads it }
        end;
   end;
 end;
@@ -382,6 +389,8 @@ var i, j, left, top, bestI, bestJ, best, dist, unused3: integer;
     start, dir: SignedByte;
     ux, uy: integer;
 begin
+  { find the nearest transporter cell (60..62) in the 15 x 15 cells on screen, measured in units;
+    ties are broken at random }
   best := 500;
   left := gPixelToCell[gScroll.h];
   top := gPixelToCell[gScroll.v];
@@ -392,16 +401,20 @@ begin
       if gMap[i and 31, j and 31] in [60..62] then begin
         dist := abs(ux - (g_CellToPixel[i and 31] - gScroll.h))
               + abs(uy - (g_CellToPixel[j and 31] - gScroll.v));
+        { more than 6 units away, so not the one the player stands on }
         if (dist < best) and (dist > 6) or (dist = best) and odd(Random) then begin
           best := dist;
           bestI := i and 31;
           bestJ := j and 31;
         end;
       end;
-  if best = 500 then exit;
+  if best = 500 then exit;  { no other transporter on screen }
+  { start at a random one of the eight directions }
   repeat
     start := Random and 15;
   until start in [1, 2, 3, 4, 6, 8, 9, 12];
+  { walk around the target transporter's eight neighbours for the first floor cell that is on
+    screen }
   dir := start;
   repeat
     dir := gNextDir[dir];
@@ -411,10 +424,12 @@ begin
        IsOnScreen(gColTable[g_CellToPixel[i] + 1], gColTable[g_CellToPixel[j] + 1]) then begin
       ux := g_CellToPixel[i];
       uy := g_CellToPixel[j];
+      { a player stands there: give up, nobody moves }
       if (gCollision[ux, uy] in [254..255]) or
          (gCollision[ux + 2, uy] in [254..255]) or
          (gCollision[ux, uy + 2] in [254..255]) or
          (gCollision[ux + 2, uy + 2] in [254..255]) then exit;
+      { monsters on the landing cell are killed (telefrag) }
       if gCollision[ux, uy] in [32..224] then
         TelefragMonster(player, gCollision[ux, uy]);
       if gCollision[gColTable[ux + 2], uy] in [32..224] then
@@ -423,10 +438,12 @@ begin
         TelefragMonster(player, gCollision[ux, gColTable[uy + 2]]);
       if gCollision[gColTable[ux + 2], gColTable[uy + 2]] in [32..224] then
         TelefragMonster(player, gCollision[gColTable[ux + 2], gColTable[uy + 2]]);
+      { move the player: mark the new cell, free the old one }
       PlaceCollisionObject(ux, uy, player + 253);
       PlaceCollisionObject(gPlayers[player].x, gPlayers[player].y, 0);
       SetPt(gPlayers[player].pPos, ux, uy);
       PlaySound(13);
+      { and hold the player still for 2 frames }
       if player = 1 then gP1StunTimer := 2
       else gP2StunTimer := 2;
       exit;

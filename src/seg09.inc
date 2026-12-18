@@ -493,22 +493,28 @@ var
   lvl: integer;
   dir: SignedByte;
 begin
-  lvl := abs(Random) mod 10 + 118;
+  lvl := abs(Random) mod 10 + 118;  { one of the ten treasure rooms, records 118-127 }
   LoadLevel(lvl);
+  { centre the view on the start cell (6 cells up and left of it) }
   SetPt(gScroll, g_CellToPixel[(gStartCell.h - 6) and 31], g_CellToPixel[(gStartCell.v - 6) and 31]);
+  { near a map edge that has a border wall, put the view against that edge instead }
   if (gStartCell.h < 6) and gLeftWall then gScroll.h := 0;
   if (gStartCell.h > 25) and gLeftWall then gScroll.h := 57;
   if (gStartCell.v < 6) and gTopWall then gScroll.v := 0;
   if (gStartCell.v > 25) and gTopWall then gScroll.v := 57;
-  for k := 1 to 16 do gShots[k].sKind := 0;
+  for k := 1 to 16 do gShots[k].sKind := 0;  { no shots carry over into the room }
+  { player 1 (if playing) starts on the start cell }
   if gPlayers[1].pState <> 0 then
     with gPlayers[1] do begin
       SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
       PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], 254);
     end;
+  { player 2 starts on the start cell when alone, otherwise on the first free neighbouring cell }
   if gPlayers[2].pState <> 0 then
     with gPlayers[2] do
       if gPlayers[1].pState <> 0 then begin
+        { try the eight neighbours in gNextDir order; if none is free, dir ends back at 3 (up and
+          left) }
         dir := 3;
         repeat
           dir := gNextDir[dir];

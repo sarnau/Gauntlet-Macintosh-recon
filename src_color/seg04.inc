@@ -536,21 +536,27 @@ procedure DRAWSPRI;
 var
   base: longint;
 begin
+  { position relative to the view in units of 8 pixels, wrapped to 0..95 }
   col := gColTable[col - gScroll.h];
   row := gColTable[row - gScroll.v];
   base := ord(PixMapHandle(gOffPort.portBits.baseAddr)^^.baseAddr);
+  { a sprite is 32x32 pixels at 4 bits a pixel: 16 bytes x 32 lines (+128 skips 8 lines), colour 7
+    transparent. It is drawn from unit row row-1, so row 1..39 shows all of it. The pixmap has 4
+    bytes per unit column and 2048 per unit row. Clip it at the edges of the 42x42-unit view }
   case col of
-    0..38:
+    0..38:  { all four unit columns visible }
       case row of
-        1..39: SprBlit16x32(ord4(row - 1) shl 11 + col * 4, image, base);
+        1..39: SprBlit16x32(ord4(row - 1) shl 11 + col * 4, image, base);  { all 32 lines visible }
+        { starts 3 units above the view: the bottom 8 lines }
         94: SprBlit16x8(col * 4, image + 384, base);
-        95: SprBlit16x16(col * 4, image + 256, base);
-        0: SprBlit16x24(col * 4, image + 128, base);
+        95: SprBlit16x16(col * 4, image + 256, base);  { 2 units above: the bottom 16 lines }
+        0: SprBlit16x24(col * 4, image + 128, base);  { 1 unit above: the bottom 24 lines }
+        { at the bottom edge: the top 24 lines from unit row 39 }
         40: SprBlit16x24(col * 4 + 79872, image, base);
-        41: SprBlit16x16(col * 4 + 81920, image, base);
-        42: SprBlit16x8(col * 4 + 83968, image, base);
+        41: SprBlit16x16(col * 4 + 81920, image, base);  { the top 16 lines from row 40 }
+        42: SprBlit16x8(col * 4 + 83968, image, base);  { the top 8 lines from row 41 }
       end;
-    93:
+    93:  { 3 units left of the view: only the rightmost unit (+12), at column 0 }
       case row of
         1..39: SprBlit4x32(ord4(row - 1) shl 11, image + 12, base);
         94: SprBlit4x8(0, image + 384 + 12, base);
@@ -560,7 +566,7 @@ begin
         41: SprBlit4x16(81920, image + 12, base);
         42: SprBlit4x8(83968, image + 12, base);
       end;
-    94:
+    94:  { 2 units left: the right two units (+8) }
       case row of
         1..39: SprBlit8x32(ord4(row - 1) shl 11, image + 8, base);
         94: SprBlit8x8(0, image + 384 + 8, base);
@@ -570,7 +576,7 @@ begin
         41: SprBlit8x16(81920, image + 8, base);
         42: SprBlit8x8(83968, image + 8, base);
       end;
-    95:
+    95:  { 1 unit left: the right three units (+4) }
       case row of
         1..39: SprBlit12x32(ord4(row - 1) shl 11, image + 4, base);
         94: SprBlit12x8(0, image + 384 + 4, base);
@@ -580,7 +586,7 @@ begin
         41: SprBlit12x16(81920, image + 4, base);
         42: SprBlit12x8(83968, image + 4, base);
       end;
-    39:
+    39:  { at the right edge: the left three units, at column 39 }
       case row of
         1..39: SprBlit12x32(ord4(row - 1) shl 11 + 156, image, base);
         94: SprBlit12x8(156, image + 384, base);
@@ -590,7 +596,7 @@ begin
         41: SprBlit12x16(82076, image, base);
         42: SprBlit12x8(94124, image, base);  { sic: 94... }
       end;
-    40:
+    40:  { the left two units, at column 40 }
       case row of
         1..39: SprBlit8x32(ord4(row - 1) shl 11 + 160, image, base);
         94: SprBlit8x8(160, image + 384, base);
@@ -600,7 +606,7 @@ begin
         41: SprBlit8x16(82080, image, base);
         42: SprBlit8x8(94128, image, base);  { sic: 94... }
       end;
-    41:
+    41:  { the left unit only, at column 41 }
       case row of
         1..39: SprBlit4x32(ord4(row - 1) shl 11 + 164, image, base);
         94: SprBlit4x8(164, image + 384, base);

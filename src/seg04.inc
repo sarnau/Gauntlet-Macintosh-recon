@@ -1291,20 +1291,30 @@ procedure SprBlit1x24(dest, image, mask: longint);
   Original bug kept: col 93 with row 41 or 42 passes the offset without the buffer base gOffscreen. }
 procedure DRAWSPRI;
 begin
+  { position relative to the view in units of 8 pixels, wrapped to 0..95 (+96 keeps the index
+    positive) }
   col := gColTable[col - gScroll.h + 96];
   row := gColTable[row - gScroll.v + 96];
+  { a sprite is 32x32 pixels: 4 bytes x 32 lines of image and of mask (+32 skips 8 lines). It is
+    drawn from unit row row-1, so row 1..39 shows all of it. Clip it at the edges of the
+    42x42-unit view }
   case col of
-    0..38:
+    0..38:  { all four byte columns visible }
       case row of
+        { all 32 lines visible }
         1..39: SprBlit4x32(gOffscreen + (row - 1) * 512 + col, image, mask);
+        { starts 3 units above the view: the bottom 8 lines }
         94: SprBlit4x8(gOffscreen + col, image + 96, mask + 96);
+        { 2 units above: the bottom 16 lines }
         95: SprBlit4x16(gOffscreen + col, image + 64, mask + 64);
+        { 1 unit above: the bottom 24 lines }
         0: SprBlit4x24(gOffscreen + col, image + 32, mask + 32);
+        { at the bottom edge: the top 24 lines from unit row 39 }
         40: SprBlit4x24(gOffscreen + 19968 + col, image, mask);
-        41: SprBlit4x16(gOffscreen + 20480 + col, image, mask);
-        42: SprBlit4x8(gOffscreen + 20992 + col, image, mask);
+        41: SprBlit4x16(gOffscreen + 20480 + col, image, mask);  { the top 16 lines from row 40 }
+        42: SprBlit4x8(gOffscreen + 20992 + col, image, mask);  { the top 8 lines from row 41 }
       end;
-    93:
+    93:  { 3 units left of the view: only the rightmost byte (+3), at column 0 }
       case row of
         1..39: SprBlit1x32(gOffscreen + (row - 1) * 512, image + 3, mask + 3);
         94: SprBlit1x8(gOffscreen, image + 96 + 3, mask + 96 + 3);
@@ -1314,7 +1324,7 @@ begin
         41: SprBlit1x16(20480, image + 3, mask + 3);  { sic: no gOffscreen }
         42: SprBlit1x8(20992, image + 3, mask + 3);  { sic: no gOffscreen }
       end;
-    94:
+    94:  { 2 units left: the right two bytes (+2) }
       case row of
         1..39: SprBlit2x32(gOffscreen + (row - 1) * 512, image + 2, mask + 2);
         94: SprBlit2x8(gOffscreen, image + 96 + 2, mask + 96 + 2);
@@ -1324,7 +1334,7 @@ begin
         41: SprBlit2x16(gOffscreen + 20480, image + 2, mask + 2);
         42: SprBlit2x8(gOffscreen + 20992, image + 2, mask + 2);
       end;
-    95:
+    95:  { 1 unit left: the right three bytes (+1) }
       case row of
         1..39: SprBlit3x32(gOffscreen + (row - 1) * 512, image + 1, mask + 1);
         94: SprBlit3x8(gOffscreen, image + 96 + 1, mask + 96 + 1);
@@ -1334,7 +1344,7 @@ begin
         41: SprBlit3x16(gOffscreen + 20480, image + 1, mask + 1);
         42: SprBlit3x8(gOffscreen + 20992, image + 1, mask + 1);
       end;
-    39:
+    39:  { at the right edge: the left three bytes, at column 39 }
       case row of
         1..39: SprBlit3x32(gOffscreen + (row - 1) * 512 + 39, image, mask);
         94: SprBlit3x8(gOffscreen + 39, image + 96, mask + 96);
@@ -1344,7 +1354,7 @@ begin
         41: SprBlit3x16(gOffscreen + 20480 + 39, image, mask);
         42: SprBlit3x8(gOffscreen + 20992 + 39, image, mask);
       end;
-    40:
+    40:  { the left two bytes, at column 40 }
       case row of
         1..39: SprBlit2x32(gOffscreen + (row - 1) * 512 + 40, image, mask);
         94: SprBlit2x8(gOffscreen + 40, image + 96, mask + 96);
@@ -1354,7 +1364,7 @@ begin
         41: SprBlit2x16(gOffscreen + 20480 + 40, image, mask);
         42: SprBlit2x8(gOffscreen + 20992 + 40, image, mask);
       end;
-    41:
+    41:  { the left byte only, at column 41 }
       case row of
         1..39: SprBlit1x32(gOffscreen + (row - 1) * 512 + 41, image, mask);
         94: SprBlit1x8(gOffscreen + 41, image + 96, mask + 96);

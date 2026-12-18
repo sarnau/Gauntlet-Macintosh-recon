@@ -62,9 +62,11 @@ end;
   then updates its (wrapped) position, the var parameters x and y }
 procedure MoveActor;
 begin
+  { the actor fills units x..x+2, y..y+2; a step frees the row or column it leaves and fills the
+    one it enters (+95 = -1, wrapped by gColTable) }
   case dir of
-    0: ;
-    1: begin
+    0: ;  { no direction: nothing moves }
+    1: begin  { up: free the bottom row y+2, fill the row above, y-1 }
         gCollision[x, gColTable[y + 2]] := 0;
         gCollision[gColTable[x + 1], gColTable[y + 2]] := 0;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
@@ -72,7 +74,7 @@ begin
         gCollision[gColTable[x + 1], gColTable[y + 95]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 95]] := id;
       end;
-    4: begin
+    4: begin  { down: free the top row y, fill the row below, y+3 }
         gCollision[x, y] := 0;
         gCollision[gColTable[x + 1], y] := 0;
         gCollision[gColTable[x + 2], y] := 0;
@@ -80,7 +82,7 @@ begin
         gCollision[gColTable[x + 1], gColTable[y + 3]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 3]] := id;
       end;
-    8: begin
+    8: begin  { right: free the left column x, fill the column x+3 }
         gCollision[x, y] := 0;
         gCollision[x, gColTable[y + 1]] := 0;
         gCollision[x, gColTable[y + 2]] := 0;
@@ -88,7 +90,7 @@ begin
         gCollision[gColTable[x + 3], gColTable[y + 1]] := id;
         gCollision[gColTable[x + 3], gColTable[y + 2]] := id;
       end;
-    2: begin
+    2: begin  { left: free the right column x+2, fill the column x-1 }
         gCollision[gColTable[x + 2], y] := 0;
         gCollision[gColTable[x + 2], gColTable[y + 1]] := 0;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
@@ -96,6 +98,8 @@ begin
         gCollision[gColTable[x + 95], gColTable[y + 1]] := id;
         gCollision[gColTable[x + 95], gColTable[y + 2]] := id;
       end;
+    { up and right: free the bottom row and left column, fill the row above and the column to the
+      right }
     9: begin
         gCollision[gColTable[x + 1], gColTable[y + 2]] := 0;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
@@ -108,6 +112,8 @@ begin
         gCollision[gColTable[x + 3], y] := id;
         gCollision[gColTable[x + 3], gColTable[y + 1]] := id;
       end;
+    { up and left: free the bottom row and right column, fill the row above and the column to the
+      left }
     3: begin
         gCollision[x, gColTable[y + 2]] := 0;
         gCollision[gColTable[x + 1], gColTable[y + 2]] := 0;
@@ -120,6 +126,8 @@ begin
         gCollision[gColTable[x + 95], y] := id;
         gCollision[gColTable[x + 95], gColTable[y + 1]] := id;
       end;
+    { down and left: free the top row and right column, fill the row below and the column to the
+      left }
     6: begin
         gCollision[x, y] := 0;
         gCollision[gColTable[x + 1], y] := 0;
@@ -132,6 +140,8 @@ begin
         gCollision[x, gColTable[y + 3]] := id;
         gCollision[gColTable[x + 1], gColTable[y + 3]] := id;
       end;
+    { down and right: free the top row and left column, fill the row below and the column to the
+      right }
     12: begin
         gCollision[x, y] := 0;
         gCollision[gColTable[x + 1], y] := 0;
@@ -145,6 +155,7 @@ begin
         gCollision[gColTable[x + 3], gColTable[y + 1]] := id;
       end;
   end;
+  { step the position by the direction vector, wrapped to 0..95 }
   y := gColTable[y + g_DirVectors[dir].v];
   x := gColTable[x + g_DirVectors[dir].h];
 end;
