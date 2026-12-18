@@ -72,7 +72,7 @@ label.file input{display:none}
     </div>
     <div class="card"><h2>Save</h2>
       <div class="row"><button id="save" disabled>Save levels.txt</button><button id="copy">Copy level</button></div>
-      <p class="help" id="savehelp">Load your <code>data/levels.txt</code> first; Save then downloads it with only this record replaced. Put it back in <code>data/</code> and run <code>tools/build_gauntlet.sh --slot 1 --disk-only</code>.</p>
+      <p class="help" id="savehelp">Load your <code>data/levels.txt</code> first; Save then downloads it with only this record replaced. Put it back in <code>data/</code> and run <code>tools/build_gauntlet.sh --slot 1 --disk-only</code> (B&amp;W disk) or <code>tools/build_gauntlet.sh --color --slot 2 --disk-only</code> (Color disk).</p>
     </div>
   </aside>
 </main>
@@ -787,14 +787,17 @@ $('save').onclick = () => {
   } catch (e) { alert(`Record ${n} was not saved: ${e.message}`); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([fileText], {type: 'text/plain'})); a.download = 'levels.txt'; a.click();
-  $('savehelp').textContent = `Saved record ${n}. Copy levels.txt into data/ and run tools/build_gauntlet.sh --slot 1 --disk-only.`;
+  $('savehelp').textContent = `Saved record ${n}. Copy levels.txt into data/ and run tools/build_gauntlet.sh --slot 1 --disk-only (B&W disk) or tools/build_gauntlet.sh --color --slot 2 --disk-only (Color disk).`;
 };
 $('copy').onclick = () => {
   check();
   const b = block();
   if (!b) { alert(`Record ${n} cannot be copied: ${result.error}`); return; }
+  if (!result.ok && !confirm(`Record ${n} has an error, and the build will refuse it:\n${result.error}\n\nCopy anyway?`)) return;
   const sp = spare[0] || spare[1] ? [`spare $${spare[0].toString(16).toUpperCase().padStart(2, '0')} $${spare[1].toString(16).toUpperCase().padStart(2, '0')}`] : [];
-  navigator.clipboard.writeText([`level ${n}`, ...sp, ...b].join('\n') + '\n');
+  Promise.resolve().then(() => navigator.clipboard.writeText([`level ${n}`, ...sp, ...b].join('\n') + '\n')).then(
+    () => { $('notice').textContent = `Copied record ${n} as a map block.`; },
+    e => { $('notice').textContent = `Could not copy to the clipboard: ${e.message || e}`; });
 };
 $('undo').onclick = () => { if (!undo.length) return; redo.push(cells.slice()); cells = undo.pop(); changed(); };
 $('redo').onclick = () => { if (!redo.length) return; undo.push(cells.slice()); cells = redo.pop(); changed(); };
