@@ -49,7 +49,7 @@ Compilers ruled out first, with `tools/compiler_id/`:
 | CODE 5 | CODE 5 + 6 merged (scroll entry point, screen/HUD, floor/wall loaders) |
 | CODE 6–11 | CODE 7–12 |
 
-- The game logic is unchanged: level decoding, object placement, monster AI and pickups are instruction‑for‑instruction identical, and in Color CODE 7–9 even sit at the same segment offsets as in B&W CODE 8–10.
+- The game logic is the same: level decoding, object placement, monster AI and pickups are instruction‑for‑instruction identical apart from removed drawing calls and the few changes listed under "B&W and Color compared" below, and in Color CODE 7–9 even sit at the same segment offsets as in B&W CODE 8–10.
 - Tiles are 24×24 at 4 bits per pixel, so the tile table steps $120 bytes per cell instead of 72; the table itself is at the same global (A5−$550A).
 - The MacsBug names are gone, so the Color names were carried over from the B&W program.
 - Startup reads the screen PixMap's `pixelSize`. Anything other than 4 shows DLOG 3000 ("Mac II Gauntlet will only run with sixteen colors…") and quits.
@@ -71,6 +71,30 @@ Compilers ruled out first, with `tools/compiler_id/`:
   | $514ce | `SPLASHSC` | title and credits splash |
 
   B&W `SCROLL`, `ERASESPR`, `ERASECLO` and `DRAWCODE` have no Color counterpart: the Color `GameLoop` calls `DRAWSCRE` (redraw every visible tile) each frame where B&W scrolls the offscreen, and Color code that removes an object never calls a sprite eraser.
+
+### B&W and Color compared
+
+Found by comparing the two recreated sources procedure by procedure (comments ignored) and the two applications resource by resource. Of the 150 procedures both builds have, the differences are almost all drawing calls removed (`ERASESPR`, the tile redraws under moving monsters and shots, `Scroll`); the rules of play are the same.
+
+| | B&W | Color |
+|---|---|---|
+| Machine | any Mac, 1‑bit screen | Mac II in 16 colours; anything else gets DLOG 3000, at start‑up and again on Start Game |
+| Drawing | scrolls the offscreen and erases sprites | redraws every visible tile each frame (`DRAWSCRE`) |
+| Sprites | 32×32 | 16×16, pixel‑doubled to 32×32 at load; colour 7 transparent |
+| Palette | none | `CLUT` 1000 (title) and 1001 (game), set by `SetScreenColors` |
+| Level number | intro screen only | also a panel at the bottom right during play (`DrawLevelPanel`, PICT 9008) |
+| `IRON` string | "Gauntlet ©1985, 1989 Tengen" | "Atari™ Gauntlet ©1989, 1986 Tengen" |
+
+Differences in behaviour:
+
+- **Idle timer:** when a ghost, Death or a monster's melee hurts a player (`UpdateMonsters`, `MonsterStepChase`), Color resets the timer to 512 instead of 384, so the level opens up later while monsters are hitting. Three of B&W's thirteen 384s became 512; everywhere else both builds use 384, and 256 when a monster's shot hits.
+- **End of a level:** the Color `GameLoop` waits until every sound and speech has finished (`while gCurSound > 0`, `while gCurPrio > 0`).
+- **Sounds:** `HeartBeat` has priority 30 instead of 60. B&W saves the sound volume at start (`GetSoundVol`) and restores it on quit; Color never touches it. Color calls `SysBeep(1)` at start‑up and also loads `Magic` into slots 20 and 23 (priority 0); no Color code plays those slots.
+- **Level file:** B&W opens `Level Data` with `FSOpen` and quits to the Finder if that fails; Color opens it read‑only with `PBOpen` (`OpenLevelFile`) and ignores the error.
+- **Cursor:** Color hides the cursor again every frame if the low‑memory `CrsrState` ($8D0) says it is visible.
+- **Characters dialog:** both disable the same menu items after a character change; Color does it at once, B&W after the dialog closes.
+
+Resources: 50 are byte‑identical (menus, fonts, icons, most dialogs). B&W alone has two dialogs no code shows, DLOG 1000 (Switcher, MacsBug, RAM caches and similar "will impede the performance of Gauntlet") and DLOG 6000 ("Please insert the disk: Gauntlet Disk Two"), plus its 1‑bit art. Color alone has DLOG 3000, the colour PICTs 9000–9008 and its 4‑bit art. DITL 1002 (controls) and 5000 (disk full) differ only in layout and wording. Two Color procedures are never called: `DRAWNUM` and `RandomBelow`.
 
 ### Rendering and timing
 - **Frame rate:** fixed by `TickCount` busy‑wait at 6 ticks per frame, about 10 fps. There is no VBL‑synced drawing.
@@ -271,7 +295,7 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
   - **Transporters** 60–62 (`UseTransporter` $B1A36, sound slot 13): the game searches the 15×15 cells on screen for the transporter nearest to the player by |dx| + |dy| (more than 6 px away, so not the one being stood on), then walks the rotation table to find a free cell next to it and moves the player there.
   - **Trap tiles** 8–10 (object code 47; $B0452, door sound): stepping on one turns every trap tile in the level into floor and opens every door, fixing up the neighbouring doors' masks.
   - **Door with key** ($B0194, sound slot 6): uses one key and opens the door.
-- **Idle timer** (A5−$5D0E): set to 384 at level start and reset by `MoveShots` (a shot hits), `MagicBlast` and `UpdatePlayer`. `GameLoop` counts it down once per frame. At 192, $B0264 removes every connector piece (cells 11–21); at 0, $B0370 turns every wall and door (cells 22–56) into an exit. So a stalled level eventually opens up.
+- **Idle timer** (A5−$5D0E; the Color build resets it to 512 when a monster hurts a player, see above): set to 384 at level start and reset by `MoveShots` (a shot hits), `MagicBlast` and `UpdatePlayer`. `GameLoop` counts it down once per frame. At 192, $B0264 removes every connector piece (cells 11–21); at 0, $B0370 turns every wall and door (cells 22–56) into an exit. So a stalled level eventually opens up.
 - **Look:** floor style = (record−1) mod 8; wall style = ((record−1) div 4) mod 6.
 - **Treasure rooms:** a new game sets the first to come after level 11–14 (`Random & 3` + 11), then each one sets the next 4–7 levels later. `LoadTreasureRoom` ($91F7A) loads record `Random mod 10 + 118` and sets a 30‑second timer. The treasure room does not count as a level.
 - **Confirmed bug:** the Bullseye potion (type 14) does `bullseye := lightning + 1` instead of `bullseye := bullseye + 1` ($B18AE). Shot damage therefore depends on how many Lightning potions you hold, and a second Bullseye does nothing extra.
