@@ -29,6 +29,7 @@ original disk's. How this is checked is described under [Proof](#proof).
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
 | `docs/` | Reference documents; `docs/notes*/` are the historical per-segment working notes |
 | `disk_images/`, `macbinary/`, `resources/` | The original flux images (`Gauntlet - Disk 1.a2r`, `Gauntlet - Disk 2.a2r`: Applesauce A2R, imaged by 4am), the 800K disks decoded from them (`tools/a2r2dsk.py`), and the files on them as MacBinary II plus every resource extracted (`tools/extract_disks.py`) |
+| `level_editor.html` | A level editor that runs offline in any browser (`tools/build_editor.py`): paint a level with the game's tiles and sprites, see at once whether it fits the 512‑byte format, and save it into `levels.txt` (see "Designing levels" below) |
 | `images/`, `sprites.html`, `map_viewer.html`, `sound.html`, `sounds/` | Two comparison images of the B&W and Color graphics (the sprite and tile sheets are in `src*/rsrc/`; the level renders are made by `tools/render_levels*.py`), the sprite browser (`tools/build_sprites.py`), the interactive level viewer (`tools/build_viewer.py`), the sound player (`tools/build_sounds.py`), and the sounds as WAV. The pages and renders are made from the sources (`tools/sources.py`), so an edited PNG, sound or level shows up in them |
 | `Gauntlet.gpr` + `Gauntlet.rep/` | The Ghidra project (both builds named and commented from the source) |
 
@@ -71,6 +72,29 @@ Each build:
 The last lines say `IDENTICAL` when everything matches. `--seg NN` limits the scoreboard to one
 segment, `--procs` lists every procedure. After editing an `asm/*.s` file, run `.venv/bin/python
 tools/asm2inc.py` before building.
+
+`--disk-only` writes the floppy in under a second without compiling: it takes the application of the last
+full build in that slot, or the original one from `macbinary/` (which the build reproduces exactly), adds
+`Gauntlet.snds` and `Level Data` from `data/levels.txt`, and reports a changed `Level Data` as
+`changed (your levels)` instead of failing:
+
+```sh
+tools/build_gauntlet.sh --slot 1 --disk-only            # disk 1 (B&W)
+tools/build_gauntlet.sh --color --slot 2 --disk-only    # disk 2 (Color)
+```
+
+### Designing levels
+
+1. Open `level_editor.html`, press **Load levels.txt…** and pick `data/levels.txt`.
+2. Pick a record (1–7 are played first, in order; 118–127 are the treasure rooms), open it from the file,
+   from the 1989 disk, or start **Empty**, and paint. The line above the map says whether the game will read
+   the level back exactly, and how much of the 255 wall bytes and the 512‑byte record it uses.
+3. **Save levels.txt** downloads the file with only that record replaced, as a drawn map. Copy it over
+   `data/levels.txt` (Git shows what changed) and run `--disk-only`.
+4. Boot `build/out_mvm1/Gauntlet - Disk 1.dsk` in an emulator and play.
+
+The page keeps your drawing in the browser between visits. `tools/levels.js` is the same map compiler as
+`tools/levels.py`, and `tools/test_levels_js.py` holds the two to identical records and messages.
 
 To copy the source's names, comments and types into Ghidra, see the files section of ANALYSIS.md
 (`tools/ghidra_names.py` + `tools/ghidra/GauntletSyncNames.java`).
