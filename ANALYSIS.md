@@ -177,7 +177,46 @@ GetKeys is read once per frame. Up to 2 players, each choosing one of 4 control 
 - **Color sprites** are stored at 16×16 and pixel‑doubled to 32×32 when loaded; the Color sprite blitter draws 32 rows and skips any byte equal to $77, so colour 7 is transparent. Color tiles stay 24×24, and the tile bank is Floor (22) + Wall (19) + `ExtraMaps` (6: three exits, three transporters).
 - **Pointer overread:** the loader copies 1,152 (B&W) or 4,608 (Color) bytes from the 128‑ or 512‑byte pointer resource, so it reads past the resource's end; only the first frame is ever drawn, so nothing shows.
 - **As PNG:** `src/rsrc/` and `src_color/rsrc/` hold every `maps` resource as a PNG sheet (frames left to right, top to bottom; 1‑bit black and white, or 4‑bit indexed with `CLUT 1000`) and every PICT as a PNG plus a recipe (`PICT_n.txt`: the opcodes as hex, the band headers, which PackBits packer made it). `tools/art.py` converts both ways and `tools/rez.py` builds the resources from them, byte for byte. The pictures came from two packers: most encode a run of 3 or more bytes, PICT 9103 also a pair at the end of a row, and 2 of its rows match neither (the picture was probably patched by hand), so its recipe keeps those 2 as they were. An edited PNG may be saved as RGB, except Color PICT 9005, which draws three colours with two indices each and has to stay indexed.
-- **Leftover from development:** CODE 2 still names a separate `Gauntlet.maps` file, so the art was later merged into the application.
+- **Leftover from development:** CODE 2 still opens a separate `Gauntlet.maps` file (Color: `M2Gauntlet.maps`). Neither is on the disks: the open fails and the resources are found in the application, so the art was later merged into it. From the calls (`OpenResFile`, then `GetNamedResource('maps', name)`) it was an ordinary resource file holding the `maps` resources below.
+
+### Format of the `maps` resources
+
+Each resource is raw bitmap data: no header, size field, frame count or compression. Frames follow one another, rows top to bottom, the leftmost pixel in the highest bits. The sizes are hard-coded in the program, which finds the resources by name only; the IDs look arbitrary.
+
+**B&W: 44 resources, 1 bit per pixel (1 = black)**
+
+| Resources | Frame | Frames | Bytes per frame | Bytes |
+|---|---|---|---|---|
+| `Title` | 512×342 | 1 | 21,888 | 21,888 |
+| `MazeMaps` | 24×24 | 47 | 72 | 3,384 |
+| `Floor0`–`Floor7` | 24×24 | 22 | 72 | 1,584 |
+| `Wall0`–`Wall5` | 24×24 | 19 | 72 | 1,368 |
+| `Elf`, `Val`, `War`, `Wiz` + `PicMaps` / `ShdMaps` | 32×32 | 32 | 128 | 4,096 |
+| `Ghost`, `Grunt`, `Sorcr`, `Lobbr`, `Demon`, `Death` + `PicMaps` / `ShdMaps` | 32×32 | 24 | 128 | 3,072 |
+| `ObjPicMaps`, `ObjShdMaps` | 32×32 | 22 | 128 | 2,816 |
+| `ShotPicMaps`, `ShotShdMaps` | 32×32 | 56 | 128 | 7,168 |
+| `PointerMaps`, `PointerShdw` | 32×32 | 1 | 128 | 128 |
+| `SymbolMaps`, `NumberMaps` | 16×16 | 10 | 32 | 320 |
+
+The `Shd` resources are the sprite masks: the blitter computes `screen := (screen and mask) or picture`, so a 0 bit in the mask hides the background.
+
+**Color: 30 resources, 4 bits per pixel** (two pixels per byte, the left one in the high half; indices into `CLUT 1000`)
+
+| Resources | Frame | Frames | Bytes per frame | Bytes |
+|---|---|---|---|---|
+| `ExtraMaps` | 24×24 | 6 | 288 | 1,728 |
+| `Floor0`–`Floor7` | 24×24 | 22 | 288 | 6,336 |
+| `Wall0`–`Wall5` | 24×24 | 19 | 288 | 5,472 |
+| the four heroes' `PicMaps` | 16×16 | 32 | 128 | 4,096 |
+| the six monsters' `PicMaps` | 16×16 | 24 | 128 | 3,072 |
+| `ObjPicMaps` | 16×16 | 22 | 128 | 2,816 |
+| `ShotPicMaps` | 16×16 | 56 | 128 | 7,168 |
+| `PointerMaps` | 32×32 | 1 | 512 | 512 |
+| `SymbolMaps`, `NumberMaps` | 16×16 | 10 | 128 | 1,280 |
+
+There are no `Shd` masks (colour 7 is transparent), no `MazeMaps` and no `Title` (a PICT instead).
+
+**Frame order:** the eight directions run up, left, up‑left, down, down‑left, right, up‑right, down‑right. Heroes have 4 animation steps × 8 directions, monsters 3 × 8, shots 7 types × 8.
 
 ## 4. Level Data
 
