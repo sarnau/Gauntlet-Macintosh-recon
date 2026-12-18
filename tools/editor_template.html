@@ -326,15 +326,26 @@ $('empty').onclick = () => {
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
   const text = await f.text();
-  try { Levels.parseLevels(text); }
+  try { Levels.parseLevels(text, {keepBroken: true}); }
   catch (e) { $('notice').textContent = `Not loaded, ${f.name}: ${e.message}`; $('file').value = ''; return; }
   fileText = text; $('openFile').disabled = false; $('save').disabled = false;
-  $('savehelp').textContent = `Loaded ${f.name}. Save downloads it with record ${n} replaced by this drawing.`;
-  $('openFile').onclick();
+  $('savehelp').textContent = `Loaded ${f.name}. Save downloads it with the chosen record replaced by this drawing; Open from levels.txt shows what the file holds.`;
+  $('notice').textContent = '';
 };
+function fromRows(rows, legend) {  // a drawn map that does not compile, opened to be fixed
+  const codes = Object.assign({}, Levels.FIXED, legend), c = new Array(1024).fill(null);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (y < 32 && x < 32 && ch in Levels.WALLCH) c[y * 32 + x] = ['wall', Levels.WALLCH[ch]];
+    else if (y < 32 && x < 32 && ch in codes) c[y * 32 + x] = ['obj', codes[ch]];
+  }));
+  return c;
+}
 $('openFile').onclick = () => {
-  const lv = Levels.parseLevels(fileText)[n - 1], s = fromRec(lv.rec);
-  load(s.cells, lv.spare, s.lost, `Record ${n} of levels.txt`);
+  try {
+    const lv = Levels.parseLevels(fileText, {keepBroken: true})[n - 1];
+    if (lv.rec) { const s = fromRec(lv.rec); load(s.cells, lv.spare, s.lost, `Record ${n} of levels.txt`); }
+    else load(fromRows(lv.rows, lv.legend), lv.spare, [], '');
+  } catch (e) { $('notice').textContent = `Cannot open record ${n}: ${e.message}`; }
 };
 function block() {               // null: the level cannot be written as a map at all
   for (const make of [() => Levels.mapBlock(result.rec), blockFromRows]) {
@@ -349,7 +360,10 @@ $('save').onclick = () => {
   if (!result.ok && !confirm(`Record ${n} has an error, and the build will refuse it:\n${result.error}\n\nSave anyway?`)) return;
   const b = block();
   if (!b) { alert(`Record ${n} cannot be saved: ${result.error}`); return; }
-  fileText = Levels.replaceLevel(fileText, n, b, spare);
+  try {
+    const keep = Levels.parseLevels(fileText, {scanOnly: true})[n - 1].spare;   // the record's own spare bits
+    fileText = Levels.replaceLevel(fileText, n, b, keep);
+  } catch (e) { alert(`Record ${n} was not saved: ${e.message}`); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([fileText], {type: 'text/plain'})); a.download = 'levels.txt'; a.click();
   $('savehelp').textContent = `Saved record ${n}. Copy levels.txt into data/ and run tools/build_gauntlet.sh --slot 1 --disk-only.`;

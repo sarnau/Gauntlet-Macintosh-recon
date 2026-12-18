@@ -302,7 +302,10 @@ const int = (s, fail) => { if (!/^[+-]?\d+$/.test(s || '')) fail(`not a number: 
 
 // Every level of a levels.txt, map or command form: [{n, start, end, spare, rec}] (start/end: line indexes,
 // end exclusive, up to the next level line). Throws Error('levels.txt line N: ...') as the build would.
-function parseLevels(text) {
+// opts.keepBroken: a drawn map that does not compile comes back as {n, start, end, spare, rows, legend, error}
+// instead (the editor opens it to be fixed). opts.scanOnly: only {n, start, end, spare}, nothing compiled.
+function parseLevels(text, opts) {
+  opts = opts || {};
   const lines = text.split(/\r?\n/), recs = [];
   let cur = null, sect = null, ln = 0;
   const fail = msg => { throw new Error(`levels.txt line ${ln}: ${msg}`); };
@@ -355,9 +358,11 @@ function parseLevels(text) {
     let rec;
     if (r.rows !== null) {
       if (r.walls.length || r.objects.length) fail(`level ${n}: give a map or commands, not both`);
+      if (opts.scanOnly) return {n, start: r.start, end: r.end, spare: r.spare};
       try { rec = compileRows(r.rows, r.legend, r.spare); }
       catch (e) {
         if (!(e instanceof LevelError)) throw e;
+        if (opts.keepBroken) return {n, start: r.start, end: r.end, spare: r.spare, rows: r.rows, legend: r.legend, error: e.message};
         const nc = 'no commands found for this map: ', dflt = 'the game reads the commands back as a different map';
         if (!e.message.startsWith(nc)) fail(e.message);
         const why = e.message.slice(nc.length);
@@ -374,7 +379,7 @@ function parseLevels(text) {
 
 // The file with level n's lines replaced by a drawn map; every other line unchanged.
 function replaceLevel(text, n, block, spare) {
-  const levels = parseLevels(text), lv = levels[n - 1], lines = text.split(/\r?\n/);
+  const levels = parseLevels(text, {scanOnly: true}), lv = levels[n - 1], lines = text.split(/\r?\n/);
   const head = [lines[lv.start]];
   if (spare && (spare[0] || spare[1])) head.push(`spare $${spare[0].toString(16).toUpperCase().padStart(2, '0')} $${spare[1].toString(16).toUpperCase().padStart(2, '0')}`);
   const tailBlank = lv.end < lines.length ? [''] : [];

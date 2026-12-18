@@ -17,6 +17,13 @@ out.blocks = job.recs.map(h => { try { return L.mapBlock(Uint8Array.from(Buffer.
 out.parsed = job.files.map(t => { try { return L.parseLevels(t).map(l => hex(l.rec)); } catch (e) { return 'ERROR ' + e.message; } });
 const t = job.files[0], lv1 = L.parseLevels(t)[0];
 out.replaced = L.replaceLevel(t, 1, L.mapBlock(lv1.rec), lv1.spare);
+// saving a level with errors must leave a file the editor can still open and save again
+const broken = L.replaceLevel(t, 1, ['map', ...job.noStart.map(r => '  ' + r)], [0, 0]);
+out.broken = broken;
+try { out.again = L.replaceLevel(broken, 1, L.mapBlock(lv1.rec), lv1.spare); } catch (e) { out.again = 'ERROR ' + e.message; }
+try { const k = L.parseLevels(broken, {keepBroken: true}); out.kept = [k[0].error, k[0].rows && k[0].rows.length, k.slice(1).map(l => hex(l.rec)).join('')]; }
+catch (e) { out.kept = 'ERROR ' + e.message; }
+try { L.parseLevels(broken); out.strict = 'no error'; } catch (e) { out.strict = 'ERROR ' + e.message; }
 process.stdout.write(JSON.stringify(out));
 """
 fails = []
@@ -77,7 +84,7 @@ def main():
     for name, rows in broken.items():
         maps.append({'rows': rows, 'legend': {}, 'spare': [0, 0]})
     garbage = re.sub(r'^left-wall yes$', 'left-wall maybe', TEXT, count=1, flags=re.M)
-    job = {'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
+    job = {'noStart': broken['no player start'], 'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
 
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(DRIVER)
     run = subprocess.run(['node', f.name, os.path.join(HERE, 'levels.js')], input=json.dumps(job),
@@ -106,6 +113,14 @@ def main():
     check('replaceLevel keeps every record but level 1 and level 1 draws the same',
           levels.encode(new)[512:] == levels.encode(TEXT)[512:]
           and levels.final_state(levels.encode(new)[:512])[0] == levels.final_state(levels.encode(TEXT)[:512])[0])
+    check(f'replaceLevel works on a file whose level has errors ({js["again"][:80]!r})',
+          not js['again'].startswith('ERROR') and levels.encode(js['again']) == levels.encode(new))
+    want = levels.encode(TEXT)[512:].hex()
+    check(f'parseLevels keepBroken opens a broken map from its rows ({str(js["kept"])[:90]})',
+          isinstance(js['kept'], list) and js['kept'][0] == 'a map needs exactly one player start (@)'
+          and js['kept'][1] == 32 and js['kept'][2] == want)
+    check(f'parseLevels without keepBroken refuses it as the build does ({js["strict"]!r})',
+          js['strict'] == 'ERROR ' + str(py_error(js['broken'])))
     a, b = TEXT.split('\n'), new.split('\n')
     i2a, i2b = a.index(next(l for l in a if l.startswith('level 2 '))), b.index(next(l for l in b if l.startswith('level 2 ')))
     check('replaceLevel leaves the lines after level 1 unchanged', a[i2a:] == b[i2b:] and a[i2a - 1] == b[i2b - 1] == '')
