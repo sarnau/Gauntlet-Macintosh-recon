@@ -3,6 +3,10 @@
 #
 #   tools/build_gauntlet.sh [--slot N] [--seg N]... [--procs]     build + scoreboard
 #   tools/build_gauntlet.sh --make-slots N                         create emulator slots build/mvm1..N
+#   tools/build_gauntlet.sh [--color] [--slot N] --disk-only       only write the floppy, in seconds: the
+#                                     application of the last full build in that slot (or the original one,
+#                                     which is identical) with Gauntlet.snds and data/levels.txt; a changed
+#                                     Level Data (your own levels) is reported and allowed
 #   tools/build_gauntlet.sh --color ...                            the Color build: sources from src_color/,
 #                                     compared with resources/d2_Gauntlet_(Color)
 #
@@ -38,16 +42,28 @@ if [ "$1" = "--make-slots" ]; then
   done
   exit 0
 fi
-SB=""; SRCDIR=src; REF=""; DISK=disk_images/disk1.dsk; DISKN=1; APPNAME=Gauntlet
+SB=""; DISKONLY=""; SRCDIR=src; REF=""; DISK=disk_images/disk1.dsk; DISKN=1; APPNAME=Gauntlet
 while [ $# -gt 0 ]; do
   case $1 in
     --slot) MVM_DIR=$ROOT/build/mvm$2; shift 2;;
     --color) SRCDIR=src_color; REF="--ref $ROOT/resources/d2_Gauntlet_(Color)"; DISK=disk_images/disk2.dsk; DISKN=2; APPNAME="Gauntlet (Color)"; shift;;
+    --disk-only) DISKONLY=1; shift;;
     *) SB="$SB $1"; shift;;
   esac
 done
 : ${MVM_DIR:=$ROOT/build/mvm1}
 case $MVM_DIR in /*) ;; *) MVM_DIR=$ROOT/$MVM_DIR;; esac
+if [ -n "$DISKONLY" ]; then
+  OUT=$ROOT/build/out_$(basename "$MVM_DIR")
+  APPBIN="$OUT/app/$APPNAME.bin"
+  if [ -f "$APPBIN" ]; then echo "application: last full build, $APPBIN"
+  else
+    [ $DISKN = 1 ] && APPBIN=$ROOT/macbinary/disk1/Gauntlet.bin || APPBIN="$ROOT/macbinary/disk2/Gauntlet_(Color).bin"
+    echo "application: no full build in $OUT, using the original (identical), $APPBIN"
+  fi
+  mkdir -p "$OUT"
+  exec .venv/bin/python tools/mkdisk.py build $DISKN "$APPBIN" "$OUT/Gauntlet - Disk $DISKN.dsk" --levels-may-change
+fi
 [ -d "$MVM_DIR/minivmac.app" ] || { echo "no emulator in $MVM_DIR: run tools/build_gauntlet.sh --make-slots N"; exit 2; }
 SLOT=$(basename "$MVM_DIR")
 OUT=$ROOT/build/out_$SLOT

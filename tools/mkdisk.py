@@ -6,6 +6,9 @@
                                       data/Gauntlet.snds.r and Level Data from data/levels.txt;
                                       then every file is
                                       compared with the one on disk_images/diskN.dsk
+  mkdisk.py build N app.bin out.dsk --levels-may-change
+                                      the same, but a changed Level Data is expected (your own levels):
+                                      it is reported and the build still succeeds
   mkdisk.py record N                  write data/diskN.json from disk_images/diskN.dsk
 
 data/diskN.json holds what is not compiled: the volume name and dates, each file's Finder information
@@ -60,7 +63,7 @@ def macbinary_forks(path):
     return b[d0:d0 + dlen], b[r0:r0 + rlen]
 
 
-def build(n, app_bin, out):
+def build(n, app_bin, out, levels_text=None, allow_levels=False):
     desc = json.load(open(os.path.join(ROOT, 'data', f'disk{n}.json')))
     v = machfs.Volume()
     vd = desc['volume']
@@ -73,7 +76,8 @@ def build(n, app_bin, out):
         elif name == 'Gauntlet.snds':
             f.data, f.rsrc = b'', appstamp.apply(snds, fi['residue'])
         elif name == 'Level Data':
-            f.data, f.rsrc = levels.encode(open(os.path.join(ROOT, 'data', 'levels.txt')).read()), b''
+            if levels_text is None: levels_text = open(os.path.join(ROOT, 'data', 'levels.txt')).read()
+            f.data, f.rsrc = levels.encode(levels_text), b''
         else:
             sys.exit(f'no source for {name}')
         for k in FIELDS:
@@ -84,6 +88,7 @@ def build(n, app_bin, out):
     # compare every file with the original disk
     mine, orig = volume(out), volume(os.path.join(ROOT, 'disk_images', f'disk{n}.dsk'))
     ok = sorted(mine.keys()) == sorted(orig.keys())
+    own_levels = False
     for name in sorted(orig.keys()):
         a, b = mine.get(name), orig[name]
         diffs = [] if a is not None else ['missing']
@@ -91,19 +96,24 @@ def build(n, app_bin, out):
             if bytes(a.data) != bytes(b.data): diffs.append('data fork')
             if bytes(a.rsrc) != bytes(b.rsrc): diffs.append('resource fork')
             diffs += [k for k in FIELDS if getattr(a, k) != getattr(b, k)]
+        if allow_levels and name == 'Level Data' and diffs == ['data fork']:
+            own_levels = True
+            print(f'  {name:18s} data {len(b.data):6d}  rsrc {len(b.rsrc):6d}  changed (your levels)')
+            continue
         ok &= not diffs
         print(f'  {name:18s} data {len(b.data):6d}  rsrc {len(b.rsrc):6d}  '
               + ('identical' if not diffs else 'DIFFERENT: ' + ', '.join(diffs)))
     ok &= mine.name == orig.name
     print(f'disk {n} "{mine.name}": {out} -> '
-          + ('every file IDENTICAL to the original disk' if ok else 'DIFFERENT from the original disk'))
+          + ('DIFFERENT from the original disk' if not ok else
+             'identical to the original disk except Level Data' if own_levels else 'every file IDENTICAL to the original disk'))
     return ok
 
 
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'record':
         record(int(sys.argv[2]))
-    elif len(sys.argv) == 5 and sys.argv[1] == 'build':
-        sys.exit(0 if build(int(sys.argv[2]), sys.argv[3], sys.argv[4]) else 1)
+    elif len(sys.argv) in (5, 6) and sys.argv[1] == 'build' and sys.argv[5:] in ([], ['--levels-may-change']):
+        sys.exit(0 if build(int(sys.argv[2]), sys.argv[3], sys.argv[4], allow_levels=len(sys.argv) == 6) else 1)
     else:
         sys.exit(__doc__)
