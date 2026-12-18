@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gauntlet level editor</title>
+<meta name="claude:search" content="A level editor for Gauntlet for the Macintosh (1989): paint a 32 by 32 dungeon with the game's own tiles and sprites, see live whether it fits the game's 512-byte level format, and save it into levels.txt to build a playable floppy.">
+<style>
+:root{color-scheme:dark;--bg:#16141b;--panel:#211e28;--line:#34303d;--ink:#ece6da;--dim:#a49d92;--acc:#e5432f;--gold:#d9b25a;--ok:#5fb36a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+header{padding:16px max(3vw,14px) 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font:700 clamp(24px,3vw,36px)/1.1 Georgia,serif;margin:0}
+header p{margin:0;color:var(--dim);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px max(3vw,14px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:6px max(3vw,14px) 16px;align-items:start;max-width:1200px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.frame{background:#0c0b0f;border:1px solid var(--line);border-radius:10px;padding:8px}
+canvas#map{display:block;image-rendering:pixelated;cursor:crosshair;width:100%;max-width:792px;touch-action:none}
+#hover{min-height:1.5em;margin:6px 2px 0;color:var(--dim);font-size:14px}
+aside{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+h2{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--dim)}
+button,select,label.file{font:inherit;color:var(--ink);background:#2d2935;border:1px solid var(--line);border-radius:8px;min-height:38px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,select:hover,label.file:hover{border-color:var(--dim)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label.file input{display:none}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.pal button{padding:3px;min-height:0;justify-content:center;background:#1a1820}
+.pal canvas{width:36px;height:36px;image-rendering:pixelated;border-radius:3px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#brushname{margin-top:8px;font-size:14px}
+#status{padding:8px max(3vw,14px) 4px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+#status .meter b{font-variant-numeric:tabular-nums}
+#verdict.ok{color:var(--ok);font-weight:600}
+#verdict.bad{color:var(--acc);font-weight:600}
+#notice{padding:0 max(3vw,14px);color:var(--gold);font-size:14px}
+.help{color:var(--dim);font-size:13px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><h1>Gauntlet level editor</h1><p>Paint a level, check that it fits, save it into <code>levels.txt</code>.</p></header>
+<div class="bar">
+  <label>Record <select id="rec"></select></label>
+  <button id="openOrig">Open from 1989 disk</button>
+  <label class="file">Load levels.txt…<input type="file" id="file" accept=".txt,text/plain"></label>
+  <button id="openFile" disabled>Open from levels.txt</button>
+  <button id="empty">Empty</button>
+  <span style="flex:1"></span>
+  <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+  <button id="lookBW">B&amp;W</button><button id="lookCol">Color</button>
+</div>
+<div id="status"><span class="meter">Walls <b id="wb">0</b>/255</span><span class="meter">Record <b id="sz">0</b>/512</span><span id="verdict"></span></div>
+<div id="notice"></div>
+<main>
+  <div class="frame"><canvas id="map" width="792" height="792"></canvas><div id="hover">&nbsp;</div></div>
+  <aside>
+    <div class="card"><h2>Tool</h2>
+      <div class="row"><button data-tool="draw" aria-pressed="true">Draw</button><button data-tool="line">Line</button><button data-tool="box">Box</button></div>
+      <p class="help">Right-click or the floor brush erases. Row 33 and column 33 are row 1 and column 1 again: the map wraps.</p>
+    </div>
+    <div class="card"><h2>Brush</h2><div class="pal" id="pal"></div>
+      <div class="row" style="margin-top:8px">Strength <button data-str="1" aria-pressed="true">1</button><button data-str="2">2</button><button data-str="3">3</button></div>
+      <div id="brushname"></div>
+    </div>
+    <div class="card"><h2>Save</h2>
+      <div class="row"><button id="save" disabled>Save levels.txt</button><button id="copy">Copy level</button></div>
+      <p class="help" id="savehelp">Load your <code>data/levels.txt</code> first; Save then downloads it with only this record replaced. Put it back in <code>data/</code> and run <code>tools/build_gauntlet.sh --slot 1 --disk-only</code>.</p>
+    </div>
+  </aside>
+</main>
+<script>/*__LEVELS_JS__*/</script>
+<script>
+const DATA = /*__DATA__*/null;
+{
+const $ = id => document.getElementById(id);
+const PEN = {1: 57, 2: 12, 4: 16, 5: 41, 7: 22};          // wall pen -> map cell (render_levels.PEN)
+const WALLOF = {7: '#', 5: 'D', 1: 'E', 2: '%', 4: '='};
+const FIXOF = {}; for (const [c, v] of Object.entries(Levels.FIXED)) FIXOF[v] = c;
+const POOL = 'abcdeghijklmnoqrstuvwxyzBCGHIJLMNOQRSUVWY01235679';
+const GTYPES = [['Ghost', 32, 64], ['Grunt', 35, 72], ['Demon', 38, 80], ['Lobber', 41, 88], ['Sorcerer', 44, 96]];
+
+// ---- level state: cells[y*32+x] = null | ['wall', pen] | ['obj', code]
+let n = 1, cells = new Array(1024).fill(null), spare = [0, 0], fileText = null, result = null;
+const undo = [], redo = [];
+
+function fromRec(rec) {
+  const fs = Levels.finalState(rec), c = new Array(1024).fill(null);
+  for (const [k, v] of fs.cells) c[k] = v;
+  return {cells: c, lost: fs.lost, spare: [rec[1] & 0x7F, rec[2] & 0x7F]};
+}
+function rowsLegend() {
+  const legend = {}, letter = {}, rows = [];
+  let pool = [...POOL].filter(ch => !(ch in Levels.FIXED));
+  for (let y = 0; y < 32; y++) {
+    let r = '';
+    for (let x = 0; x < 32; x++) {
+      const v = cells[y * 32 + x];
+      if (!v) r += '.';
+      else if (v[0] === 'wall') r += WALLOF[v[1]];
+      else if (v[1] in FIXOF) r += FIXOF[v[1]];
+      else {
+        if (!(v[1] in letter)) {
+          if (!pool.length) throw new Levels.LevelError('too many kinds of objects for the legend');
+          letter[v[1]] = pool.shift(); legend[letter[v[1]]] = v[1];
+        }
+        r += letter[v[1]];
+      }
+    }
+    rows.push(r);
+  }
+  return {rows, legend};
+}
+function blockFromRows() {        // a map block written from the drawing itself (used when it does not compile)
+  const {rows, legend} = rowsLegend();
+  return ['map', ...Object.entries(legend).map(([c, v]) => `  legend ${c} ${v}`.padEnd(24) + `; ${Levels.objname(v)}`), ...rows.map(r => '  ' + r)];
+}
+
+// ---- checking
+let checkTimer = 0;
+function check() {
+  try { const {rows, legend} = rowsLegend(); result = Levels.compileMap(rows, legend, spare); }
+  catch (e) { if (!(e instanceof Levels.LevelError)) throw e; result = {ok: false, error: e.message}; }
+  const v = $('verdict');
+  if (result.ok) {
+    $('wb').textContent = result.wallBytes; $('sz').textContent = result.size;
+    v.textContent = 'OK: the game reads this level back exactly'; v.className = 'ok';
+  } else {
+    $('wb').textContent = '–'; $('sz').textContent = '–';
+    v.textContent = result.error; v.className = 'bad';
+  }
+}
+function changed() {
+  draw(); clearTimeout(checkTimer); checkTimer = setTimeout(check, 120);
+  try { localStorage.setItem('gauntlet-editor-draft', JSON.stringify({n, cells, spare})); } catch (e) {}
+  $('undo').disabled = !undo.length; $('redo').disabled = !redo.length;
+}
+function snapshot() { undo.push(cells.slice()); if (undo.length > 200) undo.shift(); redo.length = 0; }
+function load(c, sp, lost, label) {
+  snapshot(); cells = c; spare = sp;
+  $('notice').textContent = lost && lost.length ? `${label}: not shown, the map cannot hold ` +
+    lost.map(([x, y, code]) => `${Levels.objname(code)} at ${x},${y}`).join('; ') + '.' : '';
+  changed(); check();
+}
+
+// ---- drawing (tiles as the viewer draws them)
+const IMG = {bw: [new Image(), new Image()], color: [new Image(), new Image()]};
+IMG.bw[0].src = DATA.tiles; IMG.bw[1].src = DATA.sprites; IMG.color[0].src = DATA.ctiles; IMG.color[1].src = DATA.csprites;
+let look = 'color';
+const ctx = $('map').getContext('2d'); ctx.imageSmoothingEnabled = false;
+function cellNum(v) {
+  if (!v) return 0;
+  if (v[0] === 'wall') return PEN[v[1]];
+  const c = v[1];
+  return c === 47 ? 8 : c === 48 ? 60 : c === 51 ? 40 : (c >= 54 && c <= 56) ? c + 3 : 0;
+}
+function sprIndex(c) {
+  const F = {19: 0, 20: 3, 21: 5, 22: 9, 23: 10, 24: 15, 31: 6};
+  if (c in F) return F[c];
+  if (c >= 32 && c <= 46) return c < 35 ? 16 + (c - 32) % 3 : 19 + (c - 32) % 3;
+  const M = [64, 72, 80, 88, 96, 104];
+  for (let i = 0; i < 6; i++) if (c >= M[i] && c <= M[i] + 2) return DATA.nObj + i;
+  if (c === 63) return DATA.nObj + 6;
+  return -1;
+}
+function autotile(raw) {
+  const g = Uint8Array.from(raw), at = (r, c) => ((r + 32) % 32) * 32 + (c + 32) % 32;
+  const isw = v => (v >= 22 && v <= 37) || (v >= 41 && v <= 56), isc = v => v >= 11 && v <= 21;
+  for (let r = 0; r < 32; r++) for (let c = 0; c < 32; c++) {
+    const i = at(r, c); if (!isw(g[i])) continue;
+    if (isw(g[at(r - 1, c)])) { g[i] += 1; g[at(r - 1, c)] += 4; }
+    if (isw(g[at(r, c - 1)])) { g[i] += 2; g[at(r, c - 1)] += 8; }
+  }
+  const isd = v => v >= 22 && v <= 56;
+  for (let r = 0; r < 32; r++) for (let c = 0; c < 32; c++) {
+    const i = at(r, c); if (g[i] > 7) continue;
+    g[i] = isd(g[at(r, c - 1)]) + 2 * isd(g[at(r + 1, c - 1)]) + 4 * isd(g[at(r + 1, c)]);
+  }
+  const M = {1: 12, 4: 12, 5: 12, 2: 16, 8: 16, 10: 16, 3: 11, 6: 13, 7: 14, 9: 15, 11: 17, 12: 18, 13: 19, 14: 20}, snap = Uint8Array.from(g);
+  for (let r = 0; r < 32; r++) for (let c = 0; c < 32; c++) {
+    if (!isc(snap[at(r, c)])) continue;
+    const m = isc(g[at(r - 1, c)]) + 2 * isc(g[at(r, c - 1)]) + 4 * isc(g[at(r + 1, c)]) + 8 * isc(g[at(r, c + 1)]);
+    if (m in M) g[at(r, c)] = M[m];
+  }
+  return g;
+}
+function tileXY(v) {
+  const t = v <= 40 ? v : v <= 56 ? 22 + v - 41 : v <= 62 ? 40 + v - 56 : 0;
+  const F = (n - 1) % 8, W = Math.floor((n - 1) / 4) % 6;
+  if (t < DATA.floorN) return [t, 1 + F];
+  if (t >= 22 && t < 22 + DATA.wallN) return [t - 22, 9 + W];
+  return [t, 0];
+}
+let preview = null;       // cells shown while dragging a line or box
+function draw() {
+  const show = preview || cells, [tiles, sprites] = IMG[look];
+  const g = autotile(Uint8Array.from(show, cellNum));
+  for (let r = 0; r < 33; r++) for (let c = 0; c < 33; c++) {
+    const [tx, ty] = tileXY(g[(r % 32) * 32 + c % 32]);
+    ctx.drawImage(tiles, tx * 24, ty * 24, 24, 24, c * 24, r * 24, 24, 24);
+  }
+  for (let i = 0; i < 1024; i++) {
+    const v = show[i]; if (!v || v[0] !== 'obj') continue;
+    const s = sprIndex(v[1]); if (s < 0) continue;
+    const x = (i % 32) * 24, y = (i >> 5) * 24;
+    for (const dy of y < 24 ? [0, 768] : [0]) for (const dx of x < 24 ? [0, 768] : [0])
+      ctx.drawImage(sprites, s * 32, 0, 32, 32, x + dx, y + dy, 32, 32);
+  }
+  ctx.fillStyle = look === 'bw' ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)';
+  ctx.fillRect(0, 768, 792, 24); ctx.fillRect(768, 0, 24, 768);
+}
+for (const im of [...IMG.bw, ...IMG.color]) im.onload = () => { draw(); drawPalette(); };
+
+// ---- palette
+const BRUSHES = [
+  ['Floor (erase)', null], ['Wall', ['wall', 7]], ['Door', ['wall', 5]], ['Exit, drawn as wall', ['wall', 1]],
+  ['Connector', ['wall', 2]], ['Connector, other kind', ['wall', 4]],
+  ['Treasure', ['obj', 19]], ['Food', ['obj', 20]], ['Food (second kind)', ['obj', 21]], ['Magic potion', ['obj', 22]],
+  ['Magic potion (second kind)', ['obj', 23]], ['Amulet', ['obj', 24]], ['Key', ['obj', 31]], ['Trap', ['obj', 47]],
+  ['Transporter', ['obj', 48]], ['Breakable wall', ['obj', 51]], ['Exit', ['obj', 54]], ['Exit to level 4', ['obj', 55]],
+  ['Exit to level 8', ['obj', 56]], ['Player start (exactly one)', ['obj', 63]], ['Death', ['obj', 104]],
+  ...GTYPES.map(([t, g]) => [t + ' generator', ['gen', g]]), ...GTYPES.map(([t, , m]) => [t, ['mon', m]]),
+];
+let brush = 1, strength = 1, tool = 'draw';
+function brushValue() {
+  const v = BRUSHES[brush][1];
+  if (!v) return null;
+  if (v[0] === 'gen' || v[0] === 'mon') return ['obj', v[1] + strength - 1];
+  return v;
+}
+function brushLabel() {
+  const [name, v] = BRUSHES[brush];
+  return v && (v[0] === 'gen' || v[0] === 'mon') ? `${name}, strength ${strength}` : name;
+}
+function drawPalette() {
+  const [tiles, sprites] = IMG[look];
+  document.querySelectorAll('#pal canvas').forEach((cv, i) => {
+    const x = cv.getContext('2d'), v = BRUSHES[i][1];
+    x.imageSmoothingEnabled = false; x.clearRect(0, 0, 32, 32);
+    let val = v && (v[0] === 'gen' || v[0] === 'mon') ? ['obj', v[1] + strength - 1] : v;
+    const [tx, ty] = tileXY(val && val[0] === 'wall' && val[1] !== 1 ? cellNum(val) : cellNum(val));
+    x.drawImage(tiles, tx * 24, ty * 24, 24, 24, 4, 4, 24, 24);
+    const s = val && val[0] === 'obj' ? sprIndex(val[1]) : -1;
+    if (s >= 0) x.drawImage(sprites, s * 32, 0, 32, 32, 0, 0, 32, 32);
+  });
+}
+BRUSHES.forEach(([name], i) => {
+  const b = document.createElement('button'); b.title = name; b.setAttribute('aria-label', name);
+  b.setAttribute('aria-pressed', i === brush);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; b.append(cv);
+  b.onclick = () => { brush = i; document.querySelectorAll('#pal button').forEach((e, j) => e.setAttribute('aria-pressed', j === i)); $('brushname').textContent = brushLabel(); };
+  $('pal').append(b);
+});
+$('brushname').textContent = brushLabel();
+document.querySelectorAll('[data-str]').forEach(b => b.onclick = () => {
+  strength = +b.dataset.str; document.querySelectorAll('[data-str]').forEach(e => e.setAttribute('aria-pressed', e === b));
+  $('brushname').textContent = brushLabel(); drawPalette();
+});
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+  tool = b.dataset.tool; document.querySelectorAll('[data-tool]').forEach(e => e.setAttribute('aria-pressed', e === b));
+});
+
+// ---- painting
+function cellAt(e) {
+  const r = $('map').getBoundingClientRect();
+  const c = Math.floor((e.clientX - r.left) / r.width * 33), w = Math.floor((e.clientY - r.top) / r.height * 33);
+  if (c < 0 || c > 32 || w < 0 || w > 32) return null;
+  return [c % 32, w % 32];             // row/column 33 is row/column 1 again: the map wraps
+}
+function lineCells(a, b) {
+  const out = []; let [x0, y0] = a; const [x1, y1] = b;
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) { out.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+  return out;
+}
+function boxCells(a, b) {
+  const out = [];
+  for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) out.push([x, y]);
+  return out;
+}
+let drag = null;
+function paint(target, list, val) { for (const [x, y] of list) target[y * 32 + x] = val; }
+$('map').addEventListener('contextmenu', e => e.preventDefault());
+$('map').addEventListener('pointerdown', e => {
+  const at = cellAt(e); if (!at) return;
+  $('map').setPointerCapture(e.pointerId);
+  const val = e.button === 2 ? null : brushValue();
+  snapshot(); drag = {start: at, val};
+  if (tool === 'draw') { paint(cells, [at], val); changed(); }
+  else { preview = cells.slice(); paint(preview, [at], val); draw(); }
+});
+$('map').addEventListener('pointermove', e => {
+  const at = cellAt(e);
+  $('hover').textContent = at ? `row ${at[1] + 1}, column ${at[0] + 1}: ` + describe(cells[at[1] * 32 + at[0]]) : ' ';
+  if (!drag || !at) return;
+  if (tool === 'draw') { paint(cells, [at], drag.val); changed(); }
+  else { preview = cells.slice(); paint(preview, (tool === 'line' ? lineCells : boxCells)(drag.start, at), drag.val); draw(); }
+});
+$('map').addEventListener('pointerup', () => {
+  if (drag && preview) { cells = preview; preview = null; }
+  if (drag) changed();
+  drag = null;
+});
+function describe(v) {
+  if (!v) return 'floor';
+  if (v[0] === 'wall') return {7: 'wall', 5: 'door', 1: 'exit (wall pen)', 2: 'connector', 4: 'connector, other kind'}[v[1]];
+  return Levels.objname(v[1]);
+}
+
+// ---- open, save, undo
+for (let i = 1; i <= 127; i++) { const o = document.createElement('option'); o.value = i; o.textContent = i + (i > 117 ? ' (treasure room)' : i <= 7 ? ' (fixed order)' : ''); $('rec').append(o); }
+$('rec').onchange = () => { n = +$('rec').value; changed(); };
+const original = k => Uint8Array.from(atob(DATA.originals[k - 1]), c => c.charCodeAt(0));
+$('openOrig').onclick = () => { const s = fromRec(original(n)); load(s.cells, s.spare, s.lost, `Record ${n} of the 1989 disk`); };
+$('empty').onclick = () => {
+  const c = new Array(1024).fill(null);
+  for (let x = 0; x < 32; x++) c[x] = ['wall', 7];
+  for (let y = 1; y < 32; y++) c[y * 32] = ['wall', 7];
+  c[2 * 32 + 2] = ['obj', 63];
+  load(c, [0, 0], [], '');
+};
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  const text = await f.text();
+  try { Levels.parseLevels(text); }
+  catch (e) { $('notice').textContent = `Not loaded, ${f.name}: ${e.message}`; $('file').value = ''; return; }
+  fileText = text; $('openFile').disabled = false; $('save').disabled = false;
+  $('savehelp').textContent = `Loaded ${f.name}. Save downloads it with record ${n} replaced by this drawing.`;
+  $('openFile').onclick();
+};
+$('openFile').onclick = () => {
+  const lv = Levels.parseLevels(fileText)[n - 1], s = fromRec(lv.rec);
+  load(s.cells, lv.spare, s.lost, `Record ${n} of levels.txt`);
+};
+function block() {               // null: the level cannot be written as a map at all
+  for (const make of [() => Levels.mapBlock(result.rec), blockFromRows]) {
+    if (make === blockFromRows || (result && result.ok)) {
+      try { return make(); } catch (e) { if (!(e instanceof Levels.LevelError)) throw e; }
+    }
+  }
+  return null;
+}
+$('save').onclick = () => {
+  check();
+  if (!result.ok && !confirm(`Record ${n} has an error, and the build will refuse it:\n${result.error}\n\nSave anyway?`)) return;
+  const b = block();
+  if (!b) { alert(`Record ${n} cannot be saved: ${result.error}`); return; }
+  fileText = Levels.replaceLevel(fileText, n, b, spare);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([fileText], {type: 'text/plain'})); a.download = 'levels.txt'; a.click();
+  $('savehelp').textContent = `Saved record ${n}. Copy levels.txt into data/ and run tools/build_gauntlet.sh --slot 1 --disk-only.`;
+};
+$('copy').onclick = () => {
+  check();
+  const b = block();
+  if (!b) { alert(`Record ${n} cannot be copied: ${result.error}`); return; }
+  const sp = spare[0] || spare[1] ? [`spare $${spare[0].toString(16).toUpperCase().padStart(2, '0')} $${spare[1].toString(16).toUpperCase().padStart(2, '0')}`] : [];
+  navigator.clipboard.writeText([`level ${n}`, ...sp, ...b].join('\n') + '\n');
+};
+$('undo').onclick = () => { if (!undo.length) return; redo.push(cells.slice()); cells = undo.pop(); changed(); };
+$('redo').onclick = () => { if (!redo.length) return; undo.push(cells.slice()); cells = redo.pop(); changed(); };
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('redo') : $('undo')).onclick(); }
+});
+function setLook(l) { look = l; $('lookBW').setAttribute('aria-pressed', l === 'bw'); $('lookCol').setAttribute('aria-pressed', l === 'color'); draw(); drawPalette(); }
+$('lookBW').onclick = () => setLook('bw'); $('lookCol').onclick = () => setLook('color');
+
+// ---- start: the draft if there is one, else record 1 of the 1989 disk
+let draft = null;
+try { draft = JSON.parse(localStorage.getItem('gauntlet-editor-draft')); } catch (e) {}
+if (draft && draft.cells && draft.cells.length === 1024) { n = draft.n; cells = draft.cells; spare = draft.spare; $('rec').value = n; }
+else { const s = fromRec(original(1)); cells = s.cells; spare = s.spare; }
+setLook('color'); changed(); check();
+window.editor = {get cells() { return cells; }, set cells(c) { cells = c; changed(); check(); }, get result() { return result; }, check, get text() { return fileText; }};
+}
+</script>
+</body>
+</html>
