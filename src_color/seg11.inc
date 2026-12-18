@@ -34,7 +34,8 @@ end;
 
 { $0052 JT[188] 3104 bytes, frame 56, saves regs; B&W CODE 12 $03CE JT[190] MoveShots similar 0.87 }
 { Moves all shots: 1..2 are the players' (pShotSpeed * 2 steps), 3..16 the monsters' (5 steps;
-  6 = a lobber's rock, which flies to a target cell).  sKind 7 = hit, erased next frame.
+  5 = a demon's fireball, 6 = a lobber's rock, which flies to a target cell) and the hit
+  sparks (kind 7) of the players' melee blows.  sKind 7 = hit, erased next frame.
   Oddity: a monster shot hitting a player resets gIdleTimer to 256, everything else to 384. }
 procedure MoveShots;
 var
@@ -308,7 +309,7 @@ begin
   end;
   while (gCurPrio > 0) and not Button do ;
   if gCurPrio > 0 then begin
-    { then let it fade out: play slot 0 (silence) through slot 29 }
+    { a click cuts it off: play slot 0 (silence) through slot 29 }
     gSoundBufs[29] := gSoundBufs[0];
     gSoundLen[29] := gSoundLen[0];
     gSoundPrio[29] := 120;

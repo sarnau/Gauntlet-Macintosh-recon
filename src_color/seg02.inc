@@ -625,9 +625,11 @@ begin
 end;
 
 { $2E66 JT[41] 136 bytes, frame 6; new }
-{ Sets the 16 screen colours from 'CLUT' resource 1000 + gPaletteID (1000 title, 1001 game):
+{ Sets the 16 screen colours from 'CLUT' resource 1000 + gPaletteID (1001 title and menus,
+  1000 play: MenuEventLoop sets 0 when play starts):
   unprotects the entries, sets them from the resource and protects them again.
-  The table is passed from the start of the resource (ctSeed), as the original does. }
+  The CLUT resources are bare ColorSpec arrays without a ColorTable header, so the start
+  of the resource is entry 0. }
 procedure SetScreenColors;
 var i: integer;
     h: Handle;
@@ -702,8 +704,9 @@ end;
 { $30AE JT[57] 248 bytes, frame 260, saves regs; B&W CODE 2 $2F0A JT[57] MakeMouseTask similar
   1.00 }
 { MATCHED: byte-identical (B&W source with the Color changes) }
-{ Builds a VBL task that pins the mouse at (256,320) (Color: $01000140):
-    move.l #$00AB0100,a0; move.l a0,MTemp; move.l a0,RawMouse; move.l a0,Mouse; rts }
+{ Builds a VBL task that moves the mouse to (256,320) ($01000140).  It does not reset its
+  vblCount, so it runs once each time it is installed (RestartMouseVBL in CODE 11):
+    move.l #$01000140,a0; move.l a0,MTemp; move.l a0,RawMouse; move.l a0,Mouse; rts }
 procedure MakeMouseTask;
 var code: Ptr;
 begin
@@ -782,7 +785,7 @@ end;
 
 { $32BC JT[37] 32 bytes, frame 2; B&W CODE 2 $3352 JT[39] ShutDownGame similar 0.91 }
 { MATCHED: byte-identical (B&W source without SetSoundVol) }
-{ Quit: close the resource file, stop the sound task, restore the volume. }
+{ Quit: close the resource file and stop the sound task (the volume is never changed). }
 procedure ShutDownGame;
 var err: OSErr;
 begin

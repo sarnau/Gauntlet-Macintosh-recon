@@ -48,7 +48,8 @@ begin
 end;
 
 { $0260 JT[171] 268 bytes, frame 36 }
-{ Idle timer at 192: remove every connector piece (cells 11..21) from the level. }
+{ Idle timer at 192: open every door (cells 11..21, which other names here call connector
+  pieces; collision 250) and take away every loose key (collision 7). }
 procedure IdleRemoveConnectors;
 var row, col: integer;
 begin
@@ -77,8 +78,9 @@ begin
 end;
 
 { $044E JT[176] 1168 bytes, frame 38 }
-{ A player stepped on a trap tile: every trap tile (8..10) becomes floor and every door
-  (41..56) opens; the masks of the neighbouring doors lose the link to the opened one. }
+{ A player stepped on a trap tile: every trap tile (8..10) becomes floor and every trap
+  wall (41..56, drawn as walls, collision 253) goes; the masks of the neighbouring trap
+  walls lose the link to the removed one. }
 procedure TrapOpensDoors;
 var row, col, mask: integer;
 begin
@@ -184,7 +186,7 @@ begin
 end;
 
 { $0D52 JT[178] 1276 bytes, frame 132, saves regs }
-{ Read one player's controls: scheme 2 = keypad, 3 = left keys, 1 = right keys, 0 = mouse. }
+{ Read one player's controls: scheme 1 = keypad, 2 = left keys, 3 = right keys, 0 = mouse. }
 procedure ReadControls(scheme: SignedByte; player: integer; var dir: SignedByte;
                        var fire: boolean; keys: KeyMap);
 var dx, dy: integer;
@@ -584,8 +586,8 @@ begin
   else magic1 := BitTst(@keys[4], 3);   { Return }
   if magic2 = true then magic2 := false
   else magic2 := BitTst(@keys[6], 7);   { Tab }
-  if BitTst(@keys[6], 5) then gState := 2;   { Esc }
-  if BitTst(@keys[6], 2) then gState := 2;   { ` }
+  if BitTst(@keys[6], 5) then gState := 2;   { ` }
+  if BitTst(@keys[6], 2) then gState := 2;   { Esc }
   if gP1InPlay then ReadControls(gP1Controls, 1, dir1, fire1, keys);
   if gP2InPlay then ReadControls(gP2Controls, 2, dir2, fire2, keys);
   if (gP1StunTimer = 0) and gP1InPlay then

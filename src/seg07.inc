@@ -73,8 +73,8 @@ begin
 end;
 
 { $0142 JT[101] 450 bytes, frame 282, saves regs }
-{ Title screen: flash the two title pictures until the mouse button is pressed,
-  playing the "Apprentice" tune from Gauntlet.snds. }
+{ Apple menu About box (dialog 1001): flash its two pictures (PICT 5003/5004) until the mouse
+  button is pressed, playing the "Apprentice" tune from Gauntlet.snds. }
 procedure ShowAboutBox;
 var unused1: integer;
     dlg: DialogPtr;
@@ -200,7 +200,7 @@ begin
 end;
 
 { $04CC JT[103] 412 bytes, frame 64 }
-{ Dialog 1004 with two buttons: 1 continues, 2 shows dialog 1005. }
+{ Dialog 1004 with two buttons: 1 Done (back to the game), 2 Next (shows dialog 1005). }
 procedure MonstersDialog;
 var choice: integer;
     dlg: DialogPtr;
@@ -251,7 +251,7 @@ end;
 
 { $079A JT[104] 712 bytes, frame 64 }
 { Controls dialog 1002 (help screen "Controls"): buttons 5-8 pick player 1's control scheme, 1-4
-  player 2's (0 mouse, 1 right-hand keys, 2 keypad, 3 left-hand keys); the two must differ.
+  player 2's (0 mouse, 1 keypad, 2 left-hand keys, 3 right-hand keys); the two must differ.
   Button 10 is Done, 9 is Next. }
 procedure ControlsDialog;
 var choice: integer;
@@ -344,7 +344,8 @@ end;
 
 { $0C06 JT[106] 940 bytes, frame 100, saves regs }
 { In-game player dialog 1003: buttons 1/2 choose one or two players, 3-6 player 1's class,
-  7-10 player 2's class, 11 Cancel, 12 OK. }
+  7-10 player 2's class, 11 Next (the Controls dialog), 12 Done;
+  a class or player-count change takes effect when it is clicked. }
 procedure CharactersDialog;
 var choice: integer;
     dlg: DialogPtr;
@@ -840,7 +841,7 @@ begin
 end;
 
 { $2E34 JT[122] 320 bytes, frame 264 }
-{ Carry out a menu choice (MenuSelect/MenuKey result): Apple, File and Players menus. }
+{ Carry out a menu choice (MenuSelect/MenuKey result): Apple, File and Options menus. }
 procedure DoMenuCommand(choice: longint);
 var menu, item: integer;
     daRef: integer;

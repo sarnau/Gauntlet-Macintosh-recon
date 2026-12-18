@@ -59,7 +59,7 @@ end;
 { $0242 JT[129] 3154 bytes, frame 0 }
 { moves an actor one step in direction dir (bits 1 up, 2 left, 4 down, 8 right):
   clears the collision cells it leaves, marks the cells it enters with id,
-  then updates its (wrapped) position px^/py^ }
+  then updates its (wrapped) position, the var parameters x and y }
 procedure MoveActor;
 begin
   case dir of
@@ -172,7 +172,9 @@ end;
 
 { $112E JT[130] 300 bytes, frame 2, saves regs }
 { Player p is dead: scream, health 0, out of play; he leaves a key (if he had keys)
-  or bones on his cell.  Both dead -> menu mode; else Resurrect is enabled. }
+  or bones on his cell (collision 19, a ghost generator, so it spawns ghosts).
+  Both dead -> menu mode; else Resurrect is enabled, and if no player is left in the level
+  the level ends (gState 4). }
 procedure PlayerDies;
 var unused: integer;
 begin

@@ -68,8 +68,8 @@ var
   g_DirVectors: array[0..12] of Point;  { A5-20476: step per direction mask (0..12), (0,0) if none }
   gDirProbes: array[0..12, 1..3] of DirProbe;  { A5-20632: 3 cells ahead per direction; origin A5-20636 }
   x509C: array[0..3] of SignedByte;        { A5-20636: unreferenced; where gDirProbes[0, 0] would be }
-  g_CellToPixel: array[0..43] of integer;  { A5-20724 }
-  gPixelToCell: array[0..95] of integer;           { A5-20916: i div 3 (pixel -> cell) }
+  g_CellToPixel: array[0..43] of integer;  { A5-20724: cell -> unit (i * 3); filled 0..45, so 44..45 are x509C }
+  gPixelToCell: array[0..95] of integer;           { A5-20916: i div 3 (unit of 8 pixels -> map cell) }
   gColTable: array[-96..192] of integer;  { A5-21494, origin A5-21302 }
   gStartCell: Point;  { A5-21498 }
   gScroll: Point;  { A5-21502: v = old gScrollY, h = old gScrollX }
@@ -90,7 +90,7 @@ var
   gOldSoundVol: integer;                    { A5-23686: sound volume at start-up }
   gSoundPB: ParamBlockRec;                  { A5-23766: Sound Driver write request }
   gSoundVBL: VBLTask;                       { A5-23780: sound mixing VBL task }
-  gMouseVBL: VBLTask;                       { A5-23794: mouse pinning VBL task }
+  gMouseVBL: VBLTask;                       { A5-23794: VBL task that centres the mouse once per install }
   gInTreasureRoom: SignedByte;  { A5-23795: b8, a2 }
   gNextTreasureLevel: integer;  { A5-23798: w3, a2 }
   gP1Treasure: integer;  { A5-23800: w6, a2 }

@@ -66,11 +66,11 @@ Compilers ruled out first, with `tools/compiler_id/`:
   | $5082a | `EraseStatusGlyph` | new: fill a 16×16 or 12×16 rect (used by `HIDEPOIN`, `ERASEITE`) |
   | $50a1c / $50a7c / $50b40 | `DRAW2DIG` / `DRAW4DIG` / `DRAW6DIG` | numbers, now via `DrawGlyph16` instead of B&W's inline bit copying |
   | $509c0 | `DrawNumberRecursive` | new recursive number printer; nothing calls it: dead code |
-  | $50cf2 / $50d52 | `ShowLevelNumber` / `ClearLevelPanel` | new: the level panel (PICT 9008 + number) at the bottom right, split out of B&W `INTROSCR` |
+  | $50cf2 / $50d52 | `DrawLevelPanel` / `ClearLevelPanel` | new: the level panel (PICT 9008 + number) at the bottom right, split out of B&W `INTROSCR` |
   | $50da6 / $50e9c | `DRAWITEM` / `ERASEITE` | inventory marks and power‑up icons in the status panel |
   | $514ce | `SPLASHSC` | title and credits splash |
 
-  B&W `SCROLL`, `ERASESPR`, `ERASECLO` and `DRAWCODE` have no Color counterpart: the Color `GameLoop` calls `DRAWSCRE` (redraw every visible tile) each frame where B&W scrolls the offscreen, and Color code that removes an object never calls a sprite eraser.
+  B&W `SCROLL`, `ERASESPR`, `HIDEPOIN` and `DRAWCODE` have no Color counterpart (the Color `ERASECLO` is a rewrite with `EraseStatusGlyph`): the Color `GameLoop` calls `DRAWSCRE` (redraw every visible tile) each frame where B&W scrolls the offscreen, and Color code that removes an object never calls a sprite eraser.
 
 ### B&W and Color compared
 
@@ -78,23 +78,23 @@ Found by comparing the two recreated sources procedure by procedure (comments ig
 
 | | B&W | Color |
 |---|---|---|
-| Machine | any Mac, 1‑bit screen | Mac II in 16 colours; anything else gets DLOG 3000, at start‑up and again on Start Game |
+| Machine | any Mac, 1‑bit screen | Mac II in 16 colours; anything else gets DLOG 3000, at start‑up (then quits) and on every File menu command |
 | Drawing | scrolls the offscreen and erases sprites | redraws every visible tile each frame (`DRAWSCRE`) |
 | Sprites | 32×32 | 16×16, pixel‑doubled to 32×32 at load; colour 7 transparent |
-| Palette | none | `CLUT` 1000 (title) and 1001 (game), set by `SetScreenColors` |
+| Palette | none | `CLUT` 1001 (title and menus) and 1000 (play), set by `SetScreenColors` |
 | Level number | intro screen only | also a panel at the bottom right during play (`DrawLevelPanel`, PICT 9008) |
 | `IRON` string | "Gauntlet ©1985, 1989 Tengen" | "Atari™ Gauntlet ©1989, 1986 Tengen" |
 
 Differences in behaviour:
 
 - **Idle timer:** when a ghost, Death or a monster's melee hurts a player (`UpdateMonsters`, `MonsterStepChase`), Color resets the timer to 512 instead of 384, so the level opens up later while monsters are hitting. Three of B&W's thirteen 384s became 512; everywhere else both builds use 384, and 256 when a monster's shot hits.
-- **End of a level:** the Color `GameLoop` waits until every sound and speech has finished (`while gCurSound > 0`, `while gCurPrio > 0`).
+- **End of play:** whenever the frame loop ends (level done, Esc, game over), the Color `GameLoop` waits until every sound and speech has finished (`while gCurSound > 0`, `while gCurPrio > 0`).
 - **Sounds:** `HeartBeat` has priority 30 instead of 60. B&W saves the sound volume at start (`GetSoundVol`) and restores it on quit; Color never touches it. Color calls `SysBeep(1)` at start‑up and also loads `Magic` into slots 20 and 23 (priority 0); no Color code plays those slots.
 - **Level file:** B&W opens `Level Data` with `FSOpen` and quits to the Finder if that fails; Color opens it read‑only with `PBOpen` (`OpenLevelFile`) and ignores the error.
 - **Cursor:** Color hides the cursor again every frame if the low‑memory `CrsrState` ($8D0) says it is visible.
 - **Characters dialog:** both disable the same menu items after a character change; Color does it at once, B&W after the dialog closes.
 
-Resources: 50 are byte‑identical (menus, fonts, icons, most dialogs). B&W alone has two dialogs no code shows, DLOG 1000 (Switcher, MacsBug, RAM caches and similar "will impede the performance of Gauntlet") and DLOG 6000 ("Please insert the disk: Gauntlet Disk Two"), plus its 1‑bit art. Color alone has DLOG 3000, the colour PICTs 9000–9008 and its 4‑bit art. DITL 1002 (controls) and 5000 (disk full) differ only in layout and wording. Two Color procedures are never called: `DRAWNUM` and `RandomBelow`.
+Resources: 50 are byte‑identical (menus, fonts, icons, most dialogs). B&W alone has two dialogs no code shows, DLOG 1000 (Switcher, MacsBug, RAM caches and similar "will impede the performance of Gauntlet") and DLOG 6000 ("Please insert the disk: Gauntlet Disk Two"), plus its 1‑bit art. Color alone has DLOG 3000, the colour PICTs 9000–9008 and its 4‑bit art. DITL 1002 (controls) and 5000 (disk full) differ only in layout and wording. Four Color procedures are never called: `DRAWNUM` (except by itself), `RandomBelow`, `SaveWindowImage` and `LOADSCRE`; B&W has four as well (`DRAWCODE`, `DisableInGameItems`, `ProbeAhead`, `ProbeForTarget`; the last two are also uncalled in Color).
 
 ### Rendering and timing
 - **Frame rate:** fixed by `TickCount` busy‑wait at 6 ticks per frame, about 10 fps. There is no VBL‑synced drawing.
@@ -285,7 +285,7 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
   - Levels 1–7 are fixed: level *n* of a game is record *n*.
   - A new game fills a table (A5−$1C0) with 1–117, then makes 1024 random swaps among entries 8–117. Level *n* ≥ 8 is record `table[(n−8) mod 110 + 8]`, so the shuffled order repeats every 110 levels.
   - **Five records are never played:** if the pick is 33, 54, 81, 99 or 115 (a Pascal set in `PickNextLevel`), it is replaced by `Random mod 113 + 5` (records 5–117), rerolled until it is none of the five. The skipped maps are complete: each has one start, working exits and only known codes, and nothing sets them apart from levels that are played (other levels also have transporters and breakable walls). The code tests the five numbers and nothing else, so the reason is not in the program or the data.
-  - **Mirroring** (`LoadLevel`, records above 7, treasure rooms included): `MirrorMapA` (1 in 2) flips rows 1–31 top to bottom, then `MirrorMapB` (1 in 2) flips columns 1–31 left to right. Row 0 and column 0 stay put. The map is mirrored before `AutoTileWallsDoors` runs, so walls still join up. The 96×96 collision grid is mirrored over units 3–95, so a mirrored object sits 8 px up or left of its cell. The player start is mirrored too.
+  - **Mirroring** (`LoadLevel`, records above 7, treasure rooms included): `MirrorMapA` (1 in 2) flips rows 1–31 top to bottom, then `MirrorMapB` (1 in 2) flips columns 1–31 left to right. Row 0 and column 0 stay put. The map is mirrored before `AutoTileWallsDoors` runs, so walls still join up. The 96×96 collision grid is mirrored over units 3–95 (unit c ↔ 98 − c), which maps each cell's 3×3 block exactly onto the mirrored cell's, so objects stay on their cells. The player start is mirrored too.
   - **Level‑change extras**, rolled in `GameLoop` when the level just finished is the 8th or later:
     - 1 in 4: "Find the Hidden Potion". `LoadLevel` puts a random power potion (types 11–16) on a random free cell.
     - 1 in 4, rolled separately in `LoadLevel`: poisoned cider (type 9) on a random free cell.
@@ -315,19 +315,19 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
     | 4 | $1FABFC | frame counter |
     | 1, 2, 2, 2 | $1FA30D, $1FA30A, $1FA308, $1FA306 | treasure‑room flag and counters |
     | 1 × 4 | $1FA305..$1FA302 | per‑player flags |
-    | 1, 1 | $1FA1E6, $1FA1E5 | the two players' control schemes (0 mouse, 1 right‑hand keys, 2 keypad, 3 left‑hand keys, 4 = nobody) |
+    | 1, 1 | $1FA1E6, $1FA1E5 | the two players' control schemes (0 mouse, 1 keypad, 2 left‑hand keys, 3 right‑hand keys, 4 = nobody) |
     | 2, 2 | $1FA2FE, $1FA2FC | current and next level number |
     | 2, 2 | $1FA2FA, $1FA2F8 | level counters |
     | 2, 2 | invisibility timers | players 1 and 2 |
     | 2, 1, 1 | $1FA2F2, $1FA2F1, $1FA2F0 | idle timer and its flags |
 
   - The shuffled level order **is** saved: the 240‑byte block at $1FFE42 (A5−446) is the level‑order table, so a loaded game keeps its own order. (Found while recreating CODE 7's source; earlier versions of this file said the opposite.)
-  - **Resurrect** (File menu, `seg7_01FFC`): brings back whichever player is missing. If player 1 is gone it re‑creates player 1 (a new class, `(other class + 1) mod 4`, when the slot was empty), with fresh stats from `InitPlayerClass`, beside player 2 and facing the same way; otherwise it does the same for player 2.
+  - **Resurrect** (File menu, `seg7_01FFC`): brings back whichever player is missing. If player 1 is gone it re‑creates player 1 (its class unchanged; if its control scheme is 4, none, it gets `(other scheme + 1) mod 4`), with fresh stats from `InitPlayerClass`, beside player 2 and facing the same way; otherwise it does the same for player 2.
 - **Unused dialogs:** DLOG 2000 ("insert Gaunt Data") and 6000 ("insert Gauntlet Disk Two") are never referenced. They are left over from an earlier multi‑disk layout.
 
 ## 6. Monster AI (CODE 10, traced in Ghidra)
 
-**Monster record:** up to 192 monsters, 14 bytes each, at A5−$4F16 (`g_Monsters14b`). The slot number (32–223) is also what the monster writes into the 96×96 collision grid.
+**Monster record:** up to 193 monsters, 14 bytes each, at A5−$4F16 (`g_Monsters14b`). The slot number (32–224) is also what the monster writes into the 96×96 collision grid.
 
 | Offset | Field |
 |---|---|
@@ -357,7 +357,7 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
 **Movement:**
 - **Chasing:** `ChooseDirToNearestPlayer` targets the nearer player by Manhattan distance and ignores an invisible player. If both are invisible there is no target and the monster keeps its last direction.
   - The result is the up/down/left/right bits pointing straight at the target, so monsters move diagonally and greedily, with no pathfinding. That is why monsters pile up behind walls.
-- **Stepping** (`MonsterStepChase` $A01B0): a diagonal move drops whichever axis is blocked by a wall, so monsters slide along walls. The two leading‑edge cells are then probed: if free the monster moves, and if a player is there it attacks (below).
+- **Stepping** (`MonsterStepChase` $A01B0): a diagonal move drops whichever axis is blocked by a wall, so monsters slide along walls. The three probe units at the leading edge are then checked: if free the monster moves, and if a player is there it attacks (below).
 - **Fleeing:** lobbers use `MonsterStepFlee` ($A0558). It turns the chosen direction 180° through the `g_DirRotations` table, so lobbers run straight away from the nearest player and never melee.
 
 **Per‑type behaviour** (Random & 7 each update while walking):
@@ -365,8 +365,8 @@ The file is 127 records of 512 bytes (`Level Data`, 65,024 B). The record for le
 | Monster | 1–6 (75%) | 0 (12.5%) | 7 (12.5%) |
 |---|---|---|---|
 | Ghost, Grunt, Death | chase | chase | random sub‑direction |
-| Sorcerer | chase | vanish: removed from the collision grid (so shots pass through), timer 2 | random sub‑direction |
-| Demon | chase | wind up, then fire a fireball (projectile kind 5) from two cells ahead in its facing direction | random sub‑direction |
+| Sorcerer | chase | vanish: removed from the collision grid (so shots pass through), action state 2; reappears with chance 1/4 once its area is free | random sub‑direction |
+| Demon | chase | wind up, then fire a fireball (projectile kind 5) from two units (16 px) ahead in its facing direction | random sub‑direction |
 | Lobber | flee | wind up, then lob a rock (kind 6) at the nearer visible player's position (sound "Lobber") | random sub‑direction |
 
 A sorcerer reappears only when the 2×2 area under it is free, and then with a 1‑in‑4 chance per update.
@@ -380,10 +380,11 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
 - Each frame the game loop draws the visible cells. A generator in a visible cell has a 1‑in‑12 chance to call `GeneratorSpawn` ($C024C).
 - `GeneratorSpawn` picks a random direction out of 8. If that neighbouring 2×2 area is free, it spawns that generator's monster type at strength (type − 14) mod 3 + 1. If the spot is blocked, nothing spawns that turn.
 - At about 10 fps, a visible generator therefore spawns roughly once every 1.2 s, as long as there is room. Off‑screen generators never spawn.
-- Up to 192 monsters can exist at once; spawning stops when every slot is full.
+- Up to 193 monsters can exist at once; spawning stops when every slot is full.
 
 ## 7. Folder contents
 
+- **`src/`, `src_color/`:** the recreated source (§2, "Source recreation"). [docs/SOURCE.md](docs/SOURCE.md) describes it: segments, start-up, the main loop and `gState`, one frame, the globals, every procedure segment by segment, the assembler routines in `asm/` and `tools/asm2inc.py`, and the Color differences. `tools/srcindex.py` generates its call graph and global-use lines from the source.
 - **`disk_images/`:** the original flux captures `Gauntlet - Disk 1.a2r` and `Gauntlet - Disk 2.a2r`, and `disk1.dsk`, `disk2.dsk` decoded from them (raw 819,200‑byte images) plus `.tags` (12‑byte sector tags).
 - **`macbinary/`:** each file as MacBinary II (`tools/extract_disks.py` writes it and `resources/` from `disk_images/`).
 - **`resources/`:** every resource dumped raw (`TYPE_ID.bin`).

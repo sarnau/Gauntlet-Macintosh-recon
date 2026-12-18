@@ -167,7 +167,7 @@ begin
                         mAction := 1;
                         if t <> 0 then PlaySound(10);
                       end;
-                   5: begin                            { demon fires two cells ahead }
+                   5: begin                            { demon fires from two units ahead }
                         LaunchProjectile(gColTable[g_DirVectors[mDir].h * 2 + mX],
                                          gColTable[g_DirVectors[mDir].v * 2 + mY],
                                          5, mDir, mPos);

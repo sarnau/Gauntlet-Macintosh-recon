@@ -204,7 +204,7 @@ end;
 { $0DA6 JT[178] 1284 bytes, frame 132, saves regs; B&W CODE 11 $0D52 JT[178] ReadControls similar
   1.00 }
 { B&W source plus the store of the mouse direction into gMouseDir }
-{ Read one player's controls: scheme 2 = keypad, 3 = left keys, 1 = right keys, 0 = mouse. }
+{ Read one player's controls: scheme 1 = keypad, 2 = left keys, 3 = right keys, 0 = mouse. }
 procedure ReadControls(scheme: SignedByte; player: integer; var dir: SignedByte; var fire: boolean;
     keys: KeyMap);
 var dx, dy: integer;
@@ -606,8 +606,8 @@ begin
   else magic1 := BitTst(@keys[4], 3);   { Return }
   if magic2 = true then magic2 := false
   else magic2 := BitTst(@keys[6], 7);   { Tab }
-  if BitTst(@keys[6], 5) then gState := 2;   { Esc }
-  if BitTst(@keys[6], 2) then gState := 2;   { ` }
+  if BitTst(@keys[6], 5) then gState := 2;   { ` }
+  if BitTst(@keys[6], 2) then gState := 2;   { Esc }
   if gP1InPlay then ReadControls(gP1Controls, 1, dir1, fire1, keys);
   if gP2InPlay then ReadControls(gP2Controls, 2, dir2, fire2, keys);
   if (gP1StunTimer = 0) and gP1InPlay then

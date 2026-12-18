@@ -76,8 +76,8 @@ end;
 
 { $013C JT[100] 454 bytes, frame 282, saves regs; B&W CODE 7 $0142 JT[101] ShowAboutBox similar 0.99 }
 { MATCHED: byte-identical to the original (B&W source, added calls of SetScreenColors) }
-{ Title screen: flash the two title pictures until the mouse button is pressed,
-  playing the "Apprentice" tune from Gauntlet.snds. }
+{ Apple menu About box (dialog 1001): flash its two pictures (PICT 5003/5004) until the mouse
+  button is pressed, playing the "Apprentice" tune from Gauntlet.snds. }
 procedure ShowAboutBox;
 var unused1: integer;
     dlg: DialogPtr;
@@ -252,7 +252,7 @@ end;
 
 { $0782 JT[103] 702 bytes, frame 64; B&W CODE 7 $0796 JT[104] ControlsDialog similar 0.98 }
 { Controls dialog 1002 (Options > Controls): buttons 5-8 pick player 1's control scheme, 1-4
-  player 2's (0 mouse, 1 right-hand keys, 2 keypad, 3 left-hand keys); the two must differ.
+  player 2's (0 mouse, 1 keypad, 2 left-hand keys, 3 right-hand keys); the two must differ.
   Button 10 is Done, 9 is Next (on to MonstersDialog). }
 procedure ControlsDialog;
 var choice: integer;
@@ -336,7 +336,8 @@ end;
 { $0BB4 JT[105] 948 bytes, frame 98, saves regs; B&W CODE 7 $0C06 JT[106] CharactersDialog similar 0.88 }
 { MATCHED: byte-identical to the original (B&W source, added calls of SetScreenColors) }
 { In-game player dialog 1003: buttons 1/2 choose one or two players, 3-6 player 1's class,
-  7-10 player 2's class, 11 Cancel, 12 OK. }
+  7-10 player 2's class, 11 Next (the Controls dialog), 12 Done;
+  a class or player-count change takes effect when it is clicked. }
 procedure CharactersDialog;
 var choice: integer;
     dlg: DialogPtr;

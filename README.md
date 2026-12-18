@@ -17,12 +17,15 @@ original disk's. How this is checked is described under [Proof](#proof).
 - **[docs/NAMES.md](docs/NAMES.md):** the names given to every former placeholder procedure,
   global and record field.
 - **[docs/COLOR_MAP.md](docs/COLOR_MAP.md):** every Color procedure matched against the B&W build.
+- **[docs/SOURCE.md](docs/SOURCE.md):** a guide to the recreated source: program structure, game
+  states and the frame, every global, every procedure with its callers and callees, the assembler
+  routines, and what the Color source changes.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds. Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (the pictures and bitmap sheets used by `Gauntlet.r`, as PNG; each picture also has a `.txt` recipe with its non-pixel bytes) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
+| `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds, described procedure by procedure in [docs/SOURCE.md](docs/SOURCE.md). Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (the pictures and bitmap sheets used by `Gauntlet.r`, as PNG; each picture also has a `.txt` recipe with its non-pixel bytes) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
 | `data/` | The other two files on each disk: `Gauntlet.snds.r` (the sound file; its sounds are read from `sounds/*.wav`), `levels.txt` (the 127 levels as wall and object commands, each with an ASCII grid of the map; `tools/levels.py` turns it into `Level Data` and back, and `levels.py tomap` turns a level into a drawn 32×32 map that you edit directly) and `disk1.json`/`disk2.json` (volume name and dates, Finder information, and the leftover memory in the sound file) |
 | `research/recreation/` | The record of how the skeletons were generated (`tools/skelgen.py`, `tools/colorskel.py`): procedure tables, the first names, and in `colormap/` the Color↔B&W maps and the early Ghidra function exports they were made from (`tools/colormap.py` regenerates `docs/COLOR_MAP.md` from them) |
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |

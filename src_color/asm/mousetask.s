@@ -1,8 +1,10 @@
-; mousetask.s -- Gauntlet (Color) CODE 2: the VBL task that pins the mouse.
+; mousetask.s -- Gauntlet (Color) CODE 2: the VBL task that centres the mouse.
 ;
 ; MakeMouseTask (src_color/seg02.inc) allocates a 32-byte block, fills it at run time with
-; these bytes (one StuffHex call) and installs it as a VBL task: every tick it puts the mouse
-; back at (v, h) = (256, 320), so the pointer never wanders while the game runs.
+; these bytes (one StuffHex call) and makes it a VBL task with vblCount 1.  It moves the mouse
+; to (v, h) = (256, 320).  The task does not set vblCount again, so the Vertical Retrace
+; Manager runs it once after each VInstall: RestartMouseVBL (CODE 11) reinstalls it whenever play
+; starts or resumes, and the mouse starts from the centre each time.
 ;
 ; Turned into a StuffHex string by tools/asm2inc.py (vasmm68k_mot -Fbin -m68000 -no-opt).
 

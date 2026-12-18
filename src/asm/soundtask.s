@@ -5,13 +5,20 @@
 ; BuildSoundTask_part2 (offset 62).  It then patches the operand of the first instruction with
 ; the address of `table`, the list of seven addresses that InstallSoundTask builds (0: the VBL
 ; task record, 4: a parameter block, 8: the output location, 12/16/20: three value tables,
-; 24: the request cell).  Each tick the task sets its vblCount back to 2; when the value at
-; 36 minus 370 is above the one at 40 and a request is pending, it stores the request's
-; entries of the three tables into the parameter block and clears the request cell.
+; 24: the request cell).  Each run the task sets its vblCount back to 2, so it runs every
+; 2 ticks.  When the write has reached the last 370 bytes of its buffer (ioActCount >=
+; ioReqCount - 370: the silence LoadSoundSlot appends), it always chains the requested slot,
+; or slot 0 (silence) if none, and that sets gCurPrio to the slot's priority.  Otherwise, if a
+; slot is requested, it switches to it at once: the test before it compares ioReqCount - 370
+; with the slot's priority, a byte count with a number up to 150, so it always passes.
+; Chaining stores the slot's priority, length and buffer, clears ioActCount and the request.
 ;
-; Surprise: `beq.s BuildSoundTask_clear+2` (6746) does not land on an instruction but on the
-; second word of `movea.l 24(a0),a1`.  The bytes are the original's; the label expression
-; reproduces them.
+; Surprise: `beq.s BuildSoundTask_clear+2` (6746), taken when nothing is requested and the
+; buffer is not near its end, does not land on an instruction but on the second word of
+; `movea.l 24(a0),a1`.  From there the 68000 reads 0018 22BC = ori.b #$BC,(a0)+, then
+; 0000 0000 = ori.b #0,d0, then rts: it ORs $BC into the top byte of the table's first entry
+; (the address of gSoundVBL).  With 24-bit addressing the top byte is ignored, so the task
+; keeps working.  The bytes are the original's; the label expression reproduces them.
 ;
 ; Turned into StuffHex strings by tools/asm2inc.py (vasmm68k_mot -Fbin -m68000 -no-opt).
 ; -no-opt matters here: vasm would otherwise shorten movea.l #0, add.l #-370, move.l #0.

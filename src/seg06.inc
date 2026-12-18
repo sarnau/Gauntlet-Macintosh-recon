@@ -66,8 +66,9 @@ begin
 end;
 
 { $00F4 JT[68] 362 bytes, frame 12, MacsBug LOADFLOO }
-{ Load floor set floorSet (22 tiles of 72 bytes) into the tile bank; used by LoadLevel.
-  Like SelectFloorSet in CODE 2, but relies on Gauntlet.maps being in the resource chain. }
+{ Load floor set floorSet (22 tiles of 72 bytes) into the tile bank; used by PickNextLevel.
+  Like SelectFloorSet in CODE 2, without opening Gauntlet.maps (no such file ships: the 'maps'
+  resources are in the application's own resource file). }
 procedure LOADFLOO;
 var h: Handle; unused: Rect;
 begin
@@ -88,7 +89,7 @@ end;
 
 { $025E JT[67] 274 bytes, frame 6, MacsBug LOADWALL }
 { Load wall set wallSet (19 tiles of 72 bytes) into the tile bank after the floors; used
-  by LoadLevel.  Like SelectWallSet in CODE 2, without opening Gauntlet.maps. }
+  by PickNextLevel.  Like SelectWallSet in CODE 2, without opening Gauntlet.maps. }
 procedure LOADWALL;
 var h: Handle; unused: integer;
 begin
@@ -124,7 +125,7 @@ end;
 
 { $04DC JT[70] 168 bytes, frame 4, MacsBug SHOWPOIN }
 { Draw the mouse pointer sprite near the mouse player: the mouse position scaled to
-  0..6 units around him (the result is kept in gMousePt for HIDEPOIN). }
+  0..6 and less 3, so -3..+3 units from him (the result is kept in gMousePt for HIDEPOIN). }
 procedure SHOWPOIN;
 var h, v: integer;
 begin
@@ -532,7 +533,8 @@ begin
 end;
 
 { $2294 JT[81] 1326 bytes, frame 4, MacsBug ERASEITE }
-{ Remove an inventory mark drawn by DRAWITEM (OR the glyph cell's half back to black). }
+{ Remove an inventory mark drawn by DRAWITEM (OR back 12 of the 16 pixels of each line
+  for keys and potions, the whole cell for power-ups). }
 procedure ERASEITE;
 var unused, row: integer;
 begin
@@ -606,7 +608,8 @@ begin
 end;
 
 { $2A24 JT[82] 44 bytes, frame 2, MacsBug ACTIVEEN }
-{ Enter play: hide the cursor, accept only mouse-down and key events, flush the queue
+{ Enter play: hide the cursor, accept only mouse-down, key-down and disk
+  events (mask 138), flush the queue
   and draw the status panel. }
 procedure ACTIVEEN;
 var unused: integer;

@@ -334,7 +334,8 @@ end;
 
 { $0D7A JT[73] 40 bytes, frame 0; B&W CODE 6 $0580 JT[71] HIDEPOIN similar 0.61 }
 { Blanks the two treasure-room clock digits at (408, 0) and (424, 0) when leaving the treasure
-  room.  Color only (it took the jump-table slot of the B&W HIDEPOIN). }
+  room, like the B&W ERASECLO (which uses OrGlyph); the offset match above paired it with
+  HIDEPOIN only by instruction similarity. }
 procedure ERASECLO;
 begin
   EraseStatusGlyph(408, 0, true);

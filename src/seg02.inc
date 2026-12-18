@@ -68,7 +68,8 @@ begin
     SysBeep(1);
     ExitToShell;
   end;
-  { tiles 0..21 floor, 22..40 walls; 41..56 and 57..62 are views into the wall tiles }
+  { tiles 0..21 floor set, 22..40 wall set; 41..56 are views into wall tiles 22..37 (trap walls),
+    57..62 into MazeMaps tiles 41..46 (exits, transporter), which no set loader replaces }
   for tile := 0 to 40 do
     g_TilePtrByCell[tile] := tile * 72 + g_TilePtrByCell[0];
   for tile := 41 to 56 do
@@ -505,7 +506,8 @@ begin
 end;
 
 { $2F0A JT[57] 248 bytes, frame 260, saves regs }
-{ Builds a VBL task that pins the mouse at (171,256):
+{ Builds a VBL task that moves the mouse to (171,256), the screen centre.  It does not reset
+  its vblCount, so it runs once each time it is installed (RestartMouseVBL in CODE 12):
     move.l #$00AB0100,a0; move.l a0,MTemp; move.l a0,RawMouse; move.l a0,Mouse; rts }
 procedure MakeMouseTask;
 var code: Ptr;

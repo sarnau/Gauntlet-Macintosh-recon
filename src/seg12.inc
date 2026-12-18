@@ -93,8 +93,9 @@ begin
 end;
 
 { $03CE JT[190] 3968 bytes, frame 56, saves regs }
-{ Move all shots: 1..2 are the players' shots, 3..16 the monsters' (6 = a lobber's rock, which
-  flies to a target cell).  A shot state of 7 means "hit, erase next frame". }
+{ Move all shots: 1..2 are the players' shots, 3..16 the monsters' (5 = a demon's fireball,
+  6 = a lobber's rock, which flies to a target cell) and the hit sparks (kind 7) of the
+  players' melee blows.  A shot state of 7 means "hit, erase next frame". }
 procedure MoveShots;
 var
   sx, sy: integer;            { shot position in cells }
@@ -333,7 +334,7 @@ begin
   end;
   while (gCurPrio > 0) and not Button do ;
   if gCurPrio > 0 then begin
-    { then let it fade out: play slot 0 (silence) through slot 29 }
+    { a click cuts it off: play slot 0 (silence) through slot 29 }
     gSoundBufs[29] := gSoundBufs[0];
     gSoundLen[29] := gSoundLen[0];
     gSoundPrio[29] := 120;

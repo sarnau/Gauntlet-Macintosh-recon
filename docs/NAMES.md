@@ -144,7 +144,7 @@ The fields were renamed in both builds; both stayed identical.
 | `g5E2A` | `gVRefNum` | both | Start-up volume (GetVol): restored after saving and used to open 'Level Data' |
 | `g5E56` | `gSpeechFirst` | both | Speech sound slot queued to play first (0 = none) |
 | `g5E58` | `gSpeechNext` | both | Speech sound slot queued after gSpeechFirst (0 = none) |
-| `g6039` | `gPaletteID` | Color only | 'CLUT' id - 1000 for SetGamePalette (1 = game/title colours, 0 on return to menu) |
+| `g6039` | `gPaletteID` | Color only | 'CLUT' id - 1000 for SetGamePalette (1 = title and menus, CLUT 1001; 0 = play, CLUT 1000, set by MenuEventLoop when play starts) |
 | `g6042` | `gWindowRect` : Rect | Color only | Game window bounds: gOffPort.portRect centred on the screen, passed to NewWindow |
 | `gPort5E84` | `gScreenPort` | Color only | CGrafPort on the screen: pixelSize check (must be 4), colour table, DragWindow bounds |
 | `gPort5F5C` | `gScaleSrcPort` | Color only | CGrafPort used only by LoadMap as the 16-px source strip of the 2x CopyBits (32x32 between uses) |
