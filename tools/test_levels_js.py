@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Parity test: tools/levels.js must judge drawn maps exactly as tools/levels.py does.
+Needs node. Run: .venv/bin/python tools/test_levels_js.py"""
+import json, os, re, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(__file__))
+import levels
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEXT = open(os.path.join(HERE, '..', 'data', 'levels.txt')).read()
+DRIVER = """
+const L = require(process.argv[2]);
+const job = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const hex = a => Buffer.from(a).toString('hex');
+const out = {};
+out.maps = job.maps.map(m => { const r = L.compileMap(m.rows, m.legend, m.spare); return r.ok ? {rec: hex(r.rec)} : {error: r.error}; });
+out.blocks = job.recs.map(h => { try { return L.mapBlock(Uint8Array.from(Buffer.from(h, 'hex'))); } catch (e) { return 'ERROR ' + e.message; } });
+out.parsed = job.files.map(t => { try { return L.parseLevels(t).map(l => hex(l.rec)); } catch (e) { return 'ERROR ' + e.message; } });
+const t = job.files[0], lv1 = L.parseLevels(t)[0];
+out.replaced = L.replaceLevel(t, 1, L.mapBlock(lv1.rec), lv1.spare);
+process.stdout.write(JSON.stringify(out));
+"""
+fails = []
+
+
+def check(name, ok):
+    print(('ok    ' if ok else 'FAIL  ') + name)
+    if not ok: fails.append(name)
+
+
+def py_error(text):
+    """encode()'s message for a broken file, or None."""
+    try: levels.encode(text)
+    except SystemExit as e: return str(e)
+    return None
+
+
+def strip(msg):
+    return re.sub(r'level \d+: ', '', re.sub(r'^levels\.txt line \d+: ', '', msg))
+
+
+def level_maps(text):
+    """[(rows, legend, spare)] of every level of a levels.txt whose levels are all maps."""
+    out, cur, sect = [], None, None
+    for line in text.splitlines():
+        t = line.split(';', 1)[0].split()
+        if not t: continue
+        if t[0] == 'level': cur = {'rows': [], 'legend': {}, 'spare': [0, 0]}; out.append(cur); sect = None
+        elif t[0] == 'map': sect = 'map'
+        elif t[0] == 'spare': cur['spare'] = [int(t[1][1:], 16), int(t[2][1:], 16)]
+        elif t[0] == 'legend': cur['legend'][t[1]] = int(t[2])
+        elif sect == 'map' and len(t) == 1 and len(t[0]) == 32: cur['rows'].append(t[0])
+    return out
+
+
+def with_level1(text, rows, legend=''):
+    block = 'level 1\nmap\n' + legend + ''.join('  ' + r + '\n' for r in rows)
+    return block + text[text.index('\nlevel 2 ') + 1:]
+
+
+def main():
+    maptext = levels.tomap(TEXT, list(range(1, 128)))
+    py_all = levels.encode(maptext)
+    maps = [{'rows': r['rows'], 'legend': r['legend'], 'spare': r['spare']} for r in level_maps(maptext)]
+    assert len(maps) == 127
+
+    base = ['#' * 32] + ['#' + '.' * 31 for _ in range(31)]
+    base[2] = '#.@' + '.' * 29
+    broken = {
+        'no player start': [r.replace('@', '.') for r in base],
+        'two player starts': base[:3] + ['#.@' + '.' * 29] + base[4:],
+        'top row not wall': ['.' + '#' * 31] + base[1:],
+        'unknown character': base[:5] + ['#?' + '.' * 30] + base[6:],
+        '31 rows': base[:31],
+        'too many walls': base[:2] + [('#' + ''.join('#' if (x * x * 31 + y * 17 + x * y * 7) % 3 == 0 else '.'
+                                                    for x in range(1, 32))) if y != 2 else base[2] for y in range(2, 32)],
+    }
+    for name, rows in broken.items():
+        maps.append({'rows': rows, 'legend': {}, 'spare': [0, 0]})
+    garbage = re.sub(r'^left-wall yes$', 'left-wall maybe', TEXT, count=1, flags=re.M)
+    job = {'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
+
+    with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(DRIVER)
+    run = subprocess.run(['node', f.name, os.path.join(HERE, 'levels.js')], input=json.dumps(job),
+                         capture_output=True, text=True)
+    os.unlink(f.name)
+    if run.returncode:
+        check('node ran levels.js: ' + run.stderr.strip().splitlines()[-1] if run.stderr.strip() else 'node failed', False)
+        return
+    js = json.loads(run.stdout)
+
+    diff = [n for n in range(1, 128) if js['maps'][n - 1].get('rec') != py_all[(n - 1) * 512:n * 512].hex()]
+    check(f'127 drawn levels compile to identical records (differ: {diff})', not diff)
+    for (name, rows), got in zip(broken.items(), js['maps'][127:]):
+        want = py_error(with_level1(TEXT, rows))
+        check(f'broken map "{name}": same error ({got.get("error")!r} / {want and strip(want)!r})',
+              want is not None and got.get('error') == strip(want))
+    diff = [n for n in range(1, 128) if js['blocks'][n - 1] != levels.map_block(py_all[(n - 1) * 512:n * 512])]
+    check(f'mapBlock writes the same text as map_block (differ: {diff})', not diff)
+    for name, text, got in (('command form', TEXT, js['parsed'][0]), ('map form', maptext, js['parsed'][1])):
+        want = levels.encode(text)
+        check(f'parseLevels reads levels.txt in {name} as encode does',
+              got == [want[i * 512:(i + 1) * 512].hex() for i in range(127)])
+    check(f'parseLevels refuses a broken file with the same message ({js["parsed"][2]!r})',
+          js['parsed'][2] == 'ERROR ' + py_error(garbage))
+    new = js['replaced']
+    check('replaceLevel keeps every record but level 1 and level 1 draws the same',
+          levels.encode(new)[512:] == levels.encode(TEXT)[512:]
+          and levels.final_state(levels.encode(new)[:512])[0] == levels.final_state(levels.encode(TEXT)[:512])[0])
+    a, b = TEXT.split('\n'), new.split('\n')
+    i2a, i2b = a.index(next(l for l in a if l.startswith('level 2 '))), b.index(next(l for l in b if l.startswith('level 2 ')))
+    check('replaceLevel leaves the lines after level 1 unchanged', a[i2a:] == b[i2b:] and a[i2a - 1] == b[i2b - 1] == '')
+
+
+if __name__ == '__main__':
+    main()
+    print(f'{len(fails)} failed' if fails else 'all passed')
+    sys.exit(1 if fails else 0)
