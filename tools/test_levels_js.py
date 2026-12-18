@@ -27,6 +27,7 @@ try { L.parseLevels(broken); out.strict = 'no error'; } catch (e) { out.strict =
 out.endings = job.endings.map(t => { try { const l = L.parseLevels(t), lv = l[126];
   return [l.map(x => hex(x.rec)).join(''), L.replaceLevel(t, 127, L.mapBlock(lv.rec), lv.spare), L.replaceLevel(t, 1, L.mapBlock(l[0].rec), l[0].spare)]; }
   catch (e) { return 'ERROR ' + e.message; } });
+try { out.oldNames = L.parseLevels(job.oldNames).map(x => hex(x.rec)).join(''); } catch (e) { out.oldNames = 'ERROR ' + e.message; }
 out.spares = job.spares.map(t => { try { L.parseLevels(t); return 'no error'; } catch (e) { return 'ERROR ' + e.message; } });
 try { L.mapBlock(Uint8Array.from(Buffer.from(job.manyKinds, 'hex'))); out.manyKinds = 'no error'; } catch (e) { out.manyKinds = 'ERROR ' + e.message; }
 process.stdout.write(JSON.stringify(out));
@@ -99,7 +100,9 @@ def main():
     endings = [TEXT, TEXT.replace('\n', '\r\n'), TEXT.replace('\n', '\r')]
     spares = [re.sub(r'^spare \$00 \$06$', bad, TEXT, count=1, flags=re.M) for bad in ('spare $ZZ $06', 'spare', 'spare $80 $06', 'spare $00')]
     import test_levels_maps
-    job = {'endings': endings, 'spares': spares, 'manyKinds': test_levels_maps.many_kinds_record().hex(), 'noStart': broken['no player start'], 'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
+    old_names = re.sub(r' (door2|door4|trap5|trap6)$', lambda m: ' ' + {'door2': 'conn2', 'door4': 'conn4', 'trap5': 'door5', 'trap6': 'door6'}[m.group(1)],
+                       TEXT, flags=re.M)
+    job = {'oldNames': old_names, 'endings': endings, 'spares': spares, 'manyKinds': test_levels_maps.many_kinds_record().hex(), 'noStart': broken['no player start'], 'maps': maps, 'recs': [py_all[i * 512:(i + 1) * 512].hex() for i in range(127)], 'files': [TEXT, maptext, garbage]}
 
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f: f.write(DRIVER)
     node = shutil.which('node') or next((p for p in ('/opt/homebrew/bin/node', '/usr/local/bin/node') if os.path.exists(p)), None)
@@ -150,6 +153,8 @@ def main():
     for t, got in zip(spares, js['spares']):
         want = py_error(t)
         check(f'bad spare line refused as the build does ({got!r} / {want!r})', want is not None and got == 'ERROR ' + want)
+    check('the old pen names (conn2 conn4 door5 door6) are still read', old_names != TEXT and js['oldNames'] == levels.encode(TEXT).hex()
+          and levels.encode(old_names) == levels.encode(TEXT))
     check(f'mapBlock refuses too many kinds of objects ({js["manyKinds"]!r})',
           js['manyKinds'] == 'ERROR too many kinds of objects for the legend')
     a, b = TEXT.split('\n'), new.split('\n')

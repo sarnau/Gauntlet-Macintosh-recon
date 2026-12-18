@@ -7,8 +7,8 @@ import ghidra.program.model.listing.*;
 public class NameFindings extends GhidraScript {
   String[][] N = {
     {"9180c","LoadLevel"},{"904e8","DecodeWallStream"},{"90076","WallStream_Step"},{"902da","WallStream_Goto"},
-    {"90ef4","DecodeObjectStream"},{"907d0","PlaceObjectCode"},{"910a4","AutoTileWallsDoors"},{"91284","AutoTileConnectors"},
-    {"9103c","IsWallOrDoorCell"},{"9122c","IsConnectorCell"},{"90014","GetLevelByte"},{"91508","MirrorMapA"},{"9168a","MirrorMapB"},
+    {"90ef4","DecodeObjectStream"},{"907d0","PlaceObjectCode"},{"910a4","AutoTileWalls"},{"91284","AutoTileDoors"},
+    {"9103c","IsWallCell"},{"9122c","IsDoorCell"},{"90014","GetLevelByte"},{"91508","MirrorMapA"},{"9168a","MirrorMapB"},
     {"91c42","PickNextLevel"},{"b1358","PickupItem"},{"b1252","PoisonRemovePower"},{"8125e","DamagePlayer"},{"8199c","PlaySound"},
     {"800bc","PlaceCollisionObject"},{"818e6","SpawnMonster"},{"b0b12","UseMagicPotion"},{"c03d2","MoveShots"},{"c1464","GameLoop"},
     {"2267a","SelectFloorSet"},{"227fc","SelectWallSet"},{"20004","InitGlobalsAndTileTable"},{"1229a","Main"},

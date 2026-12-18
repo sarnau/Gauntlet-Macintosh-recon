@@ -4,7 +4,8 @@
 (function (root) {
 'use strict';
 
-const PENS = ['none', 'exit', 'conn2', 'none3', 'conn4', 'door5', 'door6', 'wall'];
+const PENS = ['none', 'exit', 'door2', 'none3', 'door4', 'trap5', 'trap6', 'wall'];
+const OLDPENS = {conn2: 2, conn4: 4, door5: 5, door6: 6};   // names before 2026-12-19, still read
 const DIRS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 const DXY = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
 const PENCH = {1: 'E', 2: '%', 4: '=', 5: 'D', 6: 'D', 7: '#'};
@@ -335,8 +336,8 @@ function parseLevels(text, opts) {
       if (k === 'objects' && t.length === 3 && t[1] === 'end') cur.objEnd = int(t[2], fail);
     } else if (sect === 'walls' && k === 'goto') {
       const x = int(t[1], fail), y = int(t[2], fail), pen = t[3];
-      if (!(0 <= x && x < 32 && 0 <= y && y < 32) || !PENS.includes(pen)) fail('goto x y pen: x, y 0..31, pen ' + PENS.join(' '));
-      cur.walls.push(['goto', x, y, PENS.indexOf(pen)]);
+      if (!(0 <= x && x < 32 && 0 <= y && y < 32) || !(PENS.includes(pen) || pen in OLDPENS)) fail('goto x y pen: x, y 0..31, pen ' + PENS.join(' '));
+      cur.walls.push(['goto', x, y, PENS.includes(pen) ? PENS.indexOf(pen) : OLDPENS[pen]]);
     } else if (sect === 'walls' && k === 'step') {
       if (!DIRS.includes(t[1]) || !(1 <= int(t[2], fail) && int(t[2], fail) <= 32)) fail('step dir cells: dir ' + DIRS.join(' ') + ', cells 1..32');
       cur.walls.push(['step', DIRS.indexOf(t[1]), int(t[2], fail)]);

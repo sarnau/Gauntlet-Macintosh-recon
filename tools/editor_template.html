@@ -227,8 +227,8 @@ for (const im of [...IMG.bw, ...IMG.color]) im.onload = () => { draw(); drawPale
 
 // ---- palette
 const BRUSHES = [
-  ['Floor (erase)', null], ['Wall', ['wall', 7]], ['Door', ['wall', 5]], ['Exit, drawn as wall', ['wall', 1]],
-  ['Connector', ['wall', 2]], ['Connector, other kind', ['wall', 4]],
+  ['Floor (erase)', null], ['Wall', ['wall', 7]], ['Door (a key opens it)', ['wall', 2]], ['Door, a lone piece lies across', ['wall', 4]],
+  ['Trap wall (a trap tile removes it)', ['wall', 5]], ['Exit, drawn as wall', ['wall', 1]],
   ['Treasure', ['obj', 19]], ['Food', ['obj', 20]], ['Food (second kind)', ['obj', 21]], ['Magic potion', ['obj', 22]],
   ['Magic potion (second kind)', ['obj', 23]], ['Amulet', ['obj', 24]], ['Key', ['obj', 31]], ['Trap', ['obj', 47]],
   ['Transporter', ['obj', 48]], ['Breakable wall', ['obj', 51]], ['Exit', ['obj', 54]], ['Exit to level 4', ['obj', 55]],
@@ -319,7 +319,7 @@ $('map').addEventListener('pointerup', () => {
 });
 function describe(v) {
   if (!v) return 'floor';
-  if (v[0] === 'wall') return {7: 'wall', 5: 'door', 1: 'exit (wall pen)', 2: 'connector', 4: 'connector, other kind'}[v[1]];
+  if (v[0] === 'wall') return {7: 'wall', 5: 'trap wall: a trap tile removes it', 1: 'exit (wall pen)', 2: 'door: a key opens it', 4: 'door: a key opens it'}[v[1]];
   return Levels.objname(v[1]);
 }
 

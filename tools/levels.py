@@ -22,7 +22,8 @@ the encoder decodes what it wrote and refuses a level whose bytes the game would
 """
 import re, sys
 
-PENS = ['none', 'exit', 'conn2', 'none3', 'conn4', 'door5', 'door6', 'wall']
+PENS = ['none', 'exit', 'door2', 'none3', 'door4', 'trap5', 'trap6', 'wall']
+OLDPENS = {'conn2': 2, 'conn4': 4, 'door5': 5, 'door6': 6}   # names before 2026-12-19, still read
 DIRS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']      # step byte bits 5-7, via the StuffHex table 1,9,8,C,4,6,2,3
 DXY = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]
 PENCH = {1: 'E', 2: '%', 4: '=', 5: 'D', 6: 'D', 7: '#'}
@@ -347,8 +348,9 @@ def encode(text):
             if k == 'objects' and len(t) == 3 and t[1] == 'end': cur['end'] = int(t[2])
         elif sect == 'walls' and k == 'goto':
             x, y, pen = int(t[1]), int(t[2]), t[3]
-            if not (0 <= x < 32 and 0 <= y < 32) or pen not in PENS: fail('goto x y pen: x, y 0..31, pen ' + ' '.join(PENS))
-            cur['walls'].append(('goto', x, y, PENS.index(pen)))
+            if not (0 <= x < 32 and 0 <= y < 32) or (pen not in PENS and pen not in OLDPENS):
+                fail('goto x y pen: x, y 0..31, pen ' + ' '.join(PENS))
+            cur['walls'].append(('goto', x, y, PENS.index(pen) if pen in PENS else OLDPENS[pen]))
         elif sect == 'walls' and k == 'step':
             if t[1] not in DIRS or not 1 <= int(t[2]) <= 32: fail('step dir cells: dir ' + ' '.join(DIRS) + ', cells 1..32')
             cur['walls'].append(('step', DIRS.index(t[1]), int(t[2])))
@@ -407,8 +409,11 @@ HEADER = """\
 ; left-wall yes|no   draw the left border wall (the top row is always wall)
 ; spare $xx $yy      bits 0-6 of header bytes 1 and 2; the game never reads them
 ; walls              turtle graphics on the 32x32 map, x = column, y = row, starting at 0,0 with pen none
-;   goto x y pen     move to x,y and draw it; pen: none exit conn2 none3 conn4 door5 door6 wall
-;                    (exit = cell 57, conn2/conn4 = connector cells 12/16, door5/door6 = door, wall = wall)
+;   goto x y pen     move to x,y and draw it; pen: none exit door2 none3 door4 trap5 trap6 wall
+;                    (exit = cell 57; door2/door4 = cells 12/16, a door that a key opens; the two differ only for
+;                    a lone piece, which stays upright (12) or lies across (16); trap5/trap6 = a trap
+;                    wall, drawn as wall, that a trap tile removes; wall = wall. The older names conn2 conn4
+;                    door5 door6 are still read.)
 ;   step dir n       move n cells (1-32) in dir n ne e se s sw w nw, drawing each with the pen
 ; objects            row by row from 0,0; each put first clears the cell, so objects knock out walls
 ;   put code [*n]    place code on n cells (n 1-20)
@@ -423,13 +428,13 @@ HEADER = """\
 ; map                a level drawn instead of commands (`levels.py tomap levels.txt N` converts level N);
 ;                    the encoder writes commands that the game reads back as exactly this map
 ;   legend c code    character c stands for object code (one line each; the fixed ones need none)
-;   32 rows of 32    . floor  # wall  D door  E exit (wall pen)  % = connectors
+;   32 rows of 32    . floor  # wall  % = door (a key opens it)  D trap wall  E exit (wall pen)
 ;                    T treasure  F f food  P p potion  A amulet  K key  @ start (exactly once)
 ;                    X exit  4 exit to 4  8 exit to 8  ^ trap  < transporter  ( breakable wall  Z Death
 ;                    The top row must be wall; a left column of wall becomes the left border.
 ;                    A level in map form gets new commands, so `Level Data` no longer matches the disk.
 ;
-; grid: # wall, D door, E exit, % = connectors, T treasure, F f food, P potion, A amulet, K key, G generator,
+; grid: # wall, % = door, D trap wall, E exit, T treasure, F f food, P potion, A amulet, K key, G generator,
 ;       m monster, Z Death, @ start, X 4 8 exits, ^ trap, < transporter, ( breakable wall, ? not handled
 ; Level 31: LoadLevel clears cell 18,2 after the walls (a fix in the code, not in the data)."""
 

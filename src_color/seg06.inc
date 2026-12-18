@@ -722,7 +722,7 @@ begin
   if not ReadSaveBlock(2, @g_P1InvisTimer) then exit;
   if not ReadSaveBlock(2, @g_P2InvisTimer) then exit;
   if not ReadSaveBlock(2, @gIdleTimer) then exit;
-  if not ReadSaveBlock(1, @gConnectorsGone) then exit;
+  if not ReadSaveBlock(1, @gDoorsOpened) then exit;
   if not ReadSaveBlock(1, @gHiddenPotion) then exit;
   err := FSClose(refNum);
   if not err in [0] then begin SysBeep(1); exit; end;
@@ -840,7 +840,7 @@ begin
   if not WriteSaveBlock(2, @g_P1InvisTimer) then exit;
   if not WriteSaveBlock(2, @g_P2InvisTimer) then exit;
   if not WriteSaveBlock(2, @gIdleTimer) then exit;
-  if not WriteSaveBlock(1, @gConnectorsGone) then exit;
+  if not WriteSaveBlock(1, @gDoorsOpened) then exit;
   if not WriteSaveBlock(1, @gHiddenPotion) then exit;
   err := FSClose(refNum);
   err := SetVol(nil, gVRefNum);

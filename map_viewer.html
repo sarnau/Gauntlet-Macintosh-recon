@@ -138,7 +138,8 @@ const CAT = [
 ];
 function gen(m){return s=>`Generator, strength ${s}: while on screen, has a 1 in 12 chance a frame to spawn strength-${s} ${m} next to it. Shots and melee knock it down a level at a time.`}
 const CELLCAT = [
-  ['door','Doors',v=>v>=41&&v<=56],
+  ['door','Doors',v=>v>=11&&v<=21],
+  ['twall','Trap walls',v=>v>=41&&v<=56],
   ['exit','Exits',v=>v>=57&&v<=59],
   ['bwall','Breakable walls',v=>v===40],
   ['tele','Transporters',v=>v>=60&&v<=62],
@@ -146,14 +147,14 @@ const CELLCAT = [
 ];
 function cellText(v){
   if(v>=22&&v<=37) return 'Wall.';
-  if(v>=41&&v<=56) return 'Door: opens with a key.';
+  if(v>=41&&v<=56) return 'Trap wall: looks like a wall; stepping on a trap tile removes it.';
   if(v===57) return 'Exit: the next level number becomes this one + 1 (from level 8 on, that number is looked up in the shuffled order).';
   if(v===58) return 'Exit to level 4: sets the next level number to 4 instead of this one + 1.';
   if(v===59) return 'Exit to level 8: sets the next level number to 8, skipping ahead.';
   if(v===40) return 'Breakable wall.';
   if(v>=60&&v<=62) return 'Transporter: step on it and you reappear beside the nearest other transporter within the 15 × 15 cells on screen.';
-  if(v>=8&&v<=10) return 'Trap tile: stepping on one turns every trap tile into floor and opens every door in the level.';
-  if(v>=11&&v<=20) return 'Connector piece (pen 2/4 in the wall stream).';
+  if(v>=8&&v<=10) return 'Trap tile: stepping on one turns every trap tile into floor and removes every trap wall in the level.';
+  if(v>=11&&v<=21) return 'Door: a key opens it, together with every door piece joined to it. If the level stalls, the idle timer opens all doors.';
   return 'Floor.';
 }
 const strength = (c,cat) => cat.startsWith('g') && c>=32&&c<=46 ? (c-32)%3+1 : c>=64&&c<104 ? (c&7)+1 : 0;
@@ -176,7 +177,7 @@ function autotile(raw){
     if(isw(g[at(r-1,c)])){ g[i]+=1; g[at(r-1,c)]+=4; }   // 1 up, 4 down
     if(isw(g[at(r,c-1)])){ g[i]+=2; g[at(r,c-1)]+=8; }   // 2 left, 8 right
   }
-  // floor shadows ($815D6): 1 wall left, 2 wall down-left, 4 wall below (walls and doors 22..56)
+  // floor shadows ($815D6): 1 wall left, 2 wall down-left, 4 wall below (walls and trap walls 22..56)
   const isd = v => v>=22&&v<=56;
   for(let r=0;r<32;r++) for(let c=0;c<32;c++){
     const i = at(r,c); if(g[i]>7) continue;
@@ -262,7 +263,7 @@ function iconFor(cat){
     const code = {treasure:19,food:20,potion:22,amulet:24,key:31,gghost:32,ggrunt:35,gdemon:38,globber:41,gsorc:44,ghost:64,grunt:72,demon:80,lobber:88,sorc:96,death:104,start:63}[cat];
     x.drawImage(sprites, sprIndex(code)*32, 0, 32, 32, 0, 0, 32, 32);
   } else {
-    const v = {door:46,exit:57,bwall:40}[cat], [tx,ty] = tileXY(v, cur);
+    const v = {door:16,twall:46,exit:57,bwall:40}[cat], [tx,ty] = tileXY(v, cur);
     x.drawImage(tiles, tx*24, ty*24, 24, 24, 4, 4, 24, 24);
   }
   return cv;
@@ -345,12 +346,12 @@ function describe(r, c, px, py){
   let t = `Row ${r+1}, column ${c+1}: `;
   if(o && o.cat){ const k = CAT.find(k=>k[0]===o.cat); return [t, k[1], k[3](strength(o.code,o.cat)), o.cat]; }
   if(o) return [t, 'Unused object code '+o.code, 'The game ignores it and leaves floor here.'];
-  const kind = v>=41&&v<=56 ? 'door' : v>=57&&v<=59 ? 'exit' : v>=60&&v<=62 ? 'tele' : v>=8&&v<=10 ? 'trap' : null;
+  const kind = v>=11&&v<=21 ? 'door' : v>=41&&v<=56 ? 'twall' : v>=57&&v<=59 ? 'exit' : v>=60&&v<=62 ? 'tele' : v>=8&&v<=10 ? 'trap' : null;
   return [t, '', cellText(v), kind];
 }
 // Traced: CODE 2 loads each GSND by name into a numbered slot, and these are the slots the game's PlaySound calls use
 // (exit 1, ghost hit 4, door 6, key 7, chest 8, food 9, lobber throw 10, Death touch 11, transporter 13, welcome 24)
-const SND = {treasure:'Chest', food:'Food', key:'key', door:'Door', trap:'Door', exit:'Exit', tele:'Transporter', ghost:'Ghost', lobber:'Lobber', death:'Death', start:'Welcome'};
+const SND = {treasure:'Chest', food:'Food', key:'key', door:'Door', twall:'Door', trap:'Door', exit:'Exit', tele:'Transporter', ghost:'Ghost', lobber:'Lobber', death:'Death', start:'Welcome'};
 let audio = null;
 function showInfo(r,c,px,py){
   const [a,b,d,kind] = describe(r,c,px,py), el = $('info'); el.textContent = a;

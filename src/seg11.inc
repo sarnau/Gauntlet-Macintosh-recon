@@ -7,7 +7,7 @@
 { forward declarations: they fix the jump-table order of this segment (do not reorder) }
 procedure MovePlayers; forward;   { JT[169] }
 procedure MagicBlast(player: integer; magic: integer); forward;   { JT[170] }
-procedure IdleRemoveConnectors; forward;   { JT[171] }
+procedure IdleOpenDoors; forward;   { JT[171] }
 procedure IdleWallsToExits; forward;   { JT[172] }
 
 { $0004 JT[173] 12 bytes, frame 0 }
@@ -48,9 +48,8 @@ begin
 end;
 
 { $0260 JT[171] 268 bytes, frame 36 }
-{ Idle timer at 192: open every door (cells 11..21, which other names here call connector
-  pieces; collision 250) and take away every loose key (collision 7). }
-procedure IdleRemoveConnectors;
+{ Idle timer at 192: open every door (cells 11..21, collision 250) and take away every loose key (collision 7). }
+procedure IdleOpenDoors;
 var row, col: integer;
 begin
   PlaySound(6);
@@ -63,7 +62,7 @@ begin
 end;
 
 { $036C JT[172] 226 bytes, frame 36 }
-{ Idle timer at 0: every wall and door cell (22..56) becomes an exit. }
+{ Idle timer at 0: every wall and trap wall cell (22..56) becomes an exit. }
 procedure IdleWallsToExits;
 var row, col: integer;
 begin
@@ -81,7 +80,7 @@ end;
 { A player stepped on a trap tile: every trap tile (8..10) becomes floor and every trap
   wall (41..56, drawn as walls, collision 253) goes; the masks of the neighbouring trap
   walls lose the link to the removed one. }
-procedure TrapOpensDoors;
+procedure TrapRemovesWalls;
 var row, col, mask: integer;
 begin
   PlaySound(6);
@@ -436,7 +435,7 @@ begin
         PlaceCollisionObject(x, y, player + 253);
         PlaySound(1);
       end;
-    8..10: TrapOpensDoors;
+    8..10: TrapRemovesWalls;
     60..62: UseTransporter(ux, uy, player);
   end;
 end;

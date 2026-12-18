@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render Gauntlet (Mac) Level Data records with the B&W tiles, following CODE 9 as read in Ghidra:
   wall bytecode (seg9_004e8/00076/002da), objects (seg9_00ef4/007d0),
-  wall/door auto-tiling (seg9_010a4), 11..21 connector auto-tiling (seg9_01284),
+  wall/trap-wall auto-tiling (seg9_010a4), 11..21 door auto-tiling (seg9_01284),
   cell->tile pointer table (seg2_00004 @0x20180..0x20232).
 Usage: render_levels.py [record ...]   (default: all 127) -> images/levels/level_NNN.png"""
 import os, sys, numpy as np
@@ -75,7 +75,7 @@ def decode(rec, raw=False):
         for r in range(1, 32): g[r][0] = 22
     objs = [o for o in objs if not (o[0] == 0 or (left and o[1] == 0)) or 64 <= o[2] <= 104]
     if raw: return g, objs
-    # wall/door auto-tiling (AutoTileWallsDoors $910A4): 1=up 2=left 4=down 8=right
+    # wall/door auto-tiling (AutoTileWalls $910A4): 1=up 2=left 4=down 8=right
     isw = lambda v: 22 <= v <= 37 or 41 <= v <= 56
     for rr in range(32):
         for c2 in range(32):
@@ -89,7 +89,7 @@ def decode(rec, raw=False):
         for c2 in range(32):
             if 0 <= g[rr][c2] <= 7:
                 g[rr][c2] = isd(g[rr][(c2 - 1) % 32]) + 2 * isd(g[(rr + 1) % 32][(c2 - 1) % 32]) + 4 * isd(g[(rr + 1) % 32][c2])
-    # 11..21 connectors (seg9_01284)
+    # 11..21 doors (seg9_01284)
     isc = lambda v: 11 <= v <= 21
     M = {1: 12, 4: 12, 5: 12, 2: 16, 8: 16, 10: 16, 3: 11, 6: 13, 7: 14, 9: 15, 11: 17, 12: 18, 13: 19, 14: 20}
     snap = [row[:] for row in g]

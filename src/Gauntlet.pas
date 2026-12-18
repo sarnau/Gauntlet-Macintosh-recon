@@ -108,7 +108,7 @@ var
   g_P1InvisTimer: integer;  { A5-23818: w13, a2 }
   g_P2InvisTimer: integer;  { A5-23820: w16, a2 }
   gIdleTimer: integer;  { A5-23822: w18, a2 }
-  gConnectorsGone: SignedByte;  { A5-23823: b4, a2 }
+  gDoorsOpened: SignedByte;  { A5-23823: b4, a2 }
   gHiddenPotion: SignedByte;  { A5-23824: b10, a2 }
   g_OnScreenMonsterCount: integer;  { A5-23826: w6 }
   gTwoPlayers: SignedByte;  { A5-23827: b17 }

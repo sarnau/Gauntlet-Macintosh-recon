@@ -4,7 +4,7 @@
 {$S Seg09}
 {$D-}
 { Level loading: decodes a 'Level Data' record into gMap/gCollision/monsters, mirrors it,
-  auto-tiles walls, doors and connectors, and places the players.
+  auto-tiles walls, trap walls and doors, and places the players.
   Needs the global changes listed in docs/notes/seg09.md (requests to coordinator). }
 
 { forward declarations: they fix the jump-table order of this segment (do not reorder) }
@@ -33,7 +33,7 @@ end;
 { $04E4 JT[150] 642 bytes, frame 280 }
 { Walls: a turtle-graphics byte stream from byte 4 to len+4 of the level record. }
 { A goto pair is x or pen shl 5, y or pen shl 5; a step is dir shl 5 or (cells - 1), dir 0..7 = n ne e
-  se s sw w nw, pen 0 none, 1 exit, 2/4 connectors, 5/6 doors, 7 wall.  Pair or step is decided by a
+  se s sw w nw, pen 0 none, 1 exit, 2/4 doors, 5/6 trap walls, 7 wall.  Pair or step is decided by a
   look-ahead on the top 3 bits: with 1 byte left a step; with 2 a pair if both match; with 3 a pair if
   the first two match and the third differs; otherwise a pair if all four match, or if the first two
   match and the third differs.  Lines wrap at the map edges (and 31). }
@@ -246,25 +246,25 @@ begin
 end;
 
 { $10A0 JT[157] 392 bytes, frame 36 }
-{ Adds a neighbour mask to every wall (22) and door (41) cell: 1 = up, 2 = left, 4 = down, 8 = right. }
-procedure AutoTileWallsDoors;
+{ Adds a neighbour mask to every wall (22) and trap wall (41) cell: 1 = up, 2 = left, 4 = down, 8 = right. }
+procedure AutoTileWalls;
 var x, y: integer;
 
   { $1038 JT[158] 104 bytes, frame 32 }
-  { Is the map cell (x, y), wrapped to 0..31, a wall (22..37) or door (41..56) piece? }
-  function IsWallOrDoorCell(x, y: integer): boolean;
+  { Is the map cell (x, y), wrapped to 0..31, a wall (22..37) or trap wall (41..56) piece? }
+  function IsWallCell(x, y: integer): boolean;
   begin
-    IsWallOrDoorCell := gMap[x and 31, y and 31] in [22..37, 41..56];
+    IsWallCell := gMap[x and 31, y and 31] in [22..37, 41..56];
   end;
 begin
   for x := 0 to 31 do
     for y := 0 to 31 do
       if gMap[x, y] in [22..37, 41..56] then begin
-        if IsWallOrDoorCell(x, y - 1) then begin
+        if IsWallCell(x, y - 1) then begin
           gMap[x, y] := gMap[x, y] + 1;
           gMap[x, (y - 1) and 31] := gMap[x, (y - 1) and 31] + 4;
         end;
-        if IsWallOrDoorCell(x - 1, y) then begin
+        if IsWallCell(x - 1, y) then begin
           gMap[x, y] := gMap[x, y] + 2;
           gMap[(x - 1) and 31, y] := gMap[(x - 1) and 31, y] + 8;
         end;
@@ -272,24 +272,24 @@ begin
 end;
 
 { $1280 JT[159] 644 bytes, frame 38 }
-{ Turns connector cells 11-21 into straight, corner and T pieces 11-20. }
-procedure AutoTileConnectors;
+{ Turns door cells 11-21 into straight, corner and T pieces 11-20. }
+procedure AutoTileDoors;
 var x, y, mask: integer;
 
   { $1228 JT[160] 88 bytes, frame 32 }
-  { Is the map cell (x, y), wrapped to 0..31, a connector piece (11..21)? }
-  function IsConnectorCell(x, y: integer): boolean;
+  { Is the map cell (x, y), wrapped to 0..31, a door piece (11..21)? }
+  function IsDoorCell(x, y: integer): boolean;
   begin
-    IsConnectorCell := gMap[x and 31, y and 31] in [11..21];
+    IsDoorCell := gMap[x and 31, y and 31] in [11..21];
   end;
 begin
   for x := 0 to 31 do
     for y := 0 to 31 do
       if gMap[x, y] in [11..21] then begin
-        if IsConnectorCell(x, y - 1) then mask := 1 else mask := 0;
-        if IsConnectorCell(x - 1, y) then mask := mask + 2;
-        if IsConnectorCell(x, y + 1) then mask := mask + 4;
-        if IsConnectorCell(x + 1, y) then mask := mask + 8;
+        if IsDoorCell(x, y - 1) then mask := 1 else mask := 0;
+        if IsDoorCell(x - 1, y) then mask := mask + 2;
+        if IsDoorCell(x, y + 1) then mask := mask + 4;
+        if IsDoorCell(x + 1, y) then mask := mask + 8;
         case mask of
           1, 4, 5: gMap[x, y] := 12;
           2, 8, 10: gMap[x, y] := 16;
@@ -422,11 +422,11 @@ begin
       PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 9);
     end;
   end;
-  AutoTileWallsDoors;
+  AutoTileWalls;
   for sx := 0 to 31 do
     for sy := 0 to 31 do
       if gMap[sx, sy] in [0..7] then SetFloorShadow(sx, sy);
-  AutoTileConnectors;
+  AutoTileDoors;
   err := FSClose(refNum);
 end;
 

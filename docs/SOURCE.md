@@ -187,7 +187,7 @@ copy of the playfield. Each pass of the frame loop of `GameLoop` does this:
    itself cycles through its three frames and is redrawn with `DRAWBLOC`. Then the 16 shots are drawn, and `SHOWPOIN` draws the pointer.
 6. **Clocks:** the treasure-room clock counts down once a second (HeartBeat, slot 15) and ends the
    room at 0; outside the treasure room the idle timer counts down from 384 and at 192 opens
-   every door and removes the loose keys (`IdleRemoveConnectors`), at 0 turns walls into exits (`IdleWallsToExits`).
+   every door and removes the loose keys (`IdleOpenDoors`), at 0 turns walls into exits (`IdleWallsToExits`).
    Monster hits and shots that hit reset it. The invisibility timers count down.
 7. **`DRAWSCOR`** draws the score panel into the buffer, the loop waits for the end of the 6 ticks,
    **`REQUESTS`** copies the whole 512×342 buffer to the window (`COPYTOSC`: one `BlockMove` of
@@ -230,10 +230,10 @@ tiles 8–10, door pieces 11–21), 22–40 from its wall set (40 the breakable 
 wall graphics again for trap walls, 57–62 further tiles of `MazeMaps` (57 the exit,
 58 and 59 the exits to levels 4 and 8, 60–62 the animated transporter). `g_TilePtrByCell[n]` is the address of tile n's bitmap.
 
-**Doors and "connectors".** The cells 11–21 are the doors that a key opens (`OpenDoorWithKey`
-clears the whole connected door). Several names in the source call them *connectors*
-(`AutoTileConnectors`, `IdleRemoveConnectors`, `gConnectorsGone`), and `TrapOpensDoors` removes
-the trap walls 41–56; this guide calls them doors and trap walls, and keeps the code's names. **`gCollision[x, y]`** (96×96 bytes, one per unit) holds what
+**Doors and trap walls.** The cells 11–21 are the doors that a key opens (`OpenDoorWithKey`
+clears the whole connected door; `AutoTileDoors`, `IdleOpenDoors`, `gDoorsOpened`). The cells 41–56
+are trap walls: drawn as walls, removed by `TrapRemovesWalls` when a player steps on a trap tile.
+(Earlier versions of this source called the doors *connectors* and the trap walls *doors*.) **`gCollision[x, y]`** (96×96 bytes, one per unit) holds what
 occupies each unit; an actor or object fills the 3×3 units of its cell:
 
 | Id | Occupant |
@@ -279,8 +279,8 @@ offsets and adds its colour ports; see section 6.1.
 
 | Global | A5 | Type | Purpose | Assigned by | Read by |
 |---|---:|---|---|---|---|
-| `gMap` | -1474 | `array [0..31, 0..31] of SignedByte` | Tile number of every map cell (32×32, wraps). Written by the level loader, by doors, idle-timer changes and animated cells | `LoadGame`, `SetFloorShadow`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream.PlaceObjectCode`, `AutoTileWallsDoors`, `AutoTileConnectors`, `MirrorMapA`, `MirrorMapB`, `LoadLevel`, `OpenDoorWithKey`, `IdleWallsToExits`, `TrapOpensDoors`, `MoveShots`, `GameLoop` | `Scroll`, `ERASESPR`, `DRAWSCRE`, `SaveGame`, `AutoTileWallsDoors.IsWallOrDoorCell`, `AutoTileConnectors.IsConnectorCell`, `UpdateMonsters`, `OpenDoorWithKey.OpenDoorCell`, `IdleRemoveConnectors`, `UseTransporter`, `StepOnSpecialCell` |
-| `gCollision` | -10690 | `packed array [0..95, 0..95] of 0..255` | Occupant of every unit (96×96; ids in section 2). The game logic tests this, never the sprites | `PlaceCollisionWrapped`, `LoadGame`, `PlaceCollisionObject`, `MoveActor`, `MirrorMapA`, `MirrorMapB`, `LoadLevel` | `REFRESHS`, `CollisionSpotFree`, `SnapPlayerToCell`, `PlaceBesidePartner`, `SaveGame`, `IsArea2x2Free`, `MarkPlayerCell`, `ProbeAhead`, `HitGenerator`, `MonsterStepChase`, `MonsterStepFlee`, `UpdateMonsters`, `IdleRemoveConnectors`, `MagicBlast`, `ProbeForTarget`, `PickupItem`, `UseTransporter`, `UpdatePlayer`, `MoveShots`, `GameLoop` |
+| `gMap` | -1474 | `array [0..31, 0..31] of SignedByte` | Tile number of every map cell (32×32, wraps). Written by the level loader, by doors, idle-timer changes and animated cells | `LoadGame`, `SetFloorShadow`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream.PlaceObjectCode`, `AutoTileWalls`, `AutoTileDoors`, `MirrorMapA`, `MirrorMapB`, `LoadLevel`, `OpenDoorWithKey`, `IdleWallsToExits`, `TrapRemovesWalls`, `MoveShots`, `GameLoop` | `Scroll`, `ERASESPR`, `DRAWSCRE`, `SaveGame`, `AutoTileWalls.IsWallCell`, `AutoTileDoors.IsDoorCell`, `UpdateMonsters`, `OpenDoorWithKey.OpenDoorCell`, `IdleOpenDoors`, `UseTransporter`, `StepOnSpecialCell` |
+| `gCollision` | -10690 | `packed array [0..95, 0..95] of 0..255` | Occupant of every unit (96×96; ids in section 2). The game logic tests this, never the sprites | `PlaceCollisionWrapped`, `LoadGame`, `PlaceCollisionObject`, `MoveActor`, `MirrorMapA`, `MirrorMapB`, `LoadLevel` | `REFRESHS`, `CollisionSpotFree`, `SnapPlayerToCell`, `PlaceBesidePartner`, `SaveGame`, `IsArea2x2Free`, `MarkPlayerCell`, `ProbeAhead`, `HitGenerator`, `MonsterStepChase`, `MonsterStepFlee`, `UpdateMonsters`, `IdleOpenDoors`, `MagicBlast`, `ProbeForTarget`, `PickupItem`, `UseTransporter`, `UpdatePlayer`, `MoveShots`, `GameLoop` |
 | `gStartCell` | -21498 | `Point` | Cell of the players' start (object code 63 of the level record), mirrored with the map | `DecodeObjectStream.PlaceObjectCode`, `MirrorMapA`, `MirrorMapB` | `PickNextLevel`, `LoadTreasureRoom` |
 | `gTopWall` | -21503 | `boolean` | The level does not wrap vertically: the view stops at the map edges | `LoadGame`, `LoadLevel` | `SaveGame`, `PickNextLevel`, `LoadTreasureRoom` |
 | `gLeftWall` | -21504 | `boolean` | The level does not wrap horizontally | `LoadGame`, `LoadLevel` | `SaveGame`, `PickNextLevel`, `LoadTreasureRoom`, `ScrollToPlayers` |
@@ -294,7 +294,7 @@ offsets and adds its colour ports; see section 6.1.
 | `gP1Treasure` | -23800 | `integer` | Treasures player 1 picked up in this treasure room (100 points each) | `LoadGame`, `PickupItem`, `GameLoop` | `Tlafter`, `SaveGame` |
 | `gP2Treasure` | -23802 | `integer` | The same for player 2 | `LoadGame`, `PickupItem`, `GameLoop` | `Tlafter`, `SaveGame` |
 | `gIdleTimer` | -23822 | `integer` | Frames until the level opens up: at 192 all doors open and loose keys vanish, at 0 walls become exits; reset to 384 whenever a player hits or is hit (256 when a demon fireball hits a player) | `LoadGame`, `MonsterStepChase`, `UpdateMonsters`, `MagicBlast`, `UpdatePlayer`, `MoveShots`, `GameLoop` | `SaveGame` |
-| `gConnectorsGone` | -23823 | `SignedByte` | 1 once the idle timer has opened the doors (`IdleRemoveConnectors`) | `LoadGame`, `GameLoop` | `SaveGame` |
+| `gDoorsOpened` | -23823 | `SignedByte` | 1 once the idle timer has opened the doors (`IdleOpenDoors`) | `LoadGame`, `GameLoop` | `SaveGame` |
 | `gHiddenPotion` | -23824 | `SignedByte` | Level modifier: a potion is hidden (rolled 1 in 4 at the end of level 8 or later, so first seen on level 9) | `LoadGame`, `GameLoop` | `INTROSCR`, `Tlintro`, `SaveGame`, `LoadLevel` |
 | `gShotsHurt` | -23803 | `SignedByte` | Level modifier: shots hurt the other player | `LoadGame`, `GameLoop` | `INTROSCR`, `Tlintro`, `SaveGame`, `MoveShots` |
 | `gShotsStun` | -23804 | `SignedByte` | Level modifier: shots stun the other player | `LoadGame`, `GameLoop` | `INTROSCR`, `Tlintro`, `SaveGame`, `MoveShots` |
@@ -307,7 +307,7 @@ offsets and adds its colour ports; see section 6.1.
 | `gDirProbes` | -20632 | `array [0..12, 1..3] of DirProbe` | Per direction mask, the three units to test ahead of a 3×3-unit actor | `InitConstTables` | `ProbeAhead`, `MonsterStepChase`, `MonsterStepFlee`, `UpdateMonsters`, `ProbeForTarget`, `UpdatePlayer` |
 | `gNextDir` | -16992 | `array [0..13] of SignedByte` | Next of the eight directions, turning anticlockwise | `InitConstTables` | `PlaceBesidePartner`, `PickNextLevel`, `LoadTreasureRoom`, `UseTransporter`, `UpdatePlayer` |
 | `g_DirRotations` | -17096 | `array [0..12, 0..7] of SignedByte` | [dir, k]: dir turned by k×90° (k = 0..3) | `InitConstTables` | `MonsterStepFlee`, `GameLoop` |
-| `g_CellToPixel` | -20724 | `array [0..43] of integer` | Cell → unit (`i * 3`). Declared 0..43, but `InitConstTables` fills 0..45 and `DRAWSCRE` reads up to 45: entries 44 and 45 are the 4 unreferenced bytes `x509C` below it | `InitConstTables` | `Scroll`, `ERASESPR`, `DRAWSCRE`, `REFRESHS`, `SnapPlayerToCell`, `MarkPlayerCell`, `DamagePlayer`, `SetFloorShadow`, `HitGenerator`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream.PlaceObjectCode`, `LoadLevel`, `PickNextLevel`, `LoadTreasureRoom`, `UpdateMonsters`, `OpenDoorWithKey.OpenDoorCell`, `IdleRemoveConnectors`, `IdleWallsToExits`, `TrapOpensDoors`, `MagicBlast`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `GeneratorSpawn`, `MoveShots`, `GameLoop` |
+| `g_CellToPixel` | -20724 | `array [0..43] of integer` | Cell → unit (`i * 3`). Declared 0..43, but `InitConstTables` fills 0..45 and `DRAWSCRE` reads up to 45: entries 44 and 45 are the 4 unreferenced bytes `x509C` below it | `InitConstTables` | `Scroll`, `ERASESPR`, `DRAWSCRE`, `REFRESHS`, `SnapPlayerToCell`, `MarkPlayerCell`, `DamagePlayer`, `SetFloorShadow`, `HitGenerator`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream.PlaceObjectCode`, `LoadLevel`, `PickNextLevel`, `LoadTreasureRoom`, `UpdateMonsters`, `OpenDoorWithKey.OpenDoorCell`, `IdleOpenDoors`, `IdleWallsToExits`, `TrapRemovesWalls`, `MagicBlast`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `GeneratorSpawn`, `MoveShots`, `GameLoop` |
 | `gPixelToCell` | -20916 | `array [0..95] of integer` | Unit → cell (`i div 3`) | `InitConstTables` | `Scroll`, `ERASESPR`, `DRAWSCRE`, `REFRESHS`, `SnapPlayerToCell`, `MarkPlayerCell`, `HitGenerator`, `UpdateMonsters`, `MagicBlast`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `UpdatePlayer`, `GeneratorSpawn`, `MoveShots`, `GameLoop` |
 | `gColTable` | -21494 | `array [- 96..192] of integer` | Unit → unit mod 96 for −96..192: wraps coordinates | `InitConstTables` | `DRAWBLOC`, `DRAWSPRI`, `Scroll`, `ERASESPR`, `PlaceCollisionWrapped`, `SnapPlayerToCell`, `PlaceBesidePartner`, `PlaceCollisionObject`, `MoveActor`, `MarkPlayerCell`, `IsOnScreen`, `ProbeAhead`, `MirrorMapA`, `MirrorMapB`, `ChooseDirToNearestPlayer`, `MonsterStepChase`, `MonsterStepFlee`, `UpdateMonsters`, `ProbeForTarget`, `ReadControls`, `UseTransporter`, `UpdatePlayer`, `ScrollToPlayers`, `MoveShots` |
 
@@ -343,7 +343,7 @@ offsets and adds its colour ports; see section 6.1.
 
 | Global | A5 | Type | Purpose | Assigned by | Read by |
 |---|---:|---|---|---|---|
-| `g_TilePtrByCell` | -21770 | `array [0..64] of longint` | Address of tile bitmap n (0..62, 72 bytes each); 63 the digit glyphs (`NumberMaps`), 64 the status symbols (`SymbolMaps`) | `InitGlobalsAndTileTable` | `LoadMaps`, `SelectFloorSet`, `SelectWallSet`, `Scroll`, `LOADFLOO`, `LOADWALL`, `ERASESPR`, `DRAWSCRE`, `DRAW2DIG`, `DRAW4DIG`, `DRAW6DIG`, `DRAWITEM`, `SetFloorShadow`, `UpdateMonsters`, `IdleWallsToExits`, `TrapOpensDoors`, `MoveShots`, `GameLoop` |
+| `g_TilePtrByCell` | -21770 | `array [0..64] of longint` | Address of tile bitmap n (0..62, 72 bytes each); 63 the digit glyphs (`NumberMaps`), 64 the status symbols (`SymbolMaps`) | `InitGlobalsAndTileTable` | `LoadMaps`, `SelectFloorSet`, `SelectWallSet`, `Scroll`, `LOADFLOO`, `LOADWALL`, `ERASESPR`, `DRAWSCRE`, `DRAW2DIG`, `DRAW4DIG`, `DRAW6DIG`, `DRAWITEM`, `SetFloorShadow`, `UpdateMonsters`, `IdleWallsToExits`, `TrapRemovesWalls`, `MoveShots`, `GameLoop` |
 | `gHeroPic` | -22498 | `array [1..2] of SpriteSet` | Hero frames of each player [dir, frame] (128 bytes each) | `InitGlobalsAndTileTable` | `LoadPlayerClass`, `REFRESHS`, `GameLoop` |
 | `gHeroShd` | -23226 | `array [1..2] of SpriteSet` | Their masks | `InitGlobalsAndTileTable` | `LoadPlayerClass`, `REFRESHS`, `GameLoop` |
 | `gMonPic` | -14174 | `array [0..6] of SpriteSet` | Monster frames by kind 1..6 [dir, frame] | `InitGlobalsAndTileTable` | `LoadMaps`, `REFRESHS`, `GameLoop` |
@@ -807,7 +807,7 @@ The 5x5 combinations select one copier:
 
 A source offset skips the hidden left bytes or top rows. Rows clipped at the top are written at buffer row 0, and rows clipped at the bottom start at unit row 40 (offset 20480) or 41 (20992).
 
-- *Called by:* `Scroll`, `ERASESPR`, `DRAWSCRE`, `SetFloorShadow`, `UpdateMonsters`, `IdleWallsToExits`, `TrapOpensDoors`, `MoveShots`, `GameLoop`
+- *Called by:* `Scroll`, `ERASESPR`, `DRAWSCRE`, `SetFloorShadow`, `UpdateMonsters`, `IdleWallsToExits`, `TrapRemovesWalls`, `MoveShots`, `GameLoop`
 - *Calls:* `CopyTile3x24`, `CopyTile3x8`, `CopyTile3x16`, `CopyTile1x24`, `CopyTile1x8`, `CopyTile1x16`, `CopyTile2x24`, `CopyTile2x8`, `CopyTile2x16`
 - *Reads:* `gColTable`, `gOffscreen`, `gScroll`
 
@@ -1582,7 +1582,7 @@ File menu "Load Game" (Cmd-L). After closing desk accessories it shows the stand
 | 13915 | 2 | `g_P1InvisTimer` | |
 | 13917 | 2 | `g_P2InvisTimer` | |
 | 13919 | 2 | `gIdleTimer` | |
-| 13921 | 1 | `gConnectorsGone` | |
+| 13921 | 1 | `gDoorsOpened` | |
 | 13922 | 1 | `gHiddenPotion` | |
 
 Not in the file: `gTwoPlayers` (the current menu setting is kept, whatever the saved game had), `gTreasureClock` (the treasure-room countdown), the greeting flags and `gShowPointer`. When a read fails, `ReadSaveBlock` closes the file and `LoadGame` simply returns. The blocks already read stay in memory; nothing is restored.
@@ -1593,7 +1593,7 @@ All error checks are written `if not err in [0]`, which compiles to `(not err) i
 
 - *Called by:* `DoMenuCommand`
 - *Calls:* `CloseDeskAccessories`, `LoadGame.ReadSaveBlock`, `LoadPlayerClass`, `SelectFloorSet`, `SelectWallSet`
-- *Assigns:* `gCollision`, `gConnectorsGone`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1Greet`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2Greet`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gSaveName`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gShowPointer`, `gState`, `gTopWall`, `g_P1InvisTimer`, `g_P2InvisTimer`
+- *Assigns:* `gCollision`, `gDoorsOpened`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1Greet`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2Greet`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gSaveName`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gShowPointer`, `gState`, `gTopWall`, `g_P1InvisTimer`, `g_P2InvisTimer`
 - *Reads:* `gTwoPlayers`
 - *Toolbox and runtime:* `EnableItem`, `FSClose`, `FSOpen`, `GetMHandle`, `SFGetFile`, `SetFPos`, `SysBeep`
 
@@ -1633,7 +1633,7 @@ On every error exit after step 2 the default volume is left on the save disk. As
 - *Called by:* `DoMenuCommand`
 - *Calls:* `DiskFullDialog`, `SaveGame.WriteSaveBlock`
 - *Assigns:* `gSaveName`
-- *Reads:* `gCollision`, `gConnectorsGone`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gTopWall`, `gVRefNum`, `g_P1InvisTimer`, `g_P2InvisTimer`
+- *Reads:* `gCollision`, `gDoorsOpened`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gTopWall`, `gVRefNum`, `g_P1InvisTimer`, `g_P2InvisTimer`
 - *Toolbox and runtime:* `Create`, `FSClose`, `FSDelete`, `FSOpen`, `GetVInfo`, `SFPutFile`, `SetFPos`, `SetVol`, `SysBeep`
 
 #### `SaveGame.WriteSaveBlock`
@@ -1757,7 +1757,7 @@ Returns true when the 3×3-unit collision block whose top-left unit is (x, y) is
 | 11–16 | power potions (the "hidden potion") | `LoadLevel` |
 | 17–31 | generators, three strengths per monster: 17–19 ghost, 20–22 grunt, 23–25 sorcerer, 26–28 lobber, 29–31 demon. Strength is (id−17) mod 3 + 1, so 17/20/23/26/29 are the weakest | codes 32–46. `PlayerDies` uses 19 for "bones" |
 | 32–224 | a monster: the value is its `gMonsters` slot number | `SpawnMonster`, `MoveActor` |
-| 250 | door piece, opened by a key (map cells 11–21; the source's names call them connectors) | wall-stream pens 2 and 4 |
+| 250 | door piece, opened by a key (map cells 11–21) | wall-stream pens 2 and 4 |
 | 251 | special floor: exit, trap tile or transporter (`GameLoop` reads `gMap` to tell which) | pen 1, codes 47, 48, 54–56 |
 | 252 | breakable wall | code 51 |
 | 253 | wall: plain walls (pen 7, tile 22), trap walls that a trap tile removes (pens 5/6, tile 41), and the border | pens 5–7, top and left borders |
@@ -1774,7 +1774,7 @@ Shots are never written into the grid: `LaunchProjectile` only fills a `gShots` 
 
 Writes `id` into all nine units of the 3×3 block at (x, y). Pass id 0 to clear a block. The block's top-left unit (x, y) is used as given, and the +1 and +2 offsets wrap through `gColTable` (modulo 96). Nearly every placement, removal and level-building step in the game goes through it.
 
-- *Called by:* `MarkPlayerCell`, `RemoveObject`, `HitGenerator`, `KillMonster`, `SpawnMonster`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream.PlaceObjectCode`, `LoadLevel`, `PickNextLevel`, `LoadTreasureRoom`, `UpdateMonsters`, `OpenDoorWithKey.OpenDoorCell`, `IdleRemoveConnectors`, `IdleWallsToExits`, `TrapOpensDoors`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `UpdatePlayer`, `MoveShots`, `GameLoop`
+- *Called by:* `MarkPlayerCell`, `RemoveObject`, `HitGenerator`, `KillMonster`, `SpawnMonster`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream.PlaceObjectCode`, `LoadLevel`, `PickNextLevel`, `LoadTreasureRoom`, `UpdateMonsters`, `OpenDoorWithKey.OpenDoorCell`, `IdleOpenDoors`, `IdleWallsToExits`, `TrapRemovesWalls`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `UpdatePlayer`, `MoveShots`, `GameLoop`
 - *Assigns:* `gCollision`
 - *Reads:* `gColTable`
 
@@ -1901,9 +1901,9 @@ Recomputes the drop-shadow variant of floor cell (x, y) in `gMap` and redraws it
 | (x−1, y+1), below-left | 2 |
 | (x, y+1), below | 4 |
 
-Neighbour coordinates wrap with `and 31`. It stores s in `gMap[x, y]` and draws tile `g_TilePtrByCell[s]` at units (3x, 3y) with `DRAWBLOC`. `LoadLevel` calls it for every floor cell. Code that turns walls, doors or connectors into floor during play calls it as well.
+Neighbour coordinates wrap with `and 31`. It stores s in `gMap[x, y]` and draws tile `g_TilePtrByCell[s]` at units (3x, 3y) with `DRAWBLOC`. `LoadLevel` calls it for every floor cell. Code that turns doors or trap walls into floor during play calls it as well.
 
-- *Called by:* `LoadLevel`, `OpenDoorWithKey.OpenDoorCell`, `IdleRemoveConnectors`, `TrapOpensDoors`, `MoveShots`
+- *Called by:* `LoadLevel`, `OpenDoorWithKey.OpenDoorCell`, `IdleOpenDoors`, `TrapRemovesWalls`, `MoveShots`
 - *Calls:* `DRAWBLOC`
 - *Assigns:* `gMap`
 - *Reads:* `g_CellToPixel`, `g_TilePtrByCell`
@@ -1972,7 +1972,7 @@ It does not check that the area is free (callers do). When all slots are full, n
 
 Requests sound slot `snd`. The request is taken only if the slot has a loaded buffer (`gSoundBufs[snd] <> nil`) and its priority `gSoundPrio[snd]` is higher than both the priority of the sound already requested (`gCurSound`) and that of the sound now playing (`gCurPrio`). If so it sets `gCurSound := snd`, and the VBL sound task starts the sound and updates `gCurPrio`. Equal priority does not interrupt.
 
-- *Called by:* `PlayerDies`, `DamagePlayer`, `PlayQueuedSpeech`, `MonsterStepChase`, `UpdateMonsters`, `OpenDoorWithKey`, `IdleRemoveConnectors`, `IdleWallsToExits`, `TrapOpensDoors`, `MagicBlast`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `UpdatePlayer`, `MoveShots`, `PlayBriefMusic`, `GameLoop`
+- *Called by:* `PlayerDies`, `DamagePlayer`, `PlayQueuedSpeech`, `MonsterStepChase`, `UpdateMonsters`, `OpenDoorWithKey`, `IdleOpenDoors`, `IdleWallsToExits`, `TrapRemovesWalls`, `MagicBlast`, `PickupItem`, `UseTransporter`, `StepOnSpecialCell`, `UpdatePlayer`, `MoveShots`, `PlayBriefMusic`, `GameLoop`
 - *Assigns:* `gCurSound`
 - *Reads:* `gCurPrio`, `gSoundBufs`, `gSoundPrio`
 
@@ -2031,7 +2031,7 @@ Returns byte n−1 (0-based) of the record at `p`, as an unsigned 0..255. It doe
 
 `procedure DecodeWallStream(len: integer; data: Ptr)` · [seg09.inc:40](../src/seg09.inc#L40)
 
-Draws the walls, doors, exits and connectors of a level. They come from a "turtle graphics" byte stream that starts at byte 4 of the record and is `len` bytes long. It first fills the local `dirs` table with `StuffHex` (`01 09 08 0C 04 06 02 03`), which maps a 3-bit direction code to a direction mask: N, NE, E, SE, S, SW, W, NW. Then it loops over stream position `i`, from 4 until `i >= len + 4`, and reads the next four bytes b1..b4 each time. Bytes past the end can be read. They only influence the decision, never what is drawn.
+Draws the walls, trap walls, exits and doors of a level. They come from a "turtle graphics" byte stream that starts at byte 4 of the record and is `len` bytes long. It first fills the local `dirs` table with `StuffHex` (`01 09 08 0C 04 06 02 03`), which maps a 3-bit direction code to a direction mask: N, NE, E, SE, S, SW, W, NW. Then it loops over stream position `i`, from 4 until `i >= len + 4`, and reads the next four bytes b1..b4 each time. Bytes past the end can be read. They only influence the decision, never what is drawn.
 
 A byte is either a step or the first byte of a goto pair (x and y). The only way to tell is to compare the top 3 bits of the next bytes (`and $E0`). The rule depends on how many bytes are left:
 
@@ -2155,9 +2155,9 @@ Places `code` either once or as a run, depending on `count` (the byte that follo
 - *Called by:* `DecodeObjectStream`
 - *Calls:* `DecodeObjectStream.PlaceObjectCode`
 
-#### `AutoTileWallsDoors`
+#### `AutoTileWalls`
 
-`procedure AutoTileWallsDoors` · [seg09.inc:250](../src/seg09.inc#L250)
+`procedure AutoTileWalls` · [seg09.inc:250](../src/seg09.inc#L250)
 
 Joins walls and trap walls to their neighbours. It scans all 32×32 cells, column by column. For each cell in 22..37 (wall) or 41..56 (trap wall):
 - If the cell above (y−1, wrapped) is also a wall or door, it adds 1 to this cell and 4 to the one above.
@@ -2166,23 +2166,23 @@ Joins walls and trap walls to their neighbours. It scans all 32×32 cells, colum
 Each bit is added exactly once per pair, so a wall ends as 22 + mask and a trap wall as 41 + mask (1 up, 2 left, 4 down, 8 right). Walls and trap walls join each other. The wrap makes row 0 join row 31 and column 0 join column 31, which matches the map wrapping round. The breakable wall (40) is not part of this.
 
 - *Called by:* `LoadLevel`
-- *Calls:* `AutoTileWallsDoors.IsWallOrDoorCell`
+- *Calls:* `AutoTileWalls.IsWallCell`
 - *Assigns:* `gMap`
 
-#### `AutoTileWallsDoors.IsWallOrDoorCell`
+#### `AutoTileWalls.IsWallCell`
 
-`function IsWallOrDoorCell(x: integer; y: integer): boolean` · [seg09.inc:255](../src/seg09.inc#L255)
+`function IsWallCell(x: integer; y: integer): boolean` · [seg09.inc:255](../src/seg09.inc#L255)
 
 Returns true when `gMap[x and 31, y and 31]` is a wall (22..37) or trap wall (41..56) cell.
 
-- *Called by:* `AutoTileWallsDoors`
+- *Called by:* `AutoTileWalls`
 - *Reads:* `gMap`
 
-#### `AutoTileConnectors`
+#### `AutoTileDoors`
 
-`procedure AutoTileConnectors` · [seg09.inc:276](../src/seg09.inc#L276)
+`procedure AutoTileDoors` · [seg09.inc:276](../src/seg09.inc#L276)
 
-Retiles the door cells (the name says connectors; these are the pieces of the doors a key opens). For every cell in 11..21 it builds a mask of connector neighbours (1 up, 2 left, 4 down, 8 right, all wrapped) and sets the cell:
+Retiles the door cells, the pieces of the doors a key opens. For every cell in 11..21 it builds a mask of door neighbours (1 up, 2 left, 4 down, 8 right, all wrapped) and sets the cell:
 
 | Mask | Cell |
 |---|---|
@@ -2200,16 +2200,16 @@ Retiles the door cells (the name says connectors; these are the pieces of the do
 Mask 0 (an isolated piece) and 15 (a four-way crossing) have no case, so those cells keep the 12 or 16 the wall stream drew. Neighbours are tested after earlier cells have already been changed. This does no harm, because every result stays inside 11..21.
 
 - *Called by:* `LoadLevel`
-- *Calls:* `AutoTileConnectors.IsConnectorCell`
+- *Calls:* `AutoTileDoors.IsDoorCell`
 - *Assigns:* `gMap`
 
-#### `AutoTileConnectors.IsConnectorCell`
+#### `AutoTileDoors.IsDoorCell`
 
-`function IsConnectorCell(x: integer; y: integer): boolean` · [seg09.inc:281](../src/seg09.inc#L281)
+`function IsDoorCell(x: integer; y: integer): boolean` · [seg09.inc:281](../src/seg09.inc#L281)
 
 Returns true when `gMap[x and 31, y and 31]` is a door cell (11..21).
 
-- *Called by:* `AutoTileConnectors`
+- *Called by:* `AutoTileDoors`
 - *Reads:* `gMap`
 
 #### `MirrorMapA`
@@ -2256,11 +2256,11 @@ Builds level record `n` (1-based) from the file 'Level Data'. Errors are not che
    - With chance 1 in 4 (`Random and 3 = 0`), puts poisoned cider (id 9) on another such cell.
 
    The players are not placed yet, so either item can land on the start cell. Player 1's id (254) then overwrites the item.
-9. Runs `AutoTileWallsDoors`, then `SetFloorShadow` on every cell with value 0..7 (this also draws each floor tile), then `AutoTileConnectors`.
+9. Runs `AutoTileWalls`, then `SetFloorShadow` on every cell with value 0..7 (this also draws each floor tile), then `AutoTileDoors`.
 10. Closes the file.
 
 - *Called by:* `PickNextLevel`, `LoadTreasureRoom`
-- *Calls:* `GetLevelByte`, `DecodeWallStream`, `PlaceCollisionObject`, `DecodeObjectStream`, `MirrorMapA`, `MirrorMapB`, `AutoTileWallsDoors`, `SetFloorShadow`, `AutoTileConnectors`
+- *Calls:* `GetLevelByte`, `DecodeWallStream`, `PlaceCollisionObject`, `DecodeObjectStream`, `MirrorMapA`, `MirrorMapB`, `AutoTileWalls`, `SetFloorShadow`, `AutoTileDoors`
 - *Assigns:* `gCollision`, `gLeftWall`, `gMap`, `gMonsters`, `gTopWall`
 - *Reads:* `gHiddenPotion`, `gVRefNum`, `g_CellToPixel`
 - *Toolbox and runtime:* `BitTst`, `ExitToShell`, `FSClose`, `FSOpen`, `FSRead`, `NewPtr`, `SetFPos`
@@ -2403,7 +2403,7 @@ Empty procedure. Calling it makes the Segment Loader load CODE 11; CODE 12 uses 
 
 `procedure OpenDoorWithKey(player: integer; row: integer; col: integer)` · [seg11.inc:22](../src/seg11.inc#L22)
 
-Called when a walking player's probe hits collision value 250, a key door. A key door is map cells 11..21, drawn by wall-stream pens 2/4 and shaped by `AutoTileConnectors`. The parameter called `row` is really the map's first index (x, the column) and `col` is y. If the player has no key, nothing happens and the door blocks. Otherwise:
+Called when a walking player's probe hits collision value 250, a key door. A key door is map cells 11..21, drawn by wall-stream pens 2/4 and shaped by `AutoTileDoors`. The parameter called `row` is really the map's first index (x, the column) and `col` is y. If the player has no key, nothing happens and the door blocks. Otherwise:
 1. Plays sound 6 (Door).
 2. Erases the key's tally mark with `ERASEITE(7, pKeys, player)` and decrements `pKeys`.
 3. Rewrites the touched cell to 11 so that the flood fill always spreads from it, even if the cell is a T piece.
@@ -2430,9 +2430,9 @@ The T junctions 14, 17, 19 and 20 (and the unused 21) are opened the same way bu
 - *Calls:* `SetFloorShadow`, `PlaceCollisionObject`, `OpenDoorWithKey.OpenDoorCell`
 - *Reads:* `gMap`, `g_CellToPixel`
 
-#### `IdleRemoveConnectors`
+#### `IdleOpenDoors`
 
-`procedure IdleRemoveConnectors` · JT[171] · [seg11.inc:53](../src/seg11.inc#L53)
+`procedure IdleOpenDoors` · JT[171] · [seg11.inc:53](../src/seg11.inc#L53)
 
 Called by `GameLoop` when the idle timer reaches 192. It plays sound 6 and scans all 32×32 cells. Every key door cell (map 11..21) becomes floor (`SetFloorShadow`). Every cell whose collision unit at its top-left corner is 7 (a key lying on the floor) or 250 (a key door) has its 3×3 collision block cleared. So all key doors open and all loose keys stop existing as objects. The keys' sprites are not explicitly erased here.
 
@@ -2451,9 +2451,9 @@ Called when the idle timer reaches 0. It plays sound 6. Every map cell 22..56 be
 - *Assigns:* `gMap`
 - *Reads:* `g_CellToPixel`, `g_TilePtrByCell`
 
-#### `TrapOpensDoors`
+#### `TrapRemovesWalls`
 
-`procedure TrapOpensDoors` · [seg11.inc:84](../src/seg11.inc#L84)
+`procedure TrapRemovesWalls` · [seg11.inc:84](../src/seg11.inc#L84)
 
 Called from `StepOnSpecialCell` when a player steps on a trap tile (cells 8..10, object code 47). It plays sound 6 and scans the whole level, so every trap in the level is used up at once:
 - Every trap cell 8..10 becomes floor (`SetFloorShadow`) and its collision is cleared.
@@ -2595,12 +2595,12 @@ Called when a walking player's probe at unit (`ux`, `uy`) hits collision value 2
 | 57 | exit | the player starts leaving: `pState` 4, `pFrame` 3, `pDir` 9. The player is moved onto the exit cell's top-left unit (old collision cleared, new one written). Sound 1 (Exit). `gNextLevel` is left alone, so the normal next level is used |
 | 58 | Exit 4 | as 57, and `gNextLevel` := 4 |
 | 59 | Exit 8 | as 57, and `gNextLevel` := 8 |
-| 8..10 | trap tile | `TrapOpensDoors` (the player does not move this step) |
+| 8..10 | trap tile | `TrapRemovesWalls` (the player does not move this step) |
 | 60..62 | transporter | `UseTransporter(ux, uy, player)` |
 | anything else | | nothing |
 
 - *Called by:* `UpdatePlayer`
-- *Calls:* `PlaceCollisionObject`, `PlaySound`, `TrapOpensDoors`, `UseTransporter`
+- *Calls:* `PlaceCollisionObject`, `PlaySound`, `TrapRemovesWalls`, `UseTransporter`
 - *Assigns:* `gNextLevel`, `gPlayers`
 - *Reads:* `gMap`, `gPixelToCell`, `g_CellToPixel`
 - *Toolbox and runtime:* `SetPt`
@@ -2838,16 +2838,16 @@ The game proper, called by the main program when `gState` is 0 (new game), 5 (co
   - The clock starts at 30 seconds.
   - `gNextTreasureLevel := gCurLevel + 4 + (Random and 3)`, so the next treasure room comes 4..7 levels later.
   - Both treasure counts are zeroed, `gFrameCount := 1`, and `PlayBriefMusic` plays.
-  - `gCurLevel` and `gNextLevel` are left alone. Unlike the normal path, `gIdleTimer` and `gConnectorsGone` are not reset, and no segments are unloaded.
+  - `gCurLevel` and `gNextLevel` are left alone. Unlike the normal path, `gIdleTimer` and `gDoorsOpened` are not reset, and no segments are unloaded.
 - **Normal level:**
   - `DRAWSPRI` and `DRAWBLOC` are unloaded to make memory room.
   - `INTROSCR(gNextLevel)` draws "Level n" and the rules on the window.
   - `gCurLevel := gNextLevel`, then `PickNextLevel` loads the level and its segment is unloaded again.
-  - `gNextLevel := gCurLevel + 1`, `gFrameCount := 1`, `gConnectorsGone := 0`, `gIdleTimer := 384`, then `PlayBriefMusic`.
+  - `gNextLevel := gCurLevel + 1`, `gFrameCount := 1`, `gDoorsOpened := 0`, `gIdleTimer := 384`, then `PlayBriefMusic`.
 
 **2. New game (`gState = 0`).** The same segment unloads and rule clearing, then:
 - `gNextLevel := 1`, `INTROSCR(1)`, `PickNextLevel(1)`.
-- `gNextLevel := 2`, frame count 1, connectors flag 0, idle timer 384.
+- `gNextLevel := 2`, frame count 1, doors-opened flag 0, idle timer 384.
 - `gNextTreasureLevel := 11 + (Random and 3)`, so the first treasure room follows level 11..14.
 - `gInTreasureRoom := 0`, then the music.
 
@@ -2898,8 +2898,8 @@ Unused locals: `name`, `unused1..3`.
 **Bug: animated special floors.** The animation of special floor tiles writes `gMap[x, y]` with the unwrapped loop indices. It reads `gMap[x and 31, y and 31]`, but the loop runs to `viewCol + 14` and `viewRow + 14`, which can reach 45. When a transporter (map 60..62) or trap tile (8..10) is seen across the wrap seam, the write goes to byte `x * 32 + y` from the start of `gMap` (A5-1474). If only y is 32 or more, that is another map cell, `gMap[x+1, y-32]`, which takes the animation tile. If x is 32 or more, the write lands past the 1024-byte `gMap`: up to byte 1267 (x = 39 with y up to 19) in the unreferenced bytes at A5-450 and the level order table `gLevelOrder` (A5-446..-207), beyond that in the 206 bytes between the declared globals and A5, which hold QuickDraw's globals. The map cell meant is not updated. The tile still animates, because it is drawn from `anim`.
 
 - *Called by:* `(main program)`
-- *Calls:* `ACTIVEEN`, `Tlintro`, `LoadTreasureRoom`, `PlayBriefMusic`, `INTROSCR`, `PickNextLevel`, `COPYFROM`, `DRAWSCRE`, `REFRESHS`, `COPYTOSC`, `QueueSpeech`, `PlayQueuedSpeech`, `RestartMouseVBL`, `DamagePlayer`, `PlaySound`, `ScrollToPlayers`, `PlayerDies`, `UpdateMonsters`, `MoveShots`, `MovePlayers`, `HIDEPOIN`, `PlaceCollisionObject`, `DRAWSPRI`, `GeneratorSpawn`, `DRAWBLOC`, `SHOWPOIN`, `DRAWCLOC`, `IdleRemoveConnectors`, `IdleWallsToExits`, `DRAWSCOR`, `REQUESTS`, `ERASECLO`, `Tlafter`, `ACTIVEEX`
-- *Assigns:* `gConnectorsGone`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gMap`, `gNextLevel`, `gNextTreasureLevel`, `gP1Greet`, `gP1InPlay`, `gP1Treasure`, `gP2Greet`, `gP2InPlay`, `gP2Treasure`, `gPlayers`, `gShotsHurt`, `gShotsStun`, `gState`, `gTreasureClock`, `g_P1InvisTimer`, `g_P2InvisTimer`
+- *Calls:* `ACTIVEEN`, `Tlintro`, `LoadTreasureRoom`, `PlayBriefMusic`, `INTROSCR`, `PickNextLevel`, `COPYFROM`, `DRAWSCRE`, `REFRESHS`, `COPYTOSC`, `QueueSpeech`, `PlayQueuedSpeech`, `RestartMouseVBL`, `DamagePlayer`, `PlaySound`, `ScrollToPlayers`, `PlayerDies`, `UpdateMonsters`, `MoveShots`, `MovePlayers`, `HIDEPOIN`, `PlaceCollisionObject`, `DRAWSPRI`, `GeneratorSpawn`, `DRAWBLOC`, `SHOWPOIN`, `DRAWCLOC`, `IdleOpenDoors`, `IdleWallsToExits`, `DRAWSCOR`, `REQUESTS`, `ERASECLO`, `Tlafter`, `ACTIVEEX`
+- *Assigns:* `gDoorsOpened`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gMap`, `gNextLevel`, `gNextTreasureLevel`, `gP1Greet`, `gP1InPlay`, `gP1Treasure`, `gP2Greet`, `gP2InPlay`, `gP2Treasure`, `gPlayers`, `gShotsHurt`, `gShotsStun`, `gState`, `gTreasureClock`, `g_P1InvisTimer`, `g_P2InvisTimer`
 - *Reads:* `gCollision`, `gCurPrio`, `gHeroPic`, `gHeroShd`, `gMonPic`, `gMonShd`, `gMonsters`, `gObjPic`, `gObjShd`, `gPixelToCell`, `gScroll`, `gShotPic`, `gShotShd`, `gShots`, `gShowPointer`, `gSpeechNext`, `g_CellToPixel`, `g_DirRotations`, `g_TilePtrByCell`
 - *Takes the address of:* `DRAWSPRI`, `DRAWBLOC`, `PickNextLevel`
 - *Toolbox and runtime:* `UnloadSeg`
@@ -3498,7 +3498,7 @@ The changes are all in the addresses:
 - A cell row is 2,048 bytes (8 lines × 256; B&W 512), and a cell column is 4 bytes (B&W 1). Rows 40 and 41 start at 81,920 and 83,968, and columns 40 and 41 at bytes 160 and 164.
 - Source offsets for clipped tiles are 96 or 192 bytes for 8 or 16 skipped lines (B&W 24 or 48), and 4 or 8 bytes for skipped columns (B&W 1 or 2).
 
-- *Called by:* `DRAWSCRE`, `SetFloorShadow`, `IdleRemoveConnectors`, `IdleWallsToExits`, `TrapOpensDoors`, `GameLoop`
+- *Called by:* `DRAWSCRE`, `SetFloorShadow`, `IdleOpenDoors`, `IdleWallsToExits`, `TrapRemovesWalls`, `GameLoop`
 - *Calls:* `CopyTile3x24`, `CopyTile3x8`, `CopyTile3x16`, `CopyTile1x24`, `CopyTile1x8`, `CopyTile1x16`, `CopyTile2x24`, `CopyTile2x8`, `CopyTile2x16`
 - *Reads:* `gColTable`, `gOffPort`, `gScroll`
 
@@ -3918,7 +3918,7 @@ File > Load Game: `SFGetFile` for type `GNSG`, then 29 blocks of game state are 
 
 - *Called by:* `DoMenuCommand`
 - *Calls:* `CloseDeskAccessories`, `RestoreWindowImage`, `LoadGame.ReadSaveBlock`, `LoadPlayerClass`, `SelectFloorSet`, `SelectWallSet`
-- *Assigns:* `gCollision`, `gConnectorsGone`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1Greet`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2Greet`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gSaveName`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gShowPointer`, `gState`, `gTopWall`, `g_P1InvisTimer`, `g_P2InvisTimer`
+- *Assigns:* `gCollision`, `gDoorsOpened`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1Greet`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2Greet`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gSaveName`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gShowPointer`, `gState`, `gTopWall`, `g_P1InvisTimer`, `g_P2InvisTimer`
 - *Reads:* `gTwoPlayers`
 - *Toolbox and runtime:* `EnableItem`, `FSClose`, `FSOpen`, `GetMHandle`, `SFGetFile`, `SetFPos`, `SysBeep`
 
@@ -3941,7 +3941,7 @@ File > Save Game: `SFPutFile`, a 14,000-byte free-space check (`DiskFullDialog` 
 - *Called by:* `DoMenuCommand`
 - *Calls:* `RestoreWindowImage`, `DiskFullDialog`, `SaveGame.WriteSaveBlock`
 - *Assigns:* `gSaveName`
-- *Reads:* `gCollision`, `gConnectorsGone`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gTopWall`, `gVRefNum`, `g_P1InvisTimer`, `g_P2InvisTimer`
+- *Reads:* `gCollision`, `gDoorsOpened`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gLeftWall`, `gLevelOrder`, `gMap`, `gMonsters`, `gNextLevel`, `gNextTreasureLevel`, `gP1Controls`, `gP1InPlay`, `gP1StunTimer`, `gP1Treasure`, `gP2Controls`, `gP2InPlay`, `gP2StunTimer`, `gP2Treasure`, `gPlayers`, `gScroll`, `gShots`, `gShotsHurt`, `gShotsStun`, `gTopWall`, `gVRefNum`, `g_P1InvisTimer`, `g_P2InvisTimer`
 - *Toolbox and runtime:* `Create`, `FSClose`, `FSDelete`, `FSOpen`, `GetVInfo`, `SFPutFile`, `SetFPos`, `SetVol`, `SysBeep`
 
 #### `DoMenuCommand`
@@ -4045,7 +4045,7 @@ Plays queued speech: the first part (`gSpeechFirst`) at once, the second (`gSpee
 
 B&W CODE 9 plus `OpenLevelFile`.
 
-Unchanged from B&W: `LoadLevelSeg`, `GetLevelByte`, `DecodeWallStream`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream`, `DecodeObjectStream.SkipCells`, `DecodeObjectStream.PlaceObjectCode`, `DecodeObjectStream.PlaceRun`, `AutoTileWallsDoors`, `AutoTileWallsDoors.IsWallOrDoorCell`, `AutoTileConnectors`, `AutoTileConnectors.IsConnectorCell`, `MirrorMapA`, `MirrorMapB`, `PickNextLevel`, `LoadTreasureRoom`.
+Unchanged from B&W: `LoadLevelSeg`, `GetLevelByte`, `DecodeWallStream`, `DecodeWallStream.WallStream_Step`, `DecodeWallStream.WallStream_Goto`, `DecodeObjectStream`, `DecodeObjectStream.SkipCells`, `DecodeObjectStream.PlaceObjectCode`, `DecodeObjectStream.PlaceRun`, `AutoTileWalls`, `AutoTileWalls.IsWallCell`, `AutoTileDoors`, `AutoTileDoors.IsDoorCell`, `MirrorMapA`, `MirrorMapB`, `PickNextLevel`, `LoadTreasureRoom`.
 
 #### `OpenLevelFile` *(new)*
 
@@ -4064,7 +4064,7 @@ New in Color. Opens the file `Level Data` on the game's volume and returns its f
 Loads level record n (512 bytes at offset (n−1)·512) from `Level Data` and builds the map (see the B&W description: wall stream, object stream, top/left borders, mirroring and random extras above record 7, auto-tiling, floor shadows, `FSClose`). The only difference: the file is opened with `refNum := OpenLevelFile` (read-only `PBOpen`, error ignored) instead of `FSOpen` followed by `ExitToShell` when the result is not 0. B&W quits to the Finder if `Level Data` is missing; Color carries on with whatever the failed reads leave.
 
 - *Called by:* `PickNextLevel`, `LoadTreasureRoom`
-- *Calls:* `OpenLevelFile`, `GetLevelByte`, `DecodeWallStream`, `PlaceCollisionObject`, `DecodeObjectStream`, `MirrorMapA`, `MirrorMapB`, `AutoTileWallsDoors`, `SetFloorShadow`, `AutoTileConnectors`
+- *Calls:* `OpenLevelFile`, `GetLevelByte`, `DecodeWallStream`, `PlaceCollisionObject`, `DecodeObjectStream`, `MirrorMapA`, `MirrorMapB`, `AutoTileWalls`, `SetFloorShadow`, `AutoTileDoors`
 - *Assigns:* `gCollision`, `gLeftWall`, `gMap`, `gMonsters`, `gTopWall`
 - *Reads:* `gHiddenPotion`, `g_CellToPixel`
 - *Toolbox and runtime:* `BitTst`, `FSClose`, `FSRead`, `NewPtr`, `SetFPos`
@@ -4103,17 +4103,17 @@ Per-frame monster update for the monsters in the visible window (all of them bel
 
 B&W CODE 11 without the sprite erasing, plus the mouse direction kept in `gMouseDir`.
 
-Unchanged from B&W: `LoadPlayerSeg`, `OpenDoorWithKey`, `OpenDoorWithKey.OpenDoorCell`, `IdleWallsToExits`, `TrapOpensDoors`, `MagicBlast`, `UseMagicPotion`, `ProbeForTarget`, `PickupItem.PoisonRemovePower`, `TelefragMonster`, `StepOnSpecialCell`, `UpdatePlayer`.
+Unchanged from B&W: `LoadPlayerSeg`, `OpenDoorWithKey`, `OpenDoorWithKey.OpenDoorCell`, `IdleWallsToExits`, `TrapRemovesWalls`, `MagicBlast`, `UseMagicPotion`, `ProbeForTarget`, `PickupItem.PoisonRemovePower`, `TelefragMonster`, `StepOnSpecialCell`, `UpdatePlayer`.
 
-#### `IdleRemoveConnectors`
+#### `IdleOpenDoors`
 
-`procedure IdleRemoveConnectors` · JT[171] · [seg10.inc:56](../src_color/seg10.inc#L56)
+`procedure IdleOpenDoors` · JT[171] · [seg10.inc:56](../src_color/seg10.inc#L56)
 
-Called by `GameLoop` when the idle timer reaches 192: plays sound 6 (Door) and removes all connector (door-piece) cells and all keys from the level. The loop over the 32×32 cells works differently from B&W:
-- B&W: for every cell, if the map tile is 11..21 it recomputes the floor shadow (`SetFloorShadow`), and, independently, if the collision id at the cell is 7 (key) or 250 (connector) it clears the collision.
+Called by `GameLoop` when the idle timer reaches 192: plays sound 6 (Door) and opens all doors (cells 11..21) and removes all loose keys from the level. The loop over the 32×32 cells works differently from B&W:
+- B&W: for every cell, if the map tile is 11..21 it recomputes the floor shadow (`SetFloorShadow`), and, independently, if the collision id at the cell is 7 (key) or 250 (door) it clears the collision.
 - Color: a `case` on the collision id. 250: `SetFloorShadow` and clear. 7: `SetFloorShadow`, clear, and redraw (`DRAWBLOC`) the tile of the cell to the right, x+1 (the first index; the variables are called row/col but row is the x coordinate), with its unchanged map tile.
 
-So Color picks connector cells by collision id 250 instead of map tile 11..21. These are normally the same cells, because the wall stream gives every connector tile (12, 16, auto-tiled to 11..21) collision 250. Color also recomputes the floor shadow under removed keys, which B&W left alone. The extra `DRAWBLOC` has no visible effect: it redraws the same tile, and the whole view is redrawn on the next frame anyway.
+So Color picks door cells by collision id 250 instead of map tile 11..21. These are normally the same cells, because the wall stream gives every door tile (12, 16, auto-tiled to 11..21) collision 250. Color also recomputes the floor shadow under removed keys, which B&W left alone. The extra `DRAWBLOC` has no visible effect: it redraws the same tile, and the whole view is redrawn on the next frame anyway.
 
 - *Called by:* `GameLoop`
 - *Calls:* `PlaySound`, `SetFloorShadow`, `PlaceCollisionObject`, `DRAWBLOC`
@@ -4222,7 +4222,7 @@ The play loop, structurally the B&W one (level setup for `gState` 4/0, the playe
 9. At the end of each pass of the outer loop, after the treasure scoring, Color busy-waits `while gCurSound > 0` and `while gCurPrio > 0`, until all sound and speech are finished. This runs every time the frame loop ends: at a level's end (`gState` 4), on Esc/` back to the menu (2), and when the game ends (1).
 
 - *Called by:* `(main program)`
-- *Calls:* `ACTIVEEN`, `ClearLevelPanel`, `Tlintro`, `LoadTreasureRoom`, `PlayBriefMusic`, `DrawLevelPanel`, `INTROSCR`, `PickNextLevel`, `DRAWSCRE`, `REFRESHS`, `COPYTOSC`, `QueueSpeech`, `PlayQueuedSpeech`, `RestartMouseVBL`, `DamagePlayer`, `PlaySound`, `ScrollToPlayers`, `PlayerDies`, `UpdateMonsters`, `MoveShots`, `MovePlayers`, `PlaceCollisionObject`, `DRAWSPRI`, `GeneratorSpawn`, `DRAWBLOC`, `SHOWPOIN`, `DRAWCLOC`, `IdleRemoveConnectors`, `IdleWallsToExits`, `DRAWSCOR`, `REQUESTS`, `ERASECLO`, `Tlafter`, `ACTIVEEX`
-- *Assigns:* `gConnectorsGone`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gMap`, `gNextLevel`, `gNextTreasureLevel`, `gP1Greet`, `gP1InPlay`, `gP1Treasure`, `gP2Greet`, `gP2InPlay`, `gP2Treasure`, `gPlayers`, `gShotsHurt`, `gShotsStun`, `gState`, `gTreasureClock`, `g_P1InvisTimer`, `g_P2InvisTimer`
+- *Calls:* `ACTIVEEN`, `ClearLevelPanel`, `Tlintro`, `LoadTreasureRoom`, `PlayBriefMusic`, `DrawLevelPanel`, `INTROSCR`, `PickNextLevel`, `DRAWSCRE`, `REFRESHS`, `COPYTOSC`, `QueueSpeech`, `PlayQueuedSpeech`, `RestartMouseVBL`, `DamagePlayer`, `PlaySound`, `ScrollToPlayers`, `PlayerDies`, `UpdateMonsters`, `MoveShots`, `MovePlayers`, `PlaceCollisionObject`, `DRAWSPRI`, `GeneratorSpawn`, `DRAWBLOC`, `SHOWPOIN`, `DRAWCLOC`, `IdleOpenDoors`, `IdleWallsToExits`, `DRAWSCOR`, `REQUESTS`, `ERASECLO`, `Tlafter`, `ACTIVEEX`
+- *Assigns:* `gDoorsOpened`, `gCurLevel`, `gFrameCount`, `gHiddenPotion`, `gIdleTimer`, `gInTreasureRoom`, `gMap`, `gNextLevel`, `gNextTreasureLevel`, `gP1Greet`, `gP1InPlay`, `gP1Treasure`, `gP2Greet`, `gP2InPlay`, `gP2Treasure`, `gPlayers`, `gShotsHurt`, `gShotsStun`, `gState`, `gTreasureClock`, `g_P1InvisTimer`, `g_P2InvisTimer`
 - *Reads:* `gCollision`, `gCurPrio`, `gCurSound`, `gHeroPic`, `gHeroShd`, `gMonPic`, `gMonShd`, `gMonsters`, `gObjPic`, `gObjShd`, `gPixelToCell`, `gScroll`, `gShotPic`, `gShotShd`, `gShots`, `gShowPointer`, `gSpeechNext`, `gWindow`, `g_CellToPixel`, `g_DirRotations`, `g_TilePtrByCell`
 - *Toolbox and runtime:* `HideCursor`, `SelectWindow`

@@ -172,10 +172,10 @@ Totals: 163 procedures: 84 loose, 61 similar, 18 new.
 | $07C8 | 154 | 1710 | loose | CODE 9 $07C8 JT[155] 1710 | PlaceObjectCode |  | seg8_007d0 |
 | $0E76 | 155 | 118 | loose | CODE 9 $0E76 JT[156] 118 | PlaceRun |  | seg8_00e7e |
 | $0EEC | 152 | 328 | loose | CODE 9 $0EEC JT[153] 328 | DecodeObjectStream |  | seg8_00ef4 |
-| $1034 | 157 | 104 | loose | CODE 9 $1034 JT[158] 104 | IsWallOrDoorCell |  | seg8_0103c |
-| $109C | 156 | 392 | loose | CODE 9 $109C JT[157] 392 | AutoTileWallsDoors |  | seg8_010a4 |
-| $1224 | 159 | 88 | loose | CODE 9 $1224 JT[160] 88 | IsConnectorCell |  | seg8_0122c |
-| $127C | 158 | 644 | loose | CODE 9 $127C JT[159] 644 | AutoTileConnectors |  | seg8_01284 |
+| $1034 | 157 | 104 | loose | CODE 9 $1034 JT[158] 104 | IsWallCell |  | seg8_0103c |
+| $109C | 156 | 392 | loose | CODE 9 $109C JT[157] 392 | AutoTileWalls |  | seg8_010a4 |
+| $1224 | 159 | 88 | loose | CODE 9 $1224 JT[160] 88 | IsDoorCell |  | seg8_0122c |
+| $127C | 158 | 644 | loose | CODE 9 $127C JT[159] 644 | AutoTileDoors |  | seg8_01284 |
 | $1500 | 160 | 386 | loose | CODE 9 $1500 JT[161] 386 | MirrorMapA |  | seg8_01508 |
 | $1682 | 161 | 386 | loose | CODE 9 $1682 JT[162] 386 | MirrorMapB |  | seg8_0168a |
 | $1804 | 162 | 96 | new |  |  | 0.47 | seg8_0180c |
@@ -200,9 +200,9 @@ Totals: 163 procedures: 84 loose, 61 similar, 18 new.
 | $0000 | 173 | 12 | loose ✓ | CODE 11 $0000 JT[173] 12 | S11_0004 |  | seg10_00008 |
 | $000C | 175 | 384 | loose | CODE 11 $000C JT[175] 384 | OpenDoorCell |  | seg10_00014 |
 | $018C | 174 | 208 | loose | CODE 11 $018C JT[174] 208 | OpenDoorWithKey |  | seg10_00194 |
-| $025C | 171 | 312 | similar | CODE 11 $025C JT[171] 268 | IdleRemoveConnectors | 0.57 | seg10_00264 |
+| $025C | 171 | 312 | similar | CODE 11 $025C JT[171] 268 | IdleOpenDoors | 0.57 | seg10_00264 |
 | $0394 | 172 | 234 | similar | CODE 11 $0368 JT[172] 226 | IdleWallsToExits | 0.97 | seg10_0039c |
-| $047E | 176 | 1200 | similar | CODE 11 $044A JT[176] 1168 | TrapOpensDoors | 0.98 | seg10_00486 |
+| $047E | 176 | 1200 | similar | CODE 11 $044A JT[176] 1168 | TrapRemovesWalls | 0.98 | seg10_00486 |
 | $092E | 170 | 560 | loose | CODE 11 $08DA JT[170] 560 | MagicBlast |  | seg10_00932 |
 | $0B5E | 177 | 126 | loose | CODE 11 $0B0A JT[177] 126 | UseMagicPotion |  | seg10_00b66 |
 | $0BDC | dead | 458 | loose | CODE 11 $0B88 JT[-] 458 | ProbeForTarget |  |  |

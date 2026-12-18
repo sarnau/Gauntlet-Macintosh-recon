@@ -404,7 +404,7 @@ begin
         UnloadSeg(@PickNextLevel);
         gNextLevel := gCurLevel + 1;
         gFrameCount := 1;
-        gConnectorsGone := 0;
+        gDoorsOpened := 0;
         gIdleTimer := 384;
         PlayBriefMusic;
       end;
@@ -423,7 +423,7 @@ begin
       UnloadSeg(@PickNextLevel);
       gNextLevel := gCurLevel + 1;
       gFrameCount := 1;
-      gConnectorsGone := 0;
+      gDoorsOpened := 0;
       gIdleTimer := 384;
       gNextTreasureLevel := (Random and 3) + 11;
       gInTreasureRoom := 0;
@@ -567,9 +567,9 @@ begin
       else begin
         { idle timer: open the level up when the players dawdle }
         gIdleTimer := gIdleTimer - 1;
-        if (gIdleTimer = 192) and (gConnectorsGone = 0) then begin
-          IdleRemoveConnectors;
-          gConnectorsGone := 1;
+        if (gIdleTimer = 192) and (gDoorsOpened = 0) then begin
+          IdleOpenDoors;
+          gDoorsOpened := 1;
         end;
         if gIdleTimer = 0 then IdleWallsToExits;
       end;

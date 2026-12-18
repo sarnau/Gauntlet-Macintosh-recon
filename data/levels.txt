@@ -5,8 +5,11 @@
 ; left-wall yes|no   draw the left border wall (the top row is always wall)
 ; spare $xx $yy      bits 0-6 of header bytes 1 and 2; the game never reads them
 ; walls              turtle graphics on the 32x32 map, x = column, y = row, starting at 0,0 with pen none
-;   goto x y pen     move to x,y and draw it; pen: none exit conn2 none3 conn4 door5 door6 wall
-;                    (exit = cell 57, conn2/conn4 = connector cells 12/16, door5/door6 = door, wall = wall)
+;   goto x y pen     move to x,y and draw it; pen: none exit door2 none3 door4 trap5 trap6 wall
+;                    (exit = cell 57; door2/door4 = cells 12/16, a door that a key opens; the two differ only for
+;                    a lone piece, which stays upright (12) or lies across (16); trap5/trap6 = a trap
+;                    wall, drawn as wall, that a trap tile removes; wall = wall. The older names conn2 conn4
+;                    door5 door6 are still read.)
 ;   step dir n       move n cells (1-32) in dir n ne e se s sw w nw, drawing each with the pen
 ; objects            row by row from 0,0; each put first clears the cell, so objects knock out walls
 ;   put code [*n]    place code on n cells (n 1-20)
@@ -21,13 +24,13 @@
 ; map                a level drawn instead of commands (`levels.py tomap levels.txt N` converts level N);
 ;                    the encoder writes commands that the game reads back as exactly this map
 ;   legend c code    character c stands for object code (one line each; the fixed ones need none)
-;   32 rows of 32    . floor  # wall  D door  E exit (wall pen)  % = connectors
+;   32 rows of 32    . floor  # wall  % = door (a key opens it)  D trap wall  E exit (wall pen)
 ;                    T treasure  F f food  P p potion  A amulet  K key  @ start (exactly once)
 ;                    X exit  4 exit to 4  8 exit to 8  ^ trap  < transporter  ( breakable wall  Z Death
 ;                    The top row must be wall; a left column of wall becomes the left border.
 ;                    A level in map form gets new commands, so `Level Data` no longer matches the disk.
 ;
-; grid: # wall, D door, E exit, % = connectors, T treasure, F f food, P potion, A amulet, K key, G generator,
+; grid: # wall, % = door, D trap wall, E exit, T treasure, F f food, P potion, A amulet, K key, G generator,
 ;       m monster, Z Death, @ start, X 4 8 exits, ^ trap, < transporter, ( breakable wall, ? not handled
 ; Level 31: LoadLevel clears cell 18,2 after the walls (a fix in the code, not in the data).
 
@@ -39,9 +42,9 @@ walls
   step n 9              ; to 9,21
   step e 4              ; to 13,21
   step n 20             ; to 13,1
-  goto 14 21 conn4
+  goto 14 21 door4
   step e 17             ; to 31,21
-  goto 9 31 conn2
+  goto 9 31 door2
 objects
   skip 54               ; to 22,1
   put 34                ; 22,1 ghost generator, strength 3
@@ -152,7 +155,7 @@ walls
   step s 26             ; to 19,31
   goto 25 27 wall
   step n 26             ; to 25,1
-  goto 6 3 conn2
+  goto 6 3 door2
   step s 2              ; to 6,5
 objects
   skip 33               ; to 1,1
@@ -279,9 +282,9 @@ walls
   step w 3              ; to 28,28
   goto 30 31 wall
   step n 1              ; to 30,30
-  goto 28 29 conn2
+  goto 28 29 door2
   step s 2              ; to 28,31
-  goto 31 30 conn4
+  goto 31 30 door4
 objects
   skip 63               ; to 31,1
   put 31                ; 31,1 key
@@ -398,7 +401,7 @@ walls
   step n 13             ; to 10,10
   step e 9              ; to 19,10
   step s 8              ; to 19,18
-  goto 19 19 conn2
+  goto 19 19 door2
   step s 3              ; to 19,22
   goto 30 16 wall
   step e 1              ; to 31,16
@@ -1057,9 +1060,9 @@ walls
   goto 0 30 wall
   step e 4              ; to 4,30
   goto 1 31 wall
-  goto 5 1 conn2
+  goto 5 1 door2
   step s 4              ; to 5,5
-  goto 17 27 door6
+  goto 17 27 trap6
   step e 2              ; to 19,27
 objects
   skip 39               ; to 7,1
@@ -1724,29 +1727,29 @@ walls
   step nw 3             ; to 21,10
   step n 4              ; to 21,6
   goto 4 2 wall
-  goto 30 9 conn4
+  goto 30 9 door4
   goto 26 7 wall
-  goto 23 8 conn2
+  goto 23 8 door2
   step s 2              ; to 23,10
   step e 2              ; to 25,10
   step n 2              ; to 25,8
   step w 1              ; to 24,8
-  goto 13 8 conn2
+  goto 13 8 door2
   step n 3              ; to 13,5
-  goto 12 4 conn4
-  goto 9 9 conn4
-  goto 11 13 conn2
-  goto 2 22 conn2
+  goto 12 4 door4
+  goto 9 9 door4
+  goto 11 13 door2
+  goto 2 22 door2
   goto 7 29 wall
-  goto 29 31 conn2
-  goto 27 20 conn2
+  goto 29 31 door2
+  goto 27 20 door2
   step s 1              ; to 27,21
   step e 1              ; to 28,21
-  goto 24 21 conn2
+  goto 24 21 door2
   step n 1              ; to 24,20
-  goto 9 26 conn4
-  goto 11 18 conn2
-  goto 18 10 conn4
+  goto 9 26 door4
+  goto 11 18 door2
+  goto 18 10 door4
   goto 25 17 wall
 objects
   skip 37               ; to 5,1
@@ -2159,39 +2162,39 @@ walls
   step sw 1             ; to 24,21
   goto 24 1 wall
   goto 11 1 wall
-  goto 1 11 conn4
-  goto 1 13 conn4
-  goto 1 15 conn4
+  goto 1 11 door4
+  goto 1 13 door4
+  goto 1 15 door4
   step e 2              ; to 3,15
-  goto 1 17 conn4
+  goto 1 17 door4
   step e 4              ; to 5,17
-  goto 1 19 conn4
+  goto 1 19 door4
   step e 2              ; to 3,19
-  goto 1 21 conn4
-  goto 2 20 conn2
+  goto 1 21 door4
+  goto 2 20 door2
   step n 8              ; to 2,12
-  goto 4 18 conn2
+  goto 4 18 door2
   step n 4              ; to 4,14
-  goto 5 15 conn2
-  goto 6 16 conn2
-  goto 11 31 conn2
-  goto 13 31 conn2
-  goto 15 31 conn2
-  goto 17 31 conn2
-  goto 19 31 conn2
-  goto 21 31 conn2
-  goto 4 28 conn2
-  goto 16 14 conn4
+  goto 5 15 door2
+  goto 6 16 door2
+  goto 11 31 door2
+  goto 13 31 door2
+  goto 15 31 door2
+  goto 17 31 door2
+  goto 19 31 door2
+  goto 21 31 door2
+  goto 4 28 door2
+  goto 16 14 door4
   step e 1              ; to 17,14
-  goto 26 21 conn4
+  goto 26 21 door4
   step e 1              ; to 27,21
-  goto 25 23 conn4
+  goto 25 23 door4
   step e 1              ; to 26,23
-  goto 3 13 conn2
-  goto 9 14 door6
+  goto 3 13 door2
+  goto 9 14 trap6
   step s 2              ; to 9,16
   step e 2              ; to 11,16
-  goto 9 24 door6
+  goto 9 24 trap6
   step e 4              ; to 13,24
   step n 1              ; to 13,23
 objects    end 510    ; the header ends the stream 1 byte(s) early, but the game reads the last command whole
@@ -2546,23 +2549,23 @@ walls
   step n 1              ; to 23,5
   goto 6 7 wall
   step e 6              ; to 12,7
-  goto 9 20 door6
+  goto 9 20 trap6
   step s 11             ; to 9,31
-  goto 11 31 door6
+  goto 11 31 trap6
   step n 3              ; to 11,28
   step w 1              ; to 10,28
-  goto 6 29 door6
+  goto 6 29 trap6
   step e 2              ; to 8,29
-  goto 15 19 conn4
+  goto 15 19 door4
   step e 2              ; to 17,19
-  goto 30 7 conn4
+  goto 30 7 door4
   step e 1              ; to 31,7
-  goto 6 23 door6
+  goto 6 23 trap6
   step e 2              ; to 8,23
-  goto 10 25 door6
+  goto 10 25 trap6
   step ne 1             ; to 11,24
   step e 6              ; to 17,24
-  goto 16 23 door6
+  goto 16 23 trap6
   step n 1              ; to 16,22
   step e 1              ; to 17,22
 objects
@@ -2776,7 +2779,7 @@ level 13    ; floor set 5, wall set 4
 left-wall yes
 spare $20 $00
 walls
-  goto 1 9 door6
+  goto 1 9 trap6
   step e 1              ; to 2,9
   step n 1              ; to 2,8
   step e 1              ; to 3,8
@@ -2793,7 +2796,7 @@ walls
   step n 1              ; to 8,2
   step e 1              ; to 9,2
   step n 1              ; to 9,1
-  goto 22 1 door6
+  goto 22 1 trap6
   step s 1              ; to 22,2
   step e 1              ; to 23,2
   step s 1              ; to 23,3
@@ -2813,7 +2816,7 @@ walls
   step s 1              ; to 30,10
   step e 1              ; to 31,10
   step s 1              ; to 31,11
-  goto 31 22 door6
+  goto 31 22 trap6
   step s 1              ; to 31,23
   step w 1              ; to 30,23
   step s 1              ; to 30,24
@@ -2832,11 +2835,11 @@ walls
   step w 1              ; to 23,30
   step s 1              ; to 23,31
   step w 1              ; to 22,31
-  goto 3 13 door6
+  goto 3 13 trap6
   step e 1              ; to 4,13
   step s 6              ; to 4,19
   step w 1              ; to 3,19
-  goto 13 29 door6
+  goto 13 29 trap6
   step n 1              ; to 13,28
   step e 6              ; to 19,28
   step s 1              ; to 19,29
@@ -2850,7 +2853,7 @@ walls
   step sw 11            ; to 2,13
   step s 6              ; to 2,19
   step se 1             ; to 3,20
-  goto 13 3 door6
+  goto 13 3 trap6
   step s 1              ; to 13,4
   step e 6              ; to 19,4
   step n 1              ; to 19,3
@@ -2880,10 +2883,10 @@ walls
   step s 2              ; to 20,17
   step sw 3             ; to 17,20
   step w 1              ; to 16,20
-  goto 28 19 door6
+  goto 28 19 trap6
   step n 6              ; to 28,13
   step e 1              ; to 29,13
-  goto 29 19 door6
+  goto 29 19 trap6
   goto 3 31 wall
   step e 1              ; to 4,31
   step n 1              ; to 4,30
@@ -2909,22 +2912,22 @@ walls
   step s 2              ; to 17,17
   step w 1              ; to 16,17
   step nw 1             ; to 15,16
-  goto 8 17 door6
+  goto 8 17 trap6
   step e 2              ; to 10,17
   step n 2              ; to 10,15
   step w 2              ; to 8,15
   step s 1              ; to 8,16
-  goto 15 8 door6
+  goto 15 8 trap6
   step s 2              ; to 15,10
   step e 2              ; to 17,10
   step n 2              ; to 17,8
   step w 1              ; to 16,8
-  goto 22 15 door6
+  goto 22 15 trap6
   step s 2              ; to 22,17
   step e 2              ; to 24,17
   step n 2              ; to 24,15
   step w 1              ; to 23,15
-  goto 15 22 door6
+  goto 15 22 trap6
   step s 2              ; to 15,24
   step e 2              ; to 17,24
   step n 2              ; to 17,22
@@ -3128,12 +3131,12 @@ walls
   step n 12             ; to 22,10
   goto 14 6 wall
   step w 11             ; to 3,6
-  goto 31 6 conn4
+  goto 31 6 door4
   step w 1              ; to 30,6
   goto 5 30 wall
   step n 1              ; to 5,29
-  goto 31 18 conn4
-  goto 12 31 conn2
+  goto 31 18 door4
+  goto 12 31 door2
   step n 2              ; to 12,29
 objects
   skip 63               ; to 31,1
@@ -3416,8 +3419,8 @@ walls
   goto 10 9 wall
   step e 4              ; to 14,9
   step n 2              ; to 14,7
-  goto 12 4 conn4
-  goto 13 5 conn2
+  goto 12 4 door4
+  goto 13 5 door2
   step s 3              ; to 13,8
   goto 20 2 wall
   step e 1              ; to 21,2
@@ -3485,31 +3488,31 @@ walls
   step n 1              ; to 17,20
   step nw 1             ; to 16,19
   goto 4 2 wall
-  goto 30 9 conn4
+  goto 30 9 door4
   goto 3 6 wall
   goto 4 9 wall
   step e 2              ; to 6,9
   goto 22 1 wall
-  goto 24 9 conn2
+  goto 24 9 door2
   step s 2              ; to 24,11
   step e 2              ; to 26,11
   step n 2              ; to 26,9
   step w 1              ; to 25,9
-  goto 18 10 conn4
-  goto 11 13 conn2
-  goto 11 18 conn2
+  goto 18 10 door4
+  goto 11 13 door2
+  goto 11 18 door2
   goto 3 12 wall
-  goto 2 22 conn2
-  goto 9 26 conn4
+  goto 2 22 door2
+  goto 9 26 door4
   goto 14 27 wall
   goto 25 17 wall
-  goto 29 31 conn2
-  goto 24 21 conn2
+  goto 29 31 door2
+  goto 24 21 door2
   step n 1              ; to 24,20
-  goto 27 20 conn2
+  goto 27 20 door2
   step s 1              ; to 27,21
   step e 1              ; to 28,21
-  goto 9 9 conn4
+  goto 9 9 door4
   goto 14 24 wall
 objects
   skip 37               ; to 5,1
@@ -3815,13 +3818,13 @@ walls
   step se 2             ; to 31,4
   goto 0 5 wall
   step ne 1             ; to 1,4
-  goto 0 1 conn4
+  goto 0 1 door4
   step e 1              ; to 1,1
   step s 2              ; to 1,3
   step w 1              ; to 0,3
-  goto 31 3 conn4
+  goto 31 3 door4
   step n 2              ; to 31,1
-  goto 17 5 conn4
+  goto 17 5 door4
   step w 2              ; to 15,5
   step n 2              ; to 15,3
   step e 2              ; to 17,3
@@ -3843,30 +3846,30 @@ walls
   step s 2              ; to 30,14
   step se 1             ; to 31,15
   goto 31 12 wall
-  goto 31 29 conn4
-  goto 31 30 conn2
-  goto 31 31 conn4
-  goto 0 31 conn4
+  goto 31 29 door4
+  goto 31 30 door2
+  goto 31 31 door4
+  goto 0 31 door4
   step e 1              ; to 1,31
-  goto 1 30 conn2
-  goto 1 29 conn4
+  goto 1 30 door2
+  goto 1 29 door4
   step w 1              ; to 0,29
-  goto 13 18 conn4
+  goto 13 18 door4
   step e 2              ; to 15,18
   step n 2              ; to 15,16
   step w 2              ; to 13,16
   step s 1              ; to 13,17
-  goto 17 16 conn4
+  goto 17 16 door4
   step e 2              ; to 19,16
   step s 2              ; to 19,18
   step w 2              ; to 17,18
   step n 1              ; to 17,17
-  goto 15 14 conn4
+  goto 15 14 door4
   step w 2              ; to 13,14
   step n 2              ; to 13,12
   step e 2              ; to 15,12
   step s 1              ; to 15,13
-  goto 19 12 conn4
+  goto 19 12 door4
   step w 2              ; to 17,12
   step s 2              ; to 17,14
   step e 2              ; to 19,14
@@ -3891,7 +3894,7 @@ walls
   step ne 1             ; to 3,14
   goto 3 12 wall
   step w 1              ; to 2,12
-  goto 13 20 conn4
+  goto 13 20 door4
   step e 6              ; to 19,20
   step s 6              ; to 19,26
   step w 6              ; to 13,26
@@ -4334,13 +4337,13 @@ walls
   step s 3              ; to 31,20
   step sw 2             ; to 29,22
   step se 2             ; to 31,24
-  goto 12 9 conn4
-  goto 31 4 conn4
+  goto 12 9 door4
+  goto 31 4 door4
   goto 30 12 wall
-  goto 26 13 conn2
-  goto 8 29 conn4
+  goto 26 13 door2
+  goto 8 29 door4
   step e 1              ; to 9,29
-  goto 12 25 conn4
+  goto 12 25 door4
   step e 1              ; to 13,25
   goto 12 15 wall
   step w 1              ; to 11,15
@@ -4352,7 +4355,7 @@ walls
   step se 1             ; to 17,18
   step e 1              ; to 18,18
   goto 9 23 wall
-  goto 3 23 conn2
+  goto 3 23 door2
   step s 1              ; to 3,24
 objects
   skip 33               ; to 1,1
@@ -4718,23 +4721,23 @@ walls
   goto 2 30 wall
   goto 2 19 wall
   goto 2 14 wall
-  goto 15 2 conn4
+  goto 15 2 door4
   step e 12             ; to 27,2
   step s 2              ; to 27,4
-  goto 28 6 conn4
+  goto 28 6 door4
   step w 3              ; to 25,6
   step n 2              ; to 25,4
   step w 6              ; to 19,4
-  goto 17 28 conn4
-  goto 15 18 conn4
-  goto 7 14 conn4
-  goto 26 20 conn4
-  goto 27 23 conn2
-  goto 27 28 conn2
-  goto 13 29 conn2
-  goto 12 31 conn2
-  goto 8 31 conn2
-  goto 4 31 conn2
+  goto 17 28 door4
+  goto 15 18 door4
+  goto 7 14 door4
+  goto 26 20 door4
+  goto 27 23 door2
+  goto 27 28 door2
+  goto 13 29 door2
+  goto 12 31 door2
+  goto 8 31 door2
+  goto 4 31 door2
 objects
   skip 33               ; to 1,1
   put 22                ; 1,1 potion
@@ -5300,14 +5303,14 @@ walls
   goto 10 20 wall
   goto 18 20 wall
   goto 16 21 wall
-  goto 16 13 conn2
+  goto 16 13 door2
   step s 1              ; to 16,14
-  goto 25 26 conn2
+  goto 25 26 door2
   step s 1              ; to 25,27
-  goto 2 29 conn2
-  goto 1 18 conn4
-  goto 1 8 conn4
-  goto 14 2 conn2
+  goto 2 29 door2
+  goto 1 18 door4
+  goto 1 8 door4
+  goto 14 2 door2
   goto 30 25 wall
 objects
   skip 45               ; to 13,1
@@ -5599,8 +5602,8 @@ walls
   step s 5              ; to 28,9
   goto 30 13 wall
   step n 12             ; to 30,1
-  goto 29 9 conn4
-  goto 7 28 conn4
+  goto 29 9 door4
+  goto 7 28 door4
   step w 1              ; to 6,28
 objects
   skip 55               ; to 23,1
@@ -6069,29 +6072,29 @@ walls
   step n 2              ; to 6,19
   goto 6 16 wall
   step se 1             ; to 7,17
-  goto 12 4 conn4
-  goto 9 9 conn4
-  goto 18 10 conn4
-  goto 23 8 conn2
+  goto 12 4 door4
+  goto 9 9 door4
+  goto 18 10 door4
+  goto 23 8 door2
   step s 2              ; to 23,10
   step e 2              ; to 25,10
   step n 2              ; to 25,8
   step w 1              ; to 24,8
-  goto 13 8 conn2
+  goto 13 8 door2
   step n 3              ; to 13,5
   goto 31 9 wall
-  goto 30 9 conn4
+  goto 30 9 door4
   goto 6 12 wall
-  goto 11 13 conn2
+  goto 11 13 door2
   goto 17 17 wall
   goto 14 17 wall
   step s 2              ; to 14,19
-  goto 2 22 conn2
-  goto 29 31 conn2
-  goto 27 20 conn2
+  goto 2 22 door2
+  goto 29 31 door2
+  goto 27 20 door2
   step s 1              ; to 27,21
   step e 1              ; to 28,21
-  goto 24 20 conn2
+  goto 24 20 door2
   step s 1              ; to 24,21
 objects
   skip 37               ; to 5,1
@@ -6424,21 +6427,21 @@ walls
   step se 1             ; to 28,30
   goto 22 24 wall
   goto 24 22 wall
-  goto 17 29 conn4
+  goto 17 29 door4
   step e 1              ; to 18,29
-  goto 29 18 conn2
+  goto 29 18 door2
   step n 1              ; to 29,17
   goto 30 15 wall
   step ne 1             ; to 31,14
   step s 2              ; to 31,16
   step w 11             ; to 20,16
-  goto 19 16 conn4
-  goto 16 19 conn2
-  goto 15 14 conn4
+  goto 19 16 door4
+  goto 16 19 door2
+  goto 15 14 door4
   step w 1              ; to 14,14
   step s 1              ; to 14,15
-  goto 4 3 conn4
-  goto 3 4 conn2
+  goto 4 3 door4
+  goto 3 4 door2
   goto 1 19 wall
   step e 2              ; to 3,19
   step s 1              ; to 3,20
@@ -6598,7 +6601,7 @@ walls
   goto 24 8 wall
   step s 3              ; to 24,11
   step e 7              ; to 31,11
-  goto 19 5 conn4
+  goto 19 5 door4
   goto 20 6 wall
   step s 17             ; to 20,23
   step e 4              ; to 24,23
@@ -6640,7 +6643,7 @@ walls
   step s 1              ; to 29,15
   goto 31 22 wall
   step w 1              ; to 30,22
-  goto 29 22 conn4
+  goto 29 22 door4
 objects
   skip 38               ; to 6,1
   put 19                ; 6,1 treasure
@@ -6917,16 +6920,16 @@ walls
   step ne 5             ; to 15,1
   step e 1              ; to 16,1
   step se 5             ; to 21,6
-  goto 6 9 conn2
+  goto 6 9 door2
   step n 3              ; to 6,6
   step e 3              ; to 9,6
-  goto 25 9 conn2
+  goto 25 9 door2
   step n 3              ; to 25,6
   step w 3              ; to 22,6
-  goto 25 22 conn2
+  goto 25 22 door2
   step s 3              ; to 25,25
   step w 3              ; to 22,25
-  goto 9 25 conn4
+  goto 9 25 door4
   step w 3              ; to 6,25
   step n 3              ; to 6,22
   goto 9 9 wall
@@ -6934,13 +6937,13 @@ walls
   step e 13             ; to 22,22
   step n 13             ; to 22,9
   step w 12             ; to 10,9
-  goto 16 9 conn4
+  goto 16 9 door4
   step w 1              ; to 15,9
-  goto 16 22 conn4
+  goto 16 22 door4
   step w 1              ; to 15,22
-  goto 22 16 conn2
+  goto 22 16 door2
   step n 1              ; to 22,15
-  goto 9 16 conn2
+  goto 9 16 door2
   step n 1              ; to 9,15
   goto 12 14 wall
   step s 3              ; to 12,17
@@ -6955,14 +6958,14 @@ walls
   step w 3              ; to 14,12
   step s 2              ; to 14,14
   step w 1              ; to 13,14
-  goto 14 13 conn2
-  goto 17 13 conn2
-  goto 17 18 conn2
-  goto 14 18 conn2
-  goto 13 17 conn4
-  goto 13 14 conn4
-  goto 18 14 conn4
-  goto 18 17 conn4
+  goto 14 13 door2
+  goto 17 13 door2
+  goto 17 18 door2
+  goto 14 18 door2
+  goto 13 17 door4
+  goto 13 14 door4
+  goto 18 14 door4
+  goto 18 17 door4
   goto 1 31 wall
   step e 30             ; to 31,31
   step n 30             ; to 31,1
@@ -7651,18 +7654,18 @@ level 27    ; floor set 3, wall set 1
 left-wall no
 spare $18 $00
 walls
-  goto 0 1 conn2
+  goto 0 1 door2
   step s 30             ; to 0,31
-  goto 4 31 conn2
+  goto 4 31 door2
   step n 2              ; to 4,29
   step w 1              ; to 3,29
   step n 1              ; to 3,28
   step w 1              ; to 2,28
   step n 1              ; to 2,27
   step w 1              ; to 1,27
-  goto 2 26 conn2
+  goto 2 26 door2
   step n 4              ; to 2,22
-  goto 1 21 conn4
+  goto 1 21 door4
   step e 1              ; to 2,21
   step n 1              ; to 2,20
   step e 1              ; to 3,20
@@ -7674,7 +7677,7 @@ walls
   step w 1              ; to 2,15
   step n 1              ; to 2,14
   step w 2              ; to 0,14
-  goto 2 13 conn2
+  goto 2 13 door2
   step n 1              ; to 2,12
   step e 1              ; to 3,12
   step n 1              ; to 3,11
@@ -7685,7 +7688,7 @@ walls
   step w 1              ; to 2,7
   step n 2              ; to 2,5
   step w 1              ; to 1,5
-  goto 2 4 conn4
+  goto 2 4 door4
   step e 1              ; to 3,4
   step n 1              ; to 3,3
   step e 1              ; to 4,3
@@ -7721,7 +7724,7 @@ walls
   step e 1              ; to 29,4
   step s 1              ; to 29,5
   step e 2              ; to 31,5
-  goto 29 6 conn2
+  goto 29 6 door2
   step s 1              ; to 29,7
   step w 1              ; to 28,7
   step s 1              ; to 28,8
@@ -7731,7 +7734,7 @@ walls
   step s 1              ; to 28,12
   step e 1              ; to 29,12
   step s 1              ; to 29,13
-  goto 31 14 conn4
+  goto 31 14 door4
   step w 2              ; to 29,14
   step s 1              ; to 29,15
   step w 1              ; to 28,15
@@ -7743,7 +7746,7 @@ walls
   step e 1              ; to 29,20
   step s 1              ; to 29,21
   step e 2              ; to 31,21
-  goto 29 22 conn2
+  goto 29 22 door2
   step s 1              ; to 29,23
   step w 1              ; to 28,23
   step s 1              ; to 28,24
@@ -7755,8 +7758,8 @@ walls
   step s 1              ; to 29,29
   step e 1              ; to 30,29
   step s 2              ; to 30,31
-  goto 26 1 conn2
-  goto 24 31 conn2
+  goto 26 1 door2
+  goto 24 31 door2
   step n 2              ; to 24,29
   step w 1              ; to 23,29
   step n 1              ; to 23,28
@@ -7768,7 +7771,7 @@ walls
   step s 1              ; to 18,29
   step w 1              ; to 17,29
   step s 2              ; to 17,31
-  goto 14 31 conn2
+  goto 14 31 door2
   step n 2              ; to 14,29
   step w 1              ; to 13,29
   step n 1              ; to 13,28
@@ -7780,14 +7783,14 @@ walls
   step s 1              ; to 8,29
   step w 1              ; to 7,29
   step s 2              ; to 7,31
-  goto 8 22 conn2
+  goto 8 22 door2
   step n 14             ; to 8,8
   step e 13             ; to 21,8
   step s 15             ; to 21,23
   step w 13             ; to 8,23
-  goto 5 1 conn2
-  goto 16 1 conn2
-  goto 18 12 conn4
+  goto 5 1 door2
+  goto 16 1 door2
+  goto 18 12 door4
   step w 7              ; to 11,12
   step s 2              ; to 11,14
   step w 1              ; to 10,14
@@ -8032,14 +8035,14 @@ walls
   step ne 2             ; to 17,19
   step n 2              ; to 17,17
   goto 14 18 wall
-  goto 10 11 conn2
-  goto 21 13 conn4
+  goto 10 11 door2
+  goto 21 13 door4
   step e 2              ; to 23,13
-  goto 30 24 conn2
+  goto 30 24 door2
   goto 28 24 wall
   step s 4              ; to 28,28
-  goto 30 27 conn2
-  goto 30 29 conn2
+  goto 30 27 door2
+  goto 30 29 door2
 objects
   skip 33               ; to 1,1
   put 72 *5             ; 1,1 grunt, strength 1
@@ -8684,17 +8687,17 @@ walls
   step w 2              ; to 23,21
   step n 1              ; to 23,20
   step ne 6             ; to 29,14
-  goto 14 5 conn2
-  goto 24 3 conn4
-  goto 27 1 conn2
-  goto 21 6 conn2
+  goto 14 5 door2
+  goto 24 3 door4
+  goto 27 1 door2
+  goto 21 6 door2
   goto 15 8 wall
-  goto 22 17 conn4
+  goto 22 17 door4
   goto 23 17 wall
   step n 2              ; to 23,15
   step e 1              ; to 24,15
-  goto 31 15 conn4
-  goto 19 22 conn4
+  goto 31 15 door4
+  goto 19 22 door4
   step w 7              ; to 12,22
   step s 2              ; to 12,24
   step e 7              ; to 19,24
@@ -9063,7 +9066,7 @@ walls
   step w 5              ; to 23,29
   step s 1              ; to 23,30
   goto 26 31 wall
-  goto 29 31 conn2
+  goto 29 31 door2
   goto 31 28 wall
   goto 30 23 wall
   goto 31 21 wall
@@ -9103,13 +9106,13 @@ walls
   step se 1             ; to 23,5
   step s 2              ; to 23,7
   goto 31 9 wall
-  goto 30 9 conn4
-  goto 23 8 conn2
+  goto 30 9 door4
+  goto 23 8 door2
   step s 2              ; to 23,10
   step e 2              ; to 25,10
   step n 2              ; to 25,8
   step w 1              ; to 24,8
-  goto 18 10 conn4
+  goto 18 10 door4
   goto 14 7 wall
   step s 2              ; to 14,9
   step w 4              ; to 10,9
@@ -9193,19 +9196,19 @@ walls
   goto 24 2 wall
   step ne 1             ; to 25,1
   step e 4              ; to 29,1
-  goto 24 20 conn2
+  goto 24 20 door2
   step s 1              ; to 24,21
-  goto 27 20 conn2
+  goto 27 20 door2
   step s 1              ; to 27,21
   step e 1              ; to 28,21
-  goto 9 26 conn4
-  goto 11 13 conn2
-  goto 9 9 conn4
-  goto 13 8 conn2
+  goto 9 26 door4
+  goto 11 13 door2
+  goto 9 9 door4
+  goto 13 8 door2
   step n 3              ; to 13,5
-  goto 12 4 conn4
-  goto 2 22 conn2
-  goto 11 18 conn2
+  goto 12 4 door4
+  goto 2 22 door2
+  goto 11 18 door2
   goto 5 24 wall
 objects
   skip 37               ; to 5,1
@@ -9526,17 +9529,17 @@ walls
   goto 12 16 wall
   step n 4              ; to 12,12
   step e 8              ; to 20,12
-  goto 21 25 door6
+  goto 21 25 trap6
   step n 1              ; to 21,24
-  goto 1 13 door6
+  goto 1 13 trap6
   step e 1              ; to 2,13
-  goto 13 8 door6
+  goto 13 8 trap6
   step n 1              ; to 13,7
-  goto 30 19 door6
+  goto 30 19 trap6
   step e 1              ; to 31,19
-  goto 18 16 conn2
+  goto 18 16 door2
   step s 1              ; to 18,17
-  goto 14 16 conn2
+  goto 14 16 door2
   step n 1              ; to 14,15
 objects
   skip 33               ; to 1,1
@@ -9829,43 +9832,43 @@ walls
   step sw 11            ; to 12,26
   goto 9 17 wall
   step ne 4             ; to 13,13
-  goto 0 14 door6
+  goto 0 14 trap6
   step ne 1             ; to 1,13
-  goto 8 14 conn4
+  goto 8 14 door4
   step w 4              ; to 4,14
-  goto 4 16 conn4
+  goto 4 16 door4
   step e 2              ; to 6,16
-  goto 6 18 conn4
+  goto 6 18 door4
   step w 2              ; to 4,18
-  goto 4 20 conn4
+  goto 4 20 door4
   step e 2              ; to 6,20
-  goto 6 22 conn4
+  goto 6 22 door4
   step w 2              ; to 4,22
-  goto 4 24 conn4
+  goto 4 24 door4
   step e 2              ; to 6,24
   goto 9 19 wall
   step se 7             ; to 16,26
-  goto 31 13 door6
-  goto 24 14 conn4
+  goto 31 13 trap6
+  goto 24 14 door4
   step e 4              ; to 28,14
-  goto 28 16 conn4
+  goto 28 16 door4
   step w 2              ; to 26,16
-  goto 26 18 conn4
+  goto 26 18 door4
   step e 2              ; to 28,18
-  goto 28 20 conn4
+  goto 28 20 door4
   step w 2              ; to 26,20
-  goto 26 22 conn4
+  goto 26 22 door4
   step e 2              ; to 28,22
-  goto 28 24 conn4
+  goto 28 24 door4
   step w 2              ; to 26,24
-  goto 12 31 door6
+  goto 12 31 trap6
   step ne 1             ; to 13,30
-  goto 15 31 door6
+  goto 15 31 trap6
   goto 17 30 wall
   goto 15 29 wall
-  goto 17 28 door6
-  goto 19 29 door6
-  goto 20 28 door6
+  goto 17 28 trap6
+  goto 19 29 trap6
+  goto 20 28 trap6
   goto 17 13 wall
   step sw 9             ; to 8,22
   goto 19 13 wall
@@ -10243,32 +10246,32 @@ walls
   step w 30             ; to 1,29
   goto 1 26 wall
   step e 30             ; to 31,26
-  goto 2 6 conn4
+  goto 2 6 door4
   step e 1              ; to 3,6
-  goto 27 3 conn4
+  goto 27 3 door4
   step w 1              ; to 26,3
-  goto 30 7 door6
+  goto 30 7 trap6
   step s 1              ; to 30,8
   step e 1              ; to 31,8
-  goto 17 25 conn2
+  goto 17 25 door2
   step n 1              ; to 17,24
-  goto 13 28 door6
+  goto 13 28 trap6
   step n 1              ; to 13,27
-  goto 11 27 door6
+  goto 11 27 trap6
   step s 1              ; to 11,28
-  goto 2 28 door6
+  goto 2 28 trap6
   step n 1              ; to 2,27
-  goto 16 30 door6
+  goto 16 30 trap6
   step s 1              ; to 16,31
-  goto 18 31 door6
+  goto 18 31 trap6
   step n 1              ; to 18,30
-  goto 21 27 door6
+  goto 21 27 trap6
   step s 1              ; to 21,28
-  goto 23 28 door6
+  goto 23 28 trap6
   step n 1              ; to 23,27
-  goto 31 26 conn4
+  goto 31 26 door4
   step w 1              ; to 30,26
-  goto 3 29 conn4
+  goto 3 29 door4
   step e 1              ; to 4,29
 objects
   skip 33               ; to 1,1
@@ -10488,10 +10491,10 @@ walls
   goto 22 1 wall
   step s 1              ; to 22,2
   step w 1              ; to 21,2
-  goto 23 30 door6
+  goto 23 30 trap6
   goto 16 31 wall
-  goto 16 31 door6
-  goto 25 14 door6
+  goto 16 31 trap6
+  goto 25 14 trap6
 objects
   skip 32               ; to 0,1
   put 32                ; 0,1 ghost generator, strength 1
@@ -10809,13 +10812,13 @@ walls
   step sw 1             ; to 5,5
   goto 2 5 wall
   step w 1              ; to 1,5
-  goto 14 1 door6
+  goto 14 1 trap6
   step s 14             ; to 14,15
   step w 13             ; to 1,15
-  goto 18 1 door6
+  goto 18 1 trap6
   step s 14             ; to 18,15
   step e 13             ; to 31,15
-  goto 1 18 door6
+  goto 1 18 trap6
   step e 30             ; to 31,18
   goto 20 31 wall
   step n 2              ; to 20,29
@@ -11564,36 +11567,36 @@ walls
   goto 25 6 wall
   step s 1              ; to 25,7
   goto 20 11 wall
-  goto 4 2 conn2
-  goto 4 6 conn2
-  goto 16 2 conn2
-  goto 19 10 conn2
+  goto 4 2 door2
+  goto 4 6 door2
+  goto 16 2 door2
+  goto 19 10 door2
   step n 6              ; to 19,4
   step e 4              ; to 23,4
   step s 2              ; to 23,6
   goto 24 4 wall
-  goto 14 8 conn4
-  goto 8 14 conn2
-  goto 8 18 conn2
-  goto 16 18 conn2
-  goto 2 12 conn4
-  goto 2 24 conn4
-  goto 4 30 conn2
-  goto 12 26 conn2
-  goto 16 30 conn2
-  goto 16 22 conn2
-  goto 20 26 conn2
-  goto 24 18 conn2
+  goto 14 8 door4
+  goto 8 14 door2
+  goto 8 18 door2
+  goto 16 18 door2
+  goto 2 12 door4
+  goto 2 24 door4
+  goto 4 30 door2
+  goto 12 26 door2
+  goto 16 30 door2
+  goto 16 22 door2
+  goto 20 26 door2
+  goto 24 18 door2
   goto 30 13 wall
   goto 30 7 wall
-  goto 31 4 conn4
-  goto 28 1 conn2
-  goto 27 11 conn2
+  goto 31 4 door4
+  goto 28 1 door2
+  goto 27 11 door2
   step n 7              ; to 27,4
   step w 2              ; to 25,4
-  goto 20 10 conn4
+  goto 20 10 door4
   step e 4              ; to 24,10
-  goto 10 12 conn4
+  goto 10 12 door4
 objects
   skip 34               ; to 2,1
   put 40                ; 2,1 demon generator, strength 3
@@ -11975,12 +11978,12 @@ walls
   step n 4              ; to 6,25
   step w 6              ; to 0,25
   step s 6              ; to 0,31
-  goto 6 31 conn2
+  goto 6 31 door2
   step n 1              ; to 6,30
   goto 0 2 wall
   goto 7 7 wall
-  goto 29 20 conn4
-  goto 8 28 conn4
+  goto 29 20 door4
+  goto 8 28 door4
 objects
   skip 40               ; to 8,1
   put 19                ; 8,1 treasure
@@ -12353,9 +12356,9 @@ walls
   step se 4             ; to 30,30
   step e 1              ; to 31,30
   goto 14 1 wall
-  goto 0 2 conn4
-  goto 16 2 conn4
-  goto 8 6 conn4
+  goto 0 2 door4
+  goto 16 2 door4
+  goto 8 6 door4
   goto 6 7 wall
   step s 2              ; to 6,9
   goto 10 9 wall
@@ -12364,8 +12367,8 @@ walls
   step s 2              ; to 22,9
   goto 26 9 wall
   step n 2              ; to 26,7
-  goto 26 8 conn2
-  goto 6 8 conn2
+  goto 26 8 door2
+  goto 6 8 door2
   goto 2 15 wall
   step s 2              ; to 2,17
   goto 14 17 wall
@@ -12374,11 +12377,11 @@ walls
   step s 2              ; to 18,17
   goto 30 17 wall
   step n 2              ; to 30,15
-  goto 14 16 conn2
-  goto 2 16 conn2
-  goto 24 22 conn4
-  goto 16 30 conn4
-  goto 0 30 conn4
+  goto 14 16 door2
+  goto 2 16 door2
+  goto 24 22 door4
+  goto 16 30 door4
+  goto 0 30 door4
   goto 6 23 wall
   step s 2              ; to 6,25
   goto 10 25 wall
@@ -12388,9 +12391,9 @@ walls
   goto 26 25 wall
   step n 2              ; to 26,23
   goto 14 31 wall
-  goto 18 31 conn2
-  goto 6 24 conn2
-  goto 22 24 conn2
+  goto 18 31 door2
+  goto 6 24 door2
+  goto 22 24 door2
 objects
   skip 34               ; to 2,1
   put 19                ; 2,1 treasure
@@ -12642,7 +12645,7 @@ walls
   step n 1              ; to 4,28
   step w 1              ; to 3,28
   step n 8              ; to 3,20
-  goto 2 29 conn2
+  goto 2 29 door2
   step n 14             ; to 2,15
   goto 7 29 wall
   step n 4              ; to 7,25
@@ -12704,35 +12707,35 @@ walls
   step n 2              ; to 8,21
   step w 2              ; to 6,21
   step n 10             ; to 6,11
-  goto 25 27 conn4
+  goto 25 27 door4
   step w 14             ; to 11,27
-  goto 4 21 conn4
+  goto 4 21 door4
   step e 1              ; to 5,21
-  goto 3 8 conn4
-  goto 1 11 conn4
-  goto 5 16 conn4
-  goto 9 17 conn4
-  goto 11 4 conn4
-  goto 9 8 conn4
-  goto 23 23 conn4
-  goto 25 23 conn4
-  goto 19 15 conn4
-  goto 25 2 conn4
-  goto 26 7 conn2
-  goto 26 9 conn2
-  goto 0 1 conn2
-  goto 6 7 conn2
-  goto 12 3 conn2
-  goto 10 9 conn2
-  goto 10 12 conn2
+  goto 3 8 door4
+  goto 1 11 door4
+  goto 5 16 door4
+  goto 9 17 door4
+  goto 11 4 door4
+  goto 9 8 door4
+  goto 23 23 door4
+  goto 25 23 door4
+  goto 19 15 door4
+  goto 25 2 door4
+  goto 26 7 door2
+  goto 26 9 door2
+  goto 0 1 door2
+  goto 6 7 door2
+  goto 12 3 door2
+  goto 10 9 door2
+  goto 10 12 door2
   step s 3              ; to 10,15
-  goto 14 11 conn2
-  goto 20 14 conn2
-  goto 10 19 conn2
+  goto 14 11 door2
+  goto 20 14 door2
+  goto 10 19 door2
   step s 1              ; to 10,20
-  goto 16 20 conn2
-  goto 27 30 conn4
-  goto 31 30 conn4
+  goto 16 20 door2
+  goto 27 30 door4
+  goto 31 30 door4
   goto 12 25 wall
   step e 8              ; to 20,25
   step s 1              ; to 20,26
@@ -12742,7 +12745,7 @@ walls
   step w 3              ; to 16,21
   step s 3              ; to 16,24
   goto 2 31 wall
-  goto 5 30 conn4
+  goto 5 30 door4
   step e 1              ; to 6,30
 objects
   skip 36               ; to 4,1
@@ -12976,21 +12979,21 @@ walls
   goto 22 11 wall
   goto 10 13 wall
   goto 10 10 wall
-  goto 5 2 conn4
+  goto 5 2 door4
   step e 20             ; to 25,2
-  goto 10 7 conn4
+  goto 10 7 door4
   step e 4              ; to 14,7
-  goto 14 6 conn2
+  goto 14 6 door2
   step n 1              ; to 14,5
-  goto 9 7 conn2
+  goto 9 7 door2
   step s 8              ; to 9,15
-  goto 7 15 conn2
+  goto 7 15 door2
   step n 6              ; to 7,9
-  goto 4 9 conn2
+  goto 4 9 door2
   step s 6              ; to 4,15
-  goto 7 16 conn4
+  goto 7 16 door4
   step e 2              ; to 9,16
-  goto 6 9 conn4
+  goto 6 9 door4
   step w 1              ; to 5,9
 objects
   skip 101              ; to 5,3
@@ -13206,49 +13209,49 @@ walls
   step n 2              ; to 23,20
   step e 6              ; to 29,20
   step s 4              ; to 29,24
-  goto 10 2 conn4
+  goto 10 2 door4
   step e 12             ; to 22,2
-  goto 15 2 conn2
+  goto 15 2 door2
   step s 2              ; to 15,4
-  goto 17 4 conn2
+  goto 17 4 door2
   step n 1              ; to 17,3
-  goto 30 10 conn4
+  goto 30 10 door4
   step e 1              ; to 31,10
-  goto 30 24 conn4
+  goto 30 24 door4
   step e 1              ; to 31,24
-  goto 15 12 conn4
+  goto 15 12 door4
   step e 2              ; to 17,12
-  goto 11 28 conn2
+  goto 11 28 door2
   step n 5              ; to 11,23
-  goto 5 14 conn2
+  goto 5 14 door2
   step s 4              ; to 5,18
-  goto 3 18 conn2
+  goto 3 18 door2
   step n 4              ; to 3,14
-  goto 3 19 conn4
+  goto 3 19 door4
   step w 2              ; to 1,19
-  goto 5 19 conn4
+  goto 5 19 door4
   step e 3              ; to 8,19
-  goto 8 21 conn4
+  goto 8 21 door4
   step e 2              ; to 10,21
-  goto 10 24 conn4
+  goto 10 24 door4
   step w 2              ; to 8,24
-  goto 8 27 conn4
+  goto 8 27 door4
   step e 2              ; to 10,27
-  goto 7 31 conn2
+  goto 7 31 door2
   step n 10             ; to 7,21
-  goto 6 21 conn4
+  goto 6 21 door4
   step w 5              ; to 1,21
-  goto 1 25 conn4
+  goto 1 25 door4
   step e 5              ; to 6,25
-  goto 4 28 conn4
+  goto 4 28 door4
   step w 3              ; to 1,28
-  goto 4 29 conn4
+  goto 4 29 door4
   step e 2              ; to 6,29
-  goto 4 30 conn2
+  goto 4 30 door2
   step s 1              ; to 4,31
-  goto 4 27 conn2
+  goto 4 27 door2
   step n 1              ; to 4,26
-  goto 16 5 conn4
+  goto 16 5 door4
 objects
   skip 33               ; to 1,1
   put 19                ; 1,1 treasure
@@ -13496,17 +13499,17 @@ walls
   step s 4              ; to 24,28
   goto 22 27 wall
   step n 3              ; to 22,24
-  goto 18 25 conn2
+  goto 18 25 door2
   step n 1              ; to 18,24
-  goto 18 20 conn2
+  goto 18 20 door2
   step s 1              ; to 18,21
-  goto 6 20 conn4
+  goto 6 20 door4
   step e 1              ; to 7,20
-  goto 9 12 conn4
+  goto 9 12 door4
   step e 1              ; to 10,12
-  goto 15 3 conn2
+  goto 15 3 door2
   step n 2              ; to 15,1
-  goto 28 26 conn2
+  goto 28 26 door2
 objects
   skip 33               ; to 1,1
   put 31                ; 1,1 key
@@ -13802,24 +13805,24 @@ walls
   step n 2              ; to 10,28
   goto 14 27 wall
   goto 10 25 wall
-  goto 12 4 conn4
-  goto 13 5 conn2
+  goto 12 4 door4
+  goto 13 5 door2
   step s 3              ; to 13,8
-  goto 9 9 conn4
-  goto 2 22 conn2
-  goto 9 26 conn4
-  goto 29 31 conn2
-  goto 27 20 conn2
+  goto 9 9 door4
+  goto 2 22 door2
+  goto 9 26 door4
+  goto 29 31 door2
+  goto 27 20 door2
   step s 1              ; to 27,21
   step e 1              ; to 28,21
-  goto 24 21 conn2
+  goto 24 21 door2
   step n 1              ; to 24,20
-  goto 23 8 conn2
+  goto 23 8 door2
   step s 2              ; to 23,10
   step e 2              ; to 25,10
   step n 2              ; to 25,8
   step w 1              ; to 24,8
-  goto 18 10 conn4
+  goto 18 10 door4
 objects    end 480    ; the header ends the stream 1 byte(s) early, but the game reads the last command whole
   skip 37               ; to 5,1
   put 31                ; 5,1 key
@@ -14387,107 +14390,107 @@ level 47    ; floor set 7, wall set 6
 left-wall yes
 spare $08 $00
 walls
-  goto 5 1 conn2
+  goto 5 1 door2
   step s 2              ; to 5,3
-  goto 11 3 conn2
+  goto 11 3 door2
   step n 2              ; to 11,1
-  goto 7 6 conn2
+  goto 7 6 door2
   step n 2              ; to 7,4
   step w 6              ; to 1,4
-  goto 1 8 conn4
+  goto 1 8 door4
   step e 17             ; to 18,8
-  goto 18 4 conn4
+  goto 18 4 door4
   step w 9              ; to 9,4
   step s 27             ; to 9,31
-  goto 5 31 conn4
+  goto 5 31 door4
   step n 11             ; to 5,20
   step e 3              ; to 8,20
-  goto 16 31 conn2
+  goto 16 31 door2
   step n 30             ; to 16,1
-  goto 16 18 conn4
+  goto 16 18 door4
   step w 7              ; to 9,18
-  goto 15 13 conn4
+  goto 15 13 door4
   step w 14             ; to 1,13
-  goto 19 1 conn2
+  goto 19 1 door2
   step s 5              ; to 19,6
   step e 1              ; to 20,6
-  goto 20 7 conn4
+  goto 20 7 door4
   step e 1              ; to 21,7
-  goto 21 8 conn4
+  goto 21 8 door4
   step e 1              ; to 22,8
-  goto 22 9 conn4
+  goto 22 9 door4
   step e 1              ; to 23,9
-  goto 23 10 conn4
+  goto 23 10 door4
   step e 1              ; to 24,10
-  goto 24 11 conn4
+  goto 24 11 door4
   step e 1              ; to 25,11
-  goto 25 12 conn4
+  goto 25 12 door4
   step e 1              ; to 26,12
-  goto 26 13 conn4
+  goto 26 13 door4
   step e 1              ; to 27,13
-  goto 27 14 conn4
+  goto 27 14 door4
   step e 1              ; to 28,14
-  goto 28 15 conn4
+  goto 28 15 door4
   step e 2              ; to 30,15
-  goto 30 14 conn4
+  goto 30 14 door4
   step e 1              ; to 31,14
-  goto 31 16 conn4
+  goto 31 16 door4
   step w 1              ; to 30,16
-  goto 31 9 conn4
+  goto 31 9 door4
   step w 1              ; to 30,9
-  goto 30 8 conn4
+  goto 30 8 door4
   step w 1              ; to 29,8
-  goto 29 7 conn4
+  goto 29 7 door4
   step w 1              ; to 28,7
-  goto 28 6 conn4
+  goto 28 6 door4
   step w 1              ; to 27,6
-  goto 27 5 conn4
+  goto 27 5 door4
   step w 1              ; to 26,5
-  goto 26 4 conn4
+  goto 26 4 door4
   step w 1              ; to 25,4
-  goto 25 3 conn4
+  goto 25 3 door4
   step w 1              ; to 24,3
-  goto 24 2 conn4
+  goto 24 2 door4
   step w 1              ; to 23,2
   step n 1              ; to 23,1
-  goto 18 9 conn4
+  goto 18 9 door4
   step e 1              ; to 19,9
-  goto 19 10 conn4
+  goto 19 10 door4
   step e 1              ; to 20,10
-  goto 20 11 conn4
+  goto 20 11 door4
   step e 1              ; to 21,11
-  goto 21 12 conn4
+  goto 21 12 door4
   step e 1              ; to 22,12
-  goto 22 13 conn4
+  goto 22 13 door4
   step e 1              ; to 23,13
-  goto 23 14 conn4
+  goto 23 14 door4
   step e 1              ; to 24,14
-  goto 24 15 conn4
+  goto 24 15 door4
   step e 1              ; to 25,15
-  goto 25 16 conn4
+  goto 25 16 door4
   step e 1              ; to 26,16
-  goto 26 17 conn4
+  goto 26 17 door4
   step e 1              ; to 27,17
-  goto 27 18 conn2
-  goto 27 19 conn4
+  goto 27 18 door2
+  goto 27 19 door4
   step w 1              ; to 26,19
-  goto 26 20 conn4
+  goto 26 20 door4
   step w 1              ; to 25,20
-  goto 25 21 conn4
+  goto 25 21 door4
   step w 1              ; to 24,21
-  goto 24 22 conn4
+  goto 24 22 door4
   step w 1              ; to 23,22
-  goto 23 23 conn4
+  goto 23 23 door4
   step w 1              ; to 22,23
-  goto 22 24 conn4
+  goto 22 24 door4
   step w 1              ; to 21,24
-  goto 21 25 conn4
+  goto 21 25 door4
   step w 1              ; to 20,25
-  goto 20 26 conn4
+  goto 20 26 door4
   step w 1              ; to 19,26
-  goto 19 27 conn4
+  goto 19 27 door4
   step w 1              ; to 18,27
-  goto 18 28 conn4
+  goto 18 28 door4
   step w 2              ; to 16,28
   goto 4 21 wall
   goto 1 21 wall
@@ -14503,41 +14506,41 @@ walls
   goto 11 24 wall
   goto 12 22 wall
   step e 1              ; to 13,22
-  goto 31 19 conn4
+  goto 31 19 door4
   step w 1              ; to 30,19
-  goto 30 20 conn4
+  goto 30 20 door4
   step w 1              ; to 29,20
-  goto 29 21 conn4
+  goto 29 21 door4
   step w 1              ; to 28,21
-  goto 28 22 conn4
+  goto 28 22 door4
   step w 1              ; to 27,22
-  goto 27 23 conn4
+  goto 27 23 door4
   step w 1              ; to 26,23
-  goto 26 24 conn4
+  goto 26 24 door4
   step w 1              ; to 25,24
-  goto 25 25 conn4
+  goto 25 25 door4
   step w 1              ; to 24,25
-  goto 24 26 conn4
+  goto 24 26 door4
   step w 1              ; to 23,26
-  goto 23 27 conn4
+  goto 23 27 door4
   step w 1              ; to 22,27
-  goto 22 28 conn4
+  goto 22 28 door4
   step w 1              ; to 21,28
-  goto 21 29 conn4
+  goto 21 29 door4
   step w 1              ; to 20,29
-  goto 20 30 conn4
+  goto 20 30 door4
   step w 1              ; to 19,30
   step s 1              ; to 19,31
-  goto 31 27 conn4
+  goto 31 27 door4
   step w 1              ; to 30,27
-  goto 30 28 conn4
+  goto 30 28 door4
   step w 1              ; to 29,28
-  goto 29 29 conn4
+  goto 29 29 door4
   step w 1              ; to 28,29
-  goto 28 30 conn4
+  goto 28 30 door4
   step w 1              ; to 27,30
   step s 1              ; to 27,31
-  goto 5 31 conn2
+  goto 5 31 door2
 objects    end 393    ; the header ends the stream 1 byte(s) early, but the game reads the last command whole
   skip 38               ; to 6,1
   put 31 *5             ; 6,1 key
@@ -14780,23 +14783,23 @@ walls
   step e 1              ; to 2,18
   goto 5 18 wall
   step e 1              ; to 6,18
-  goto 3 18 conn4
+  goto 3 18 door4
   step e 1              ; to 4,18
-  goto 13 23 conn2
+  goto 13 23 door2
   step s 4              ; to 13,27
-  goto 21 23 conn4
+  goto 21 23 door4
   step e 2              ; to 23,23
-  goto 23 27 conn4
+  goto 23 27 door4
   step e 2              ; to 25,27
-  goto 8 9 conn4
+  goto 8 9 door4
   step e 2              ; to 10,9
-  goto 29 4 conn4
+  goto 29 4 door4
   step e 2              ; to 31,4
-  goto 29 9 conn4
+  goto 29 9 door4
   step e 2              ; to 31,9
-  goto 5 23 conn4
+  goto 5 23 door4
   step e 1              ; to 6,23
-  goto 18 19 door6
+  goto 18 19 trap6
   step s 4              ; to 18,23
   step e 9              ; to 27,23
 objects
@@ -15031,36 +15034,36 @@ walls
   step s 2              ; to 16,25
   goto 23 16 wall
   step e 4              ; to 27,16
-  goto 4 26 conn2
+  goto 4 26 door2
   step n 1              ; to 4,25
-  goto 16 26 conn2
+  goto 16 26 door2
   step s 1              ; to 16,27
-  goto 16 22 conn2
+  goto 16 22 door2
   step n 1              ; to 16,21
-  goto 28 26 conn2
+  goto 28 26 door2
   step n 1              ; to 28,25
-  goto 28 5 conn2
+  goto 28 5 door2
   step s 1              ; to 28,6
-  goto 16 2 conn2
+  goto 16 2 door2
   step s 1              ; to 16,3
-  goto 16 10 conn2
+  goto 16 10 door2
   step s 1              ; to 16,11
-  goto 12 15 conn2
+  goto 12 15 door2
   step s 2              ; to 12,17
-  goto 20 17 conn2
+  goto 20 17 door2
   step n 2              ; to 20,15
-  goto 21 16 conn4
+  goto 21 16 door4
   step e 1              ; to 22,16
-  goto 11 16 conn4
+  goto 11 16 door4
   step w 1              ; to 10,16
-  goto 6 16 conn4
+  goto 6 16 door4
   step w 1              ; to 5,16
-  goto 29 16 conn4
-  goto 15 20 conn4
+  goto 29 16 door4
+  goto 15 20 door4
   step e 2              ; to 17,20
-  goto 17 12 conn4
+  goto 17 12 door4
   step w 2              ; to 15,12
-  goto 5 4 conn4
+  goto 5 4 door4
   step e 1              ; to 6,4
 objects
   skip 33               ; to 1,1
@@ -15308,13 +15311,13 @@ walls
   goto 30 19 wall
   goto 28 6 wall
   goto 26 8 wall
-  goto 11 9 conn2
+  goto 11 9 door2
   step n 1              ; to 11,8
-  goto 16 1 conn2
-  goto 21 30 conn2
-  goto 10 28 conn2
-  goto 31 13 conn4
-  goto 22 13 conn4
+  goto 16 1 door2
+  goto 21 30 door2
+  goto 10 28 door2
+  goto 31 13 door4
+  goto 22 13 door4
   step w 5              ; to 17,13
 objects
   skip 33               ; to 1,1
@@ -15838,7 +15841,7 @@ level 52    ; floor set 4, wall set 1
 left-wall no
 spare $08 $08
 walls
-  goto 0 17 conn4
+  goto 0 17 door4
   step e 31             ; to 31,17
   goto 0 14 wall
   goto 2 14 wall
@@ -16095,7 +16098,7 @@ walls
   goto 14 1 wall
   step s 5              ; to 14,6
   step sw 4             ; to 10,10
-  goto 16 31 door6
+  goto 16 31 trap6
   step e 2              ; to 18,31
   goto 8 18 wall
   step ne 1             ; to 9,17
@@ -16115,12 +16118,12 @@ walls
   goto 18 1 wall
   step s 5              ; to 18,6
   step se 4             ; to 22,10
-  goto 28 1 conn2
+  goto 28 1 door2
   step s 3              ; to 28,4
   step e 2              ; to 30,4
   step s 7              ; to 30,11
   step e 1              ; to 31,11
-  goto 26 6 conn4
+  goto 26 6 door4
   step e 2              ; to 28,6
   step s 7              ; to 28,13
   step e 2              ; to 30,13
@@ -16131,11 +16134,11 @@ walls
   step n 2              ; to 23,14
   goto 26 11 wall
   step e 1              ; to 27,11
-  goto 31 20 conn4
+  goto 31 20 door4
   step w 2              ; to 29,20
   step s 3              ; to 29,23
   step e 2              ; to 31,23
-  goto 27 20 conn2
+  goto 27 20 door2
   step s 4              ; to 27,24
   step w 3              ; to 24,24
   goto 18 27 wall
@@ -16510,9 +16513,9 @@ walls
   step sw 3             ; to 28,20
   goto 25 15 wall
   step se 2             ; to 27,17
-  goto 13 25 conn4
+  goto 13 25 door4
   step w 1              ; to 12,25
-  goto 12 30 conn4
+  goto 12 30 door4
   step e 1              ; to 13,30
   goto 27 1 wall
   goto 31 30 wall
@@ -16940,18 +16943,18 @@ walls
   step w 3              ; to 15,12
   goto 4 31 wall
   goto 11 31 wall
-  goto 26 31 conn2
-  goto 20 27 conn2
+  goto 26 31 door2
+  goto 20 27 door2
   step n 1              ; to 20,26
-  goto 3 7 conn4
+  goto 3 7 door4
   step w 2              ; to 1,7
-  goto 26 1 door6
+  goto 26 1 trap6
   step s 1              ; to 26,2
-  goto 25 23 conn4
+  goto 25 23 door4
   step e 2              ; to 27,23
-  goto 26 21 conn4
+  goto 26 21 door4
   step e 1              ; to 27,21
-  goto 14 7 conn2
+  goto 14 7 door2
   step s 1              ; to 14,8
   goto 7 7 wall
 objects
@@ -17272,7 +17275,7 @@ walls
   goto 18 15 wall
   step n 1              ; to 18,14
   step w 4              ; to 14,14
-  goto 15 3 door6
+  goto 15 3 trap6
   goto 11 7 wall
 objects
   skip 33               ; to 1,1
@@ -17545,10 +17548,10 @@ walls
   step e 12             ; to 24,22
   step n 16             ; to 24,6
   step w 20             ; to 4,6
-  goto 4 3 conn4
+  goto 4 3 door4
   step e 24             ; to 28,3
   step s 23             ; to 28,26
-  goto 4 7 conn2
+  goto 4 7 door2
   step s 22             ; to 4,29
   step e 24             ; to 28,29
 objects
@@ -18603,9 +18606,9 @@ walls
   step s 1              ; to 18,21
   step se 1             ; to 19,22
   goto 19 8 wall
-  goto 14 18 conn4
+  goto 14 18 door4
   step e 2              ; to 16,18
-  goto 11 15 conn4
+  goto 11 15 door4
   step w 3              ; to 8,15
 objects
   skip 33               ; to 1,1
@@ -19003,11 +19006,11 @@ walls
   step se 2             ; to 8,5
   goto 6 5 wall
   step s 2              ; to 6,7
-  goto 1 16 conn4
+  goto 1 16 door4
   goto 2 16 wall
   step ne 14            ; to 16,2
   step se 14            ; to 30,16
-  goto 31 16 conn4
+  goto 31 16 door4
   goto 22 2 wall
   step sw 2             ; to 20,4
   goto 10 2 wall
@@ -19235,73 +19238,73 @@ walls
   step w 27             ; to 1,24
   goto 1 28 wall
   step e 30             ; to 31,28
-  goto 31 30 conn4
+  goto 31 30 door4
   step w 3              ; to 28,30
   step s 1              ; to 28,31
-  goto 9 31 conn2
+  goto 9 31 door2
   step n 2              ; to 9,29
-  goto 5 29 conn2
+  goto 5 29 door2
   step s 2              ; to 5,31
-  goto 3 31 conn2
+  goto 3 31 door2
   step n 2              ; to 3,29
-  goto 30 28 conn4
+  goto 30 28 door4
   step w 2              ; to 28,28
-  goto 7 3 conn2
+  goto 7 3 door2
   step n 2              ; to 7,1
-  goto 4 4 conn4
+  goto 4 4 door4
   step w 3              ; to 1,4
-  goto 16 4 conn4
+  goto 16 4 door4
   step e 3              ; to 19,4
-  goto 24 3 conn2
+  goto 24 3 door2
   step n 2              ; to 24,1
-  goto 21 5 conn2
+  goto 21 5 door2
   step s 2              ; to 21,7
-  goto 23 8 conn4
+  goto 23 8 door4
   step e 3              ; to 26,8
-  goto 28 7 conn2
+  goto 28 7 door2
   step n 2              ; to 28,5
-  goto 30 4 conn4
+  goto 30 4 door4
   step e 1              ; to 31,4
-  goto 6 5 conn2
+  goto 6 5 door2
   step s 2              ; to 6,7
-  goto 1 8 conn4
+  goto 1 8 door4
   step e 1              ; to 2,8
-  goto 1 10 conn4
+  goto 1 10 door4
   step e 1              ; to 2,10
   step s 1              ; to 2,11
-  goto 4 11 conn2
+  goto 4 11 door2
   step n 2              ; to 4,9
-  goto 5 12 conn4
+  goto 5 12 door4
   step e 3              ; to 8,12
-  goto 9 11 conn2
+  goto 9 11 door2
   step n 2              ; to 9,9
-  goto 9 13 conn2
+  goto 9 13 door2
   step s 2              ; to 9,15
-  goto 21 11 conn2
+  goto 21 11 door2
   step n 2              ; to 21,9
-  goto 22 13 conn2
+  goto 22 13 door2
   step s 2              ; to 22,15
-  goto 23 17 conn2
+  goto 23 17 door2
   step s 2              ; to 23,19
-  goto 26 12 conn4
+  goto 26 12 door4
   step e 3              ; to 29,12
-  goto 14 12 conn4
+  goto 14 12 door4
   step e 3              ; to 17,12
-  goto 24 16 conn4
+  goto 24 16 door4
   step e 3              ; to 27,16
-  goto 8 19 conn2
+  goto 8 19 door2
   step n 2              ; to 8,17
-  goto 8 21 conn2
+  goto 8 21 door2
   step s 2              ; to 8,23
-  goto 1 20 conn4
+  goto 1 20 door4
   step e 1              ; to 2,20
-  goto 31 24 conn4
+  goto 31 24 door4
   step w 2              ; to 29,24
-  goto 22 27 conn2
+  goto 22 27 door2
   step n 2              ; to 22,25
-  goto 12 27 conn2
+  goto 12 27 door2
   step n 2              ; to 12,25
-  goto 7 28 conn4
+  goto 7 28 door4
   step w 1              ; to 6,28
 objects
   skip 33               ; to 1,1
@@ -19561,7 +19564,7 @@ walls
   step e 7              ; to 20,18
   step n 1              ; to 20,17
   step e 10             ; to 30,17
-  goto 31 17 conn4
+  goto 31 17 door4
   goto 22 16 wall
   step n 3              ; to 22,13
   step ne 8             ; to 30,5
@@ -19586,14 +19589,14 @@ walls
   step e 12             ; to 13,14
   goto 10 19 wall
   step sw 9             ; to 1,28
-  goto 6 9 conn4
+  goto 6 9 door4
   step w 1              ; to 5,9
   step n 1              ; to 5,8
-  goto 16 9 conn4
+  goto 16 9 door4
   step e 1              ; to 17,9
-  goto 12 16 conn2
+  goto 12 16 door2
   step n 1              ; to 12,15
-  goto 17 21 conn4
+  goto 17 21 door4
   step w 1              ; to 16,21
 objects
   skip 33               ; to 1,1
@@ -20300,7 +20303,7 @@ walls
   step ne 3             ; to 8,7
   goto 5 12 wall
   step sw 2             ; to 3,14
-  goto 2 14 conn4
+  goto 2 14 door4
   step w 1              ; to 1,14
   goto 1 17 wall
   goto 4 17 wall
@@ -20367,7 +20370,7 @@ walls
   goto 20 11 wall
   goto 17 10 wall
   step se 3             ; to 20,13
-  goto 22 1 conn2
+  goto 22 1 door2
   goto 29 9 wall
   step se 2             ; to 31,11
 objects
@@ -20550,38 +20553,38 @@ walls
   step e 2              ; to 9,21
   goto 12 5 wall
   step e 10             ; to 22,5
-  goto 7 5 conn2
+  goto 7 5 door2
   step n 4              ; to 7,1
-  goto 11 13 conn2
+  goto 11 13 door2
   step n 11             ; to 11,2
   step e 10             ; to 21,2
   step s 11             ; to 21,13
-  goto 12 6 conn4
+  goto 12 6 door4
   step e 8              ; to 20,6
-  goto 19 7 conn2
+  goto 19 7 door2
   step s 6              ; to 19,13
-  goto 17 13 conn2
+  goto 17 13 door2
   step n 7              ; to 17,6
-  goto 15 6 conn2
+  goto 15 6 door2
   step s 7              ; to 15,13
-  goto 13 13 conn2
+  goto 13 13 door2
   step n 6              ; to 13,7
-  goto 21 10 conn4
+  goto 21 10 door4
   step e 3              ; to 24,10
   step s 5              ; to 24,15
-  goto 12 28 conn2
+  goto 12 28 door2
   step n 13             ; to 12,15
   step e 2              ; to 14,15
   step s 11             ; to 14,26
-  goto 16 26 conn2
+  goto 16 26 door2
   step n 11             ; to 16,15
   step e 4              ; to 20,15
   step s 12             ; to 20,27
-  goto 18 26 conn2
+  goto 18 26 door2
   step n 9              ; to 18,17
-  goto 9 16 conn4
+  goto 9 16 door4
   step w 8              ; to 1,16
-  goto 20 28 conn2
+  goto 20 28 door2
 objects
   skip 33               ; to 1,1
   put 38                ; 1,1 demon generator, strength 1
@@ -20820,22 +20823,22 @@ level 70    ; floor set 6, wall set 6
 left-wall yes
 spare $0C $00
 walls
-  goto 4 4 conn2
+  goto 4 4 door2
   step s 24             ; to 4,28
   step e 24             ; to 28,28
   step n 25             ; to 28,3
   step w 24             ; to 4,3
-  goto 7 7 conn4
+  goto 7 7 door4
   step e 18             ; to 25,7
   step s 18             ; to 25,25
   step w 18             ; to 7,25
   step n 17             ; to 7,8
-  goto 10 10 conn4
+  goto 10 10 door4
   step e 12             ; to 22,10
   step s 12             ; to 22,22
   step w 12             ; to 10,22
   step n 11             ; to 10,11
-  goto 14 13 conn4
+  goto 14 13 door4
   step e 5              ; to 19,13
   step s 6              ; to 19,19
   step w 6              ; to 13,19
@@ -21033,56 +21036,56 @@ level 71    ; floor set 7, wall set 6
 left-wall yes
 spare $04 $11
 walls
-  goto 3 1 conn2
+  goto 3 1 door2
   step s 17             ; to 3,18
   step e 5              ; to 8,18
   step s 13             ; to 8,31
-  goto 3 31 conn2
+  goto 3 31 door2
   step n 5              ; to 3,26
   step w 2              ; to 1,26
-  goto 1 22 conn4
+  goto 1 22 door4
   step e 12             ; to 13,22
   step n 12             ; to 13,10
   step e 4              ; to 17,10
-  goto 12 14 conn4
+  goto 12 14 door4
   step w 4              ; to 8,14
   step n 4              ; to 8,10
   step w 4              ; to 4,10
-  goto 1 6 conn4
+  goto 1 6 door4
   step e 1              ; to 2,6
-  goto 4 2 conn4
+  goto 4 2 door4
   step e 4              ; to 8,2
   step s 4              ; to 8,6
   step e 5              ; to 13,6
   step n 4              ; to 13,2
   step e 4              ; to 17,2
-  goto 18 1 conn2
+  goto 18 1 door2
   step s 13             ; to 18,14
   step e 4              ; to 22,14
-  goto 19 6 conn4
+  goto 19 6 door4
   step e 4              ; to 23,6
   step n 5              ; to 23,1
-  goto 24 2 conn4
+  goto 24 2 door4
   step e 3              ; to 27,2
-  goto 28 1 conn2
+  goto 28 1 door2
   step s 5              ; to 28,6
   step e 3              ; to 31,6
-  goto 31 22 conn4
+  goto 31 22 door4
   step w 8              ; to 23,22
   step n 12             ; to 23,10
   step e 5              ; to 28,10
   step s 8              ; to 28,18
   step e 3              ; to 31,18
-  goto 23 18 conn4
+  goto 23 18 door4
   step w 9              ; to 14,18
-  goto 18 19 conn2
+  goto 18 19 door2
   step s 6              ; to 18,25
-  goto 31 26 conn4
+  goto 31 26 door4
   step w 18             ; to 13,26
   step s 5              ; to 13,31
-  goto 23 31 conn2
+  goto 23 31 door2
   step n 4              ; to 23,27
-  goto 31 29 conn4
+  goto 31 29 door4
   step w 4              ; to 27,29
   step s 2              ; to 27,31
 objects
@@ -21350,17 +21353,17 @@ walls
   step w 17             ; to 3,25
   goto 3 28 wall
   step e 17             ; to 20,28
-  goto 20 31 conn2
+  goto 20 31 door2
   step n 2              ; to 20,29
-  goto 20 27 conn2
+  goto 20 27 door2
   step n 1              ; to 20,26
-  goto 20 24 conn2
+  goto 20 24 door2
   step n 1              ; to 20,23
-  goto 20 21 conn2
+  goto 20 21 door2
   step n 1              ; to 20,20
-  goto 20 18 conn2
+  goto 20 18 door2
   step n 1              ; to 20,17
-  goto 21 16 conn4
+  goto 21 16 door4
   step e 1              ; to 22,16
   goto 23 9 wall
   step s 22             ; to 23,31
@@ -21368,17 +21371,17 @@ walls
   step n 18             ; to 26,11
   goto 29 11 wall
   step s 18             ; to 29,29
-  goto 24 11 conn4
+  goto 24 11 door4
   step e 1              ; to 25,11
-  goto 27 11 conn4
+  goto 27 11 door4
   step e 1              ; to 28,11
-  goto 30 11 conn4
+  goto 30 11 door4
   step e 1              ; to 31,11
-  goto 9 6 conn2
+  goto 9 6 door2
   step s 1              ; to 9,7
-  goto 9 4 conn2
+  goto 9 4 door2
   step n 1              ; to 9,3
-  goto 9 1 conn2
+  goto 9 1 door2
 objects
   skip 34               ; to 2,1
   put 54                ; 2,1 exit
@@ -21944,15 +21947,15 @@ level 74    ; floor set 2, wall set 1
 left-wall yes
 spare $14 $0E
 walls
-  goto 4 1 door6
+  goto 4 1 trap6
   step s 5              ; to 4,6
   step e 1              ; to 5,6
   step s 3              ; to 5,9
-  goto 8 9 door6
+  goto 8 9 trap6
   step n 8              ; to 8,1
-  goto 28 1 door6
+  goto 28 1 trap6
   step s 9              ; to 28,10
-  goto 25 11 door6
+  goto 25 11 trap6
   step n 10             ; to 25,1
   goto 12 1 wall
   step s 4              ; to 12,5
@@ -21971,56 +21974,56 @@ walls
   goto 16 17 wall
   goto 13 5 wall
   step e 8              ; to 21,5
-  goto 13 5 conn2
+  goto 13 5 door2
   step s 12             ; to 13,17
-  goto 15 16 conn2
+  goto 15 16 door2
   step n 11             ; to 15,5
-  goto 17 5 conn2
+  goto 17 5 door2
   step s 12             ; to 17,17
-  goto 19 16 conn2
+  goto 19 16 door2
   step n 11             ; to 19,5
-  goto 21 5 conn2
+  goto 21 5 door2
   step s 12             ; to 21,17
-  goto 21 18 conn4
+  goto 21 18 door4
   step w 4              ; to 17,18
-  goto 8 10 conn2
+  goto 8 10 door2
   step s 10             ; to 8,20
   step e 17             ; to 25,20
   step n 8              ; to 25,12
-  goto 5 10 conn2
+  goto 5 10 door2
   step s 8              ; to 5,18
-  goto 4 18 conn2
+  goto 4 18 door2
   step s 6              ; to 4,24
   step e 5              ; to 9,24
   goto 16 21 wall
   step s 10             ; to 16,31
   goto 19 31 wall
   step n 10             ; to 19,21
-  goto 28 11 conn2
+  goto 28 11 door2
   step s 10             ; to 28,21
-  goto 29 16 conn4
+  goto 29 16 door4
   step e 1              ; to 30,16
   step s 8              ; to 30,24
   step w 11             ; to 19,24
-  goto 19 22 conn4
+  goto 19 22 door4
   step e 10             ; to 29,22
-  goto 30 26 conn4
+  goto 30 26 door4
   step w 11             ; to 19,26
-  goto 19 28 conn4
+  goto 19 28 door4
   step e 11             ; to 30,28
-  goto 30 30 conn4
+  goto 30 30 door4
   step w 11             ; to 19,30
-  goto 30 31 conn2
-  goto 30 27 conn2
-  goto 16 23 conn4
+  goto 30 31 door2
+  goto 30 27 door2
+  goto 16 23 door4
   step w 8              ; to 8,23
   step s 2              ; to 8,25
   step e 8              ; to 16,25
-  goto 9 26 conn2
+  goto 9 26 door2
   step s 2              ; to 9,28
-  goto 9 27 conn4
+  goto 9 27 door4
   step e 7              ; to 16,27
-  goto 16 29 conn4
+  goto 16 29 door4
   step w 7              ; to 9,29
 objects
   skip 33               ; to 1,1
@@ -22973,7 +22976,7 @@ level 77    ; floor set 5, wall set 2
 left-wall yes
 spare $00 $03
 walls
-  goto 1 2 door6
+  goto 1 2 trap6
   step ne 1             ; to 2,1
   step s 28             ; to 2,29
   step e 27             ; to 29,29
@@ -23051,14 +23054,14 @@ walls
   goto 14 19 wall
   step e 2              ; to 16,19
   goto 19 16 wall
-  goto 12 2 conn2
+  goto 12 2 door2
   step n 1              ; to 12,1
-  goto 20 16 conn4
-  goto 22 17 conn4
-  goto 28 20 conn4
-  goto 24 18 conn4
-  goto 26 17 conn4
-  goto 31 30 conn4
+  goto 20 16 door4
+  goto 22 17 door4
+  goto 28 20 door4
+  goto 24 18 door4
+  goto 26 17 door4
+  goto 31 30 door4
   step w 1              ; to 30,30
   step s 1              ; to 30,31
 objects    end 442    ; the header ends the stream 1 byte(s) early, but the game reads the last command whole
@@ -23432,14 +23435,14 @@ walls
   step n 4              ; to 4,5
   goto 13 1 wall
   step s 17             ; to 13,18
-  goto 15 19 conn4
+  goto 15 19 door4
   step w 4              ; to 11,19
-  goto 11 10 conn4
+  goto 11 10 door4
   step e 2              ; to 13,10
   step n 2              ; to 13,8
-  goto 21 8 conn2
+  goto 21 8 door2
   step s 4              ; to 21,12
-  goto 4 4 conn2
+  goto 4 4 door2
   step n 3              ; to 4,1
   goto 24 1 wall
   step s 21             ; to 24,22
@@ -23447,7 +23450,7 @@ walls
   step s 20             ; to 27,27
   step w 22             ; to 5,27
   step n 7              ; to 5,20
-  goto 24 23 conn2
+  goto 24 23 door2
   step s 3              ; to 24,26
 objects
   skip 33               ; to 1,1
@@ -23711,13 +23714,13 @@ level 79    ; floor set 7, wall set 2
 left-wall yes
 spare $00 $21
 walls
-  goto 8 1 conn2
+  goto 8 1 door2
   step s 30             ; to 8,31
-  goto 14 31 conn2
+  goto 14 31 door2
   step n 30             ; to 14,1
-  goto 21 1 conn2
+  goto 21 1 door2
   step s 30             ; to 21,31
-  goto 28 31 conn2
+  goto 28 31 door2
   step n 30             ; to 28,1
 objects
   skip 33               ; to 1,1
@@ -23972,18 +23975,18 @@ walls
   step e 18             ; to 28,28
   step n 24             ; to 28,4
   step w 1              ; to 27,4
-  goto 24 8 conn4
+  goto 24 8 door4
   step w 14             ; to 10,8
   step s 16             ; to 10,24
   step e 14             ; to 24,24
   step n 15             ; to 24,9
-  goto 13 20 conn2
+  goto 13 20 door2
   step n 9              ; to 13,11
   step e 6              ; to 19,11
   step s 9              ; to 19,20
   step w 5              ; to 14,20
   goto 8 31 wall
-  goto 28 31 conn2
+  goto 28 31 door2
   goto 11 23 wall
   goto 11 9 wall
   goto 23 9 wall
@@ -24390,9 +24393,9 @@ walls
   step n 1              ; to 24,30
   step ne 1             ; to 25,29
   step e 6              ; to 31,29
-  goto 7 28 door6
+  goto 7 28 trap6
   step e 2              ; to 9,28
-  goto 9 16 door6
+  goto 9 16 trap6
   step e 2              ; to 11,16
   goto 9 11 wall
 objects
@@ -25204,9 +25207,9 @@ walls
   step s 2              ; to 20,30
   step w 2              ; to 18,30
   step s 1              ; to 18,31
-  goto 10 15 conn2
+  goto 10 15 door2
   step s 6              ; to 10,21
-  goto 1 20 conn4
+  goto 1 20 door4
   step e 6              ; to 7,20
 objects
   skip 33               ; to 1,1
@@ -25943,8 +25946,8 @@ walls
   step n 4              ; to 2,26
   step e 4              ; to 6,26
   step s 5              ; to 6,31
-  goto 2 31 conn2
-  goto 1 26 conn4
+  goto 2 31 door2
+  goto 1 26 door4
   goto 10 16 wall
   step s 1              ; to 10,17
   goto 14 17 wall
@@ -26136,21 +26139,21 @@ walls
   goto 17 16 wall
   step n 2              ; to 17,14
   step w 1              ; to 16,14
-  goto 18 16 conn4
+  goto 18 16 door4
   step e 7              ; to 25,16
-  goto 25 18 conn4
+  goto 25 18 door4
   step w 7              ; to 18,18
-  goto 17 19 conn2
+  goto 17 19 door2
   step s 8              ; to 17,27
-  goto 15 27 conn2
+  goto 15 27 door2
   step n 8              ; to 15,19
-  goto 12 17 conn4
+  goto 12 17 door4
   step w 7              ; to 5,17
-  goto 5 15 conn4
+  goto 5 15 door4
   step e 7              ; to 12,15
-  goto 14 13 conn2
+  goto 14 13 door2
   step n 7              ; to 14,6
-  goto 16 6 conn2
+  goto 16 6 door2
   step s 7              ; to 16,13
   goto 1 24 wall
   step n 2              ; to 1,22
@@ -26379,16 +26382,16 @@ level 89    ; floor set 1, wall set 5
 left-wall yes
 spare $10 $08
 walls
-  goto 1 14 conn4
+  goto 1 14 door4
   step e 14             ; to 15,14
   step n 13             ; to 15,1
-  goto 17 1 conn2
+  goto 17 1 door2
   step s 14             ; to 17,15
   step e 14             ; to 31,15
-  goto 31 17 conn4
+  goto 31 17 door4
   step w 14             ; to 17,17
   step s 14             ; to 17,31
-  goto 1 16 conn4
+  goto 1 16 door4
   step e 14             ; to 15,16
   step s 15             ; to 15,31
   goto 30 26 wall
@@ -26404,16 +26407,16 @@ walls
   goto 5 25 wall
   goto 8 27 wall
   step e 2              ; to 10,27
-  goto 24 1 conn2
+  goto 24 1 door2
   step s 7              ; to 24,8
   step e 7              ; to 31,8
-  goto 31 6 conn4
+  goto 31 6 door4
   step w 5              ; to 26,6
   step n 5              ; to 26,1
-  goto 28 1 conn2
+  goto 28 1 door2
   step s 3              ; to 28,4
   step e 3              ; to 31,4
-  goto 30 1 conn2
+  goto 30 1 door2
   step s 1              ; to 30,2
   step e 1              ; to 31,2
 objects
@@ -26618,7 +26621,7 @@ walls
   goto 26 14 wall
   step n 8              ; to 26,6
   step w 8              ; to 18,6
-  goto 31 30 conn4
+  goto 31 30 door4
   step w 1              ; to 30,30
   step s 1              ; to 30,31
 objects
@@ -26812,9 +26815,9 @@ walls
   step s 4              ; to 5,28
   step e 4              ; to 9,28
   step s 3              ; to 9,31
-  goto 5 26 conn2
+  goto 5 26 door2
   step s 1              ; to 5,27
-  goto 8 30 conn4
+  goto 8 30 door4
   step w 1              ; to 7,30
   step s 1              ; to 7,31
   goto 11 2 wall
@@ -27048,14 +27051,14 @@ level 92    ; floor set 4, wall set 5
 left-wall yes
 spare $02 $00
 walls
-  goto 14 1 conn2
+  goto 14 1 door2
   step s 1              ; to 14,2
   step e 2              ; to 16,2
   step s 2              ; to 16,4
   step e 7              ; to 23,4
-  goto 24 1 conn2
+  goto 24 1 door2
   step s 7              ; to 24,8
-  goto 15 8 conn2
+  goto 15 8 door2
   step n 2              ; to 15,6
   step e 8              ; to 23,6
   goto 24 6 wall
@@ -27140,20 +27143,20 @@ walls
   goto 16 28 wall
   goto 16 26 wall
   goto 16 24 wall
-  goto 13 23 conn4
+  goto 13 23 door4
   step w 4              ; to 9,23
   step n 4              ; to 9,19
-  goto 14 14 conn2
+  goto 14 14 door2
   step s 3              ; to 14,17
-  goto 14 18 conn4
+  goto 14 18 door4
   step e 4              ; to 18,18
   step n 4              ; to 18,14
   step w 3              ; to 15,14
-  goto 24 20 conn2
-  goto 24 22 conn2
+  goto 24 20 door2
+  goto 24 22 door2
   step s 1              ; to 24,23
   step w 1              ; to 23,23
-  goto 10 9 conn4
+  goto 10 9 door4
   step w 2              ; to 8,9
 objects
   skip 33               ; to 1,1
@@ -27378,46 +27381,46 @@ walls
   step n 30             ; to 19,1
   goto 26 1 wall
   step s 30             ; to 26,31
-  goto 6 3 conn2
-  goto 13 3 conn2
-  goto 19 3 conn2
-  goto 26 3 conn2
-  goto 29 6 conn4
-  goto 23 6 conn4
-  goto 16 6 conn4
-  goto 9 6 conn4
-  goto 3 6 conn4
-  goto 26 10 conn2
-  goto 19 9 conn2
-  goto 13 10 conn2
-  goto 6 9 conn2
-  goto 3 13 conn4
-  goto 10 13 conn4
-  goto 16 13 conn4
-  goto 22 13 conn4
-  goto 29 13 conn4
-  goto 26 16 conn2
-  goto 19 16 conn2
-  goto 13 16 conn2
-  goto 6 16 conn2
-  goto 3 19 conn4
-  goto 10 19 conn4
-  goto 16 19 conn4
-  goto 23 19 conn4
-  goto 29 19 conn4
-  goto 26 23 conn2
-  goto 26 29 conn2
-  goto 19 29 conn2
-  goto 13 29 conn2
-  goto 6 29 conn2
-  goto 3 26 conn4
-  goto 9 26 conn4
-  goto 16 26 conn4
-  goto 22 26 conn4
-  goto 29 26 conn4
-  goto 19 22 conn2
-  goto 13 23 conn2
-  goto 6 22 conn2
+  goto 6 3 door2
+  goto 13 3 door2
+  goto 19 3 door2
+  goto 26 3 door2
+  goto 29 6 door4
+  goto 23 6 door4
+  goto 16 6 door4
+  goto 9 6 door4
+  goto 3 6 door4
+  goto 26 10 door2
+  goto 19 9 door2
+  goto 13 10 door2
+  goto 6 9 door2
+  goto 3 13 door4
+  goto 10 13 door4
+  goto 16 13 door4
+  goto 22 13 door4
+  goto 29 13 door4
+  goto 26 16 door2
+  goto 19 16 door2
+  goto 13 16 door2
+  goto 6 16 door2
+  goto 3 19 door4
+  goto 10 19 door4
+  goto 16 19 door4
+  goto 23 19 door4
+  goto 29 19 door4
+  goto 26 23 door2
+  goto 26 29 door2
+  goto 19 29 door2
+  goto 13 29 door2
+  goto 6 29 door2
+  goto 3 26 door4
+  goto 9 26 door4
+  goto 16 26 door4
+  goto 22 26 door4
+  goto 29 26 door4
+  goto 19 22 door2
+  goto 13 23 door2
+  goto 6 22 door2
 objects
   skip 35               ; to 3,1
   put 21                ; 3,1 food
@@ -27754,7 +27757,7 @@ walls
   step nw 3             ; to 23,5
   step w 5              ; to 18,5
   step nw 4             ; to 14,1
-  goto 18 1 door6
+  goto 18 1 trap6
   step e 1              ; to 19,1
   step se 2             ; to 21,3
   step ne 1             ; to 22,2
@@ -27763,7 +27766,7 @@ walls
   step ne 1             ; to 26,2
   step se 4             ; to 30,6
   goto 31 7 wall
-  goto 7 16 conn4
+  goto 7 16 door4
   step e 2              ; to 9,16
 objects    end 283    ; the header ends the stream 1 byte(s) early, but the game reads the last command whole
   skip 33               ; to 1,1
@@ -28038,19 +28041,19 @@ walls
   step se 8             ; to 25,31
   goto 14 31 wall
   step n 5              ; to 14,26
-  goto 12 18 conn4
+  goto 12 18 door4
   step w 1              ; to 11,18
-  goto 8 30 conn2
+  goto 8 30 door2
   step s 1              ; to 8,31
-  goto 3 31 conn2
+  goto 3 31 door2
   step n 1              ; to 3,30
   goto 7 21 wall
   step w 1              ; to 6,21
-  goto 17 4 conn4
+  goto 17 4 door4
   step w 2              ; to 15,4
   goto 6 16 wall
   step e 1              ; to 7,16
-  goto 6 11 conn4
+  goto 6 11 door4
   step e 1              ; to 7,11
   goto 18 17 wall
   step ne 1             ; to 19,16
@@ -28284,7 +28287,7 @@ walls
   step nw 9             ; to 22,21
   step n 12             ; to 22,9
   step ne 8             ; to 30,1
-  goto 12 12 conn4
+  goto 12 12 door4
   step e 6              ; to 18,12
   step s 6              ; to 18,18
   step w 6              ; to 12,18
@@ -28305,7 +28308,7 @@ walls
   step sw 3             ; to 9,21
   step e 1              ; to 10,21
   step ne 2             ; to 12,19
-  goto 13 1 door6
+  goto 13 1 trap6
   step s 2              ; to 13,3
   step e 4              ; to 17,3
   step n 2              ; to 17,1
@@ -28313,23 +28316,23 @@ walls
   step s 1              ; to 14,5
   step e 2              ; to 16,5
   step n 1              ; to 16,4
-  goto 1 12 door6
+  goto 1 12 trap6
   step e 4              ; to 5,12
   step s 7              ; to 5,19
   step w 4              ; to 1,19
-  goto 12 31 door6
+  goto 12 31 trap6
   step n 3              ; to 12,28
   step e 2              ; to 14,28
   step n 1              ; to 14,27
-  goto 18 31 door6
+  goto 18 31 trap6
   step n 3              ; to 18,28
   step w 2              ; to 16,28
   step n 1              ; to 16,27
   goto 16 26 wall
   step w 2              ; to 14,26
-  goto 28 13 door6
+  goto 28 13 trap6
   step e 3              ; to 31,13
-  goto 28 14 door6
+  goto 28 14 trap6
   step s 3              ; to 28,17
   step e 3              ; to 31,17
   goto 27 16 wall
@@ -28570,26 +28573,26 @@ walls
   goto 6 23 wall
   goto 6 21 wall
   goto 8 21 wall
-  goto 11 1 conn2
-  goto 13 1 door6
+  goto 11 1 door2
+  goto 13 1 trap6
   step s 3              ; to 13,4
   step e 4              ; to 17,4
   step n 3              ; to 17,1
-  goto 27 3 conn2
-  goto 29 4 conn4
-  goto 30 1 door6
+  goto 27 3 door2
+  goto 29 4 door4
+  goto 30 1 trap6
   step s 1              ; to 30,2
   step e 1              ; to 31,2
-  goto 28 28 conn4
-  goto 27 29 conn2
-  goto 30 31 door6
+  goto 28 28 door4
+  goto 27 29 door2
+  goto 30 31 trap6
   step n 1              ; to 30,30
   step e 1              ; to 31,30
-  goto 5 31 door6
+  goto 5 31 trap6
   step n 3              ; to 5,28
   step w 4              ; to 1,28
-  goto 3 28 conn4
-  goto 5 29 conn2
+  goto 3 28 door4
+  goto 5 29 door2
 objects
   skip 40               ; to 8,1
   put 19                ; 8,1 treasure
@@ -28765,13 +28768,13 @@ walls
   goto 30 1 wall
   step se 1             ; to 31,2
   goto 26 1 wall
-  goto 8 2 door6
-  goto 13 2 door6
-  goto 17 12 door6
+  goto 8 2 trap6
+  goto 13 2 trap6
+  goto 17 12 trap6
   step sw 1             ; to 16,13
   step nw 1             ; to 15,12
-  goto 25 14 door6
-  goto 3 24 door6
+  goto 25 14 trap6
+  goto 3 24 trap6
 objects
   skip 32               ; to 0,1
   put 34                ; 0,1 ghost generator, strength 3
@@ -29113,9 +29116,9 @@ walls
   step n 2              ; to 8,5
   step e 2              ; to 10,5
   step n 4              ; to 10,1
-  goto 6 7 conn4
+  goto 6 7 door4
   step e 1              ; to 7,7
-  goto 8 8 conn2
+  goto 8 8 door2
   step s 1              ; to 8,9
   goto 31 8 wall
   step w 6              ; to 25,8
@@ -29143,10 +29146,10 @@ walls
   goto 0 29 wall
   step e 16             ; to 16,29
   step s 2              ; to 16,31
-  goto 11 3 conn4
+  goto 11 3 door4
   step e 6              ; to 17,3
   step n 2              ; to 17,1
-  goto 19 1 door6
+  goto 19 1 trap6
   step s 4              ; to 19,5
   step w 8              ; to 11,5
 objects
@@ -29438,7 +29441,7 @@ walls
   goto 29 28 wall
   step w 8              ; to 21,28
   goto 21 26 wall
-  goto 30 31 conn2
+  goto 30 31 door2
   step n 30             ; to 30,1
 objects
   skip 33               ; to 1,1
@@ -29655,7 +29658,7 @@ walls
   step n 8              ; to 14,11
   goto 17 11 wall
   step s 9              ; to 17,20
-  goto 12 10 conn4
+  goto 12 10 door4
   step e 1              ; to 13,10
   step n 1              ; to 13,9
 objects
@@ -29824,18 +29827,18 @@ walls
   step w 14             ; to 16,15
   goto 6 19 wall
   step s 4              ; to 6,23
-  goto 1 18 conn4
+  goto 1 18 door4
   step e 15             ; to 16,18
-  goto 18 13 conn2
+  goto 18 13 door2
   step n 12             ; to 18,1
   goto 19 6 wall
   step e 5              ; to 24,6
-  goto 25 24 conn4
+  goto 25 24 door4
   step e 6              ; to 31,24
-  goto 24 26 conn2
+  goto 24 26 door2
   step s 5              ; to 24,31
-  goto 5 5 conn2
-  goto 4 6 conn4
+  goto 5 5 door2
+  goto 4 6 door4
 objects
   skip 36               ; to 4,1
   put 31                ; 4,1 key
@@ -30080,15 +30083,15 @@ walls
   goto 8 31 wall
   goto 2 24 wall
   goto 2 22 wall
-  goto 1 27 conn4
-  goto 7 20 conn4
+  goto 1 27 door4
+  goto 7 20 door4
   step e 1              ; to 8,20
-  goto 10 18 conn2
+  goto 10 18 door2
   step n 7              ; to 10,11
   step w 4              ; to 6,11
   step s 8              ; to 6,19
-  goto 22 28 conn2
-  goto 25 24 conn2
+  goto 22 28 door2
+  goto 25 24 door2
 objects
   skip 38               ; to 6,1
   put 54                ; 6,1 exit
@@ -30259,7 +30262,7 @@ walls
   step e 1              ; to 13,12
   step se 9             ; to 22,21
   goto 14 12 wall
-  goto 13 11 conn2
+  goto 13 11 door2
   step n 1              ; to 13,10
   goto 9 17 wall
   step e 4              ; to 13,17
@@ -30290,7 +30293,7 @@ walls
   step s 2              ; to 4,31
   step e 1              ; to 5,31
   step n 1              ; to 5,30
-  goto 7 23 conn4
+  goto 7 23 door4
   step w 3              ; to 4,23
   goto 12 29 wall
   step se 2             ; to 14,31
@@ -30530,14 +30533,14 @@ walls
   step s 1              ; to 16,4
   goto 16 9 wall
   step s 1              ; to 16,10
-  goto 5 3 conn2
-  goto 9 3 conn2
-  goto 2 5 conn4
-  goto 1 10 conn4
+  goto 5 3 door2
+  goto 9 3 door2
+  goto 2 5 door4
+  goto 1 10 door4
   goto 13 8 wall
-  goto 23 8 conn4
+  goto 23 8 door4
   step e 1              ; to 24,8
-  goto 15 13 conn4
+  goto 15 13 door4
   step w 1              ; to 14,13
   goto 31 16 wall
   step w 11             ; to 20,16
@@ -30559,15 +30562,15 @@ walls
   step s 3              ; to 17,26
   step w 4              ; to 13,26
   step s 5              ; to 13,31
-  goto 9 21 conn2
-  goto 22 20 conn4
+  goto 9 21 door2
+  goto 22 20 door4
   step w 1              ; to 21,20
   goto 26 24 wall
   step s 1              ; to 26,25
   step w 6              ; to 20,25
   step s 4              ; to 20,29
   step w 4              ; to 16,29
-  goto 21 27 conn4
+  goto 21 27 door4
   step e 4              ; to 25,27
   goto 26 27 wall
   step e 3              ; to 29,27
@@ -30834,7 +30837,7 @@ walls
   goto 22 6 wall
   step s 19             ; to 22,25
   step e 9              ; to 31,25
-  goto 31 3 conn4
+  goto 31 3 door4
   step w 1              ; to 30,3
   goto 15 10 wall
   step w 1              ; to 14,10
@@ -30847,9 +30850,9 @@ walls
   goto 7 2 wall
   step se 2             ; to 9,4
   step e 6              ; to 15,4
-  goto 5 29 conn2
+  goto 5 29 door2
   step s 2              ; to 5,31
-  goto 12 27 conn2
+  goto 12 27 door2
   step n 1              ; to 12,26
   goto 4 15 wall
   step s 1              ; to 4,16
@@ -31114,11 +31117,11 @@ walls
   step n 1              ; to 21,30
   step e 2              ; to 23,30
   step s 1              ; to 23,31
-  goto 10 30 conn4
+  goto 10 30 door4
   step e 1              ; to 11,30
-  goto 9 16 door6
+  goto 9 16 trap6
   step e 3              ; to 12,16
-  goto 8 21 conn2
+  goto 8 21 door2
   step s 2              ; to 8,23
   goto 8 15 wall
   step n 7              ; to 8,8
@@ -31150,7 +31153,7 @@ walls
   step nw 3             ; to 22,14
   step ne 3             ; to 25,11
   step nw 2             ; to 23,9
-  goto 16 13 door6
+  goto 16 13 trap6
   step s 2              ; to 16,15
 objects
   skip 45               ; to 13,1
@@ -31417,12 +31420,12 @@ level 108    ; floor set 4, wall set 3
 left-wall yes
 spare $10 $00
 walls
-  goto 9 9 conn4
+  goto 9 9 door4
   step e 14             ; to 23,9
   step s 13             ; to 23,22
   step w 14             ; to 9,22
   step n 12             ; to 9,10
-  goto 13 13 conn4
+  goto 13 13 door4
   step e 6              ; to 19,13
   step s 5              ; to 19,18
   step w 6              ; to 13,18
@@ -31627,8 +31630,8 @@ walls
   goto 15 18 wall
   step e 2              ; to 17,18
   goto 16 21 wall
-  goto 16 18 conn4
-  goto 16 14 conn4
+  goto 16 18 door4
+  goto 16 14 door4
 objects
   skip 33               ; to 1,1
   put 19                ; 1,1 treasure
@@ -31791,7 +31794,7 @@ level 110    ; floor set 6, wall set 4
 left-wall yes
 spare $20 $00
 walls
-  goto 3 1 conn2
+  goto 3 1 door2
   step s 1              ; to 3,2
   goto 3 3 wall
   step e 28             ; to 31,3
@@ -31805,7 +31808,7 @@ walls
   step e 4              ; to 7,14
   goto 6 17 wall
   step w 5              ; to 1,17
-  goto 8 18 conn2
+  goto 8 18 door2
   step n 13             ; to 8,5
   step e 18             ; to 26,5
   step s 16             ; to 26,21
@@ -31835,7 +31838,7 @@ walls
   step w 18             ; to 8,23
   step n 4              ; to 8,19
   step w 1              ; to 7,19
-  goto 6 19 conn4
+  goto 6 19 door4
   step w 4              ; to 2,19
   step s 5              ; to 2,24
   step e 2              ; to 4,24
@@ -31849,7 +31852,7 @@ walls
   step e 20             ; to 29,29
   goto 31 26 wall
   step w 18             ; to 13,26
-  goto 27 23 conn4
+  goto 27 23 door4
   step e 4              ; to 31,23
 objects
   skip 34               ; to 2,1
@@ -32281,9 +32284,9 @@ walls
   step s 1              ; to 25,14
   step e 6              ; to 31,14
   goto 25 16 wall
-  goto 20 18 conn2
-  goto 16 19 conn2
-  goto 25 15 conn2
+  goto 20 18 door2
+  goto 16 19 door2
+  goto 25 15 door2
   goto 31 27 wall
   step w 30             ; to 1,27
 objects
@@ -33001,57 +33004,57 @@ walls
   step s 1              ; to 15,26
   goto 7 26 wall
   step n 1              ; to 7,25
-  goto 6 23 door6
+  goto 6 23 trap6
   step n 1              ; to 6,22
   step w 1              ; to 5,22
-  goto 13 22 door6
+  goto 13 22 trap6
   step e 1              ; to 14,22
   step s 1              ; to 14,23
-  goto 21 22 door6
+  goto 21 22 trap6
   step e 1              ; to 22,22
   step s 1              ; to 22,23
-  goto 29 22 door6
+  goto 29 22 trap6
   step e 1              ; to 30,22
   step s 1              ; to 30,23
-  goto 31 30 door6
-  goto 24 31 door6
+  goto 31 30 trap6
+  goto 24 31 trap6
   step n 1              ; to 24,30
   step w 1              ; to 23,30
-  goto 16 31 door6
+  goto 16 31 trap6
   step n 1              ; to 16,30
   step w 1              ; to 15,30
-  goto 8 31 door6
+  goto 8 31 trap6
   step n 1              ; to 8,30
   step w 1              ; to 7,30
-  goto 0 31 door6
+  goto 0 31 trap6
   step n 1              ; to 0,30
-  goto 4 15 door6
+  goto 4 15 trap6
   step n 1              ; to 4,14
   step w 1              ; to 3,14
-  goto 11 14 door6
+  goto 11 14 trap6
   step e 1              ; to 12,14
   step s 1              ; to 12,15
-  goto 20 15 door6
+  goto 20 15 trap6
   step n 1              ; to 20,14
   step w 1              ; to 19,14
-  goto 27 14 door6
+  goto 27 14 trap6
   step e 1              ; to 28,14
   step s 1              ; to 28,15
-  goto 26 7 door6
+  goto 26 7 trap6
   step n 1              ; to 26,6
   step w 1              ; to 25,6
-  goto 18 7 door6
+  goto 18 7 trap6
   step n 1              ; to 18,6
   step w 1              ; to 17,6
-  goto 10 7 door6
+  goto 10 7 trap6
   step n 1              ; to 10,6
   step w 1              ; to 9,6
-  goto 1 6 door6
+  goto 1 6 trap6
   step e 1              ; to 2,6
   step s 1              ; to 2,7
-  goto 1 1 door6
+  goto 1 1 trap6
   step s 1              ; to 1,2
-  goto 31 2 door6
+  goto 31 2 trap6
   step n 1              ; to 31,1
 objects
   skip 3                ; to 3,0
@@ -33320,10 +33323,10 @@ walls
   step w 13             ; to 1,8
   goto 28 7 wall
   step e 3              ; to 31,7
-  goto 29 7 conn4
-  goto 27 2 conn2
+  goto 29 7 door4
+  goto 27 2 door2
   step s 1              ; to 27,3
-  goto 5 3 conn4
+  goto 5 3 door4
   step e 2              ; to 7,3
   goto 4 4 wall
   goto 8 4 wall
@@ -33334,11 +33337,11 @@ walls
   goto 22 13 wall
   goto 20 14 wall
   step e 11             ; to 31,14
-  goto 29 14 conn4
+  goto 29 14 door4
   step w 1              ; to 28,14
   goto 24 15 wall
   goto 26 15 wall
-  goto 15 11 conn2
+  goto 15 11 door2
   step s 1              ; to 15,12
   goto 16 10 wall
   goto 16 6 wall
@@ -33365,16 +33368,16 @@ walls
   step s 4              ; to 10,20
   step e 9              ; to 19,20
   goto 16 16 wall
-  goto 17 20 conn4
+  goto 17 20 door4
   step e 1              ; to 18,20
-  goto 7 17 conn2
+  goto 7 17 door2
   step s 3              ; to 7,20
   goto 7 21 wall
   step s 3              ; to 7,24
   step e 5              ; to 12,24
   step s 4              ; to 12,28
   step e 19             ; to 31,28
-  goto 29 28 conn4
+  goto 29 28 door4
   step w 4              ; to 25,28
   goto 10 7 wall
   goto 8 7 wall
@@ -33384,17 +33387,17 @@ walls
   step e 2              ; to 5,21
   step s 6              ; to 5,27
   step e 4              ; to 9,27
-  goto 5 28 conn2
+  goto 5 28 door2
   step s 3              ; to 5,31
-  goto 14 28 conn4
+  goto 14 28 door4
   goto 9 23 wall
   goto 11 23 wall
   goto 21 29 wall
   goto 17 27 wall
   goto 20 25 wall
-  goto 21 21 door6
+  goto 21 21 trap6
   step e 1              ; to 22,21
-  goto 30 21 door6
+  goto 30 21 trap6
   step e 1              ; to 31,21
   goto 27 31 wall
   goto 18 31 wall
@@ -33678,13 +33681,13 @@ walls
   goto 24 22 wall
   step s 2              ; to 24,24
   step w 2              ; to 22,24
-  goto 23 16 conn4
+  goto 23 16 door4
   step e 1              ; to 24,16
-  goto 6 30 conn4
+  goto 6 30 door4
   step e 1              ; to 7,30
-  goto 6 14 conn4
+  goto 6 14 door4
   step e 1              ; to 7,14
-  goto 23 0 conn4
+  goto 23 0 door4
   step e 1              ; to 24,0
   goto 8 13 wall
   step n 2              ; to 8,11
@@ -33696,13 +33699,13 @@ walls
   step n 10             ; to 5,19
   step w 2              ; to 3,19
   step s 9              ; to 3,28
-  goto 9 17 conn2
+  goto 9 17 door2
   step s 12             ; to 9,29
-  goto 12 7 conn4
+  goto 12 7 door4
   step e 1              ; to 13,7
-  goto 1 7 conn4
+  goto 1 7 door4
   step e 1              ; to 2,7
-  goto 8 1 conn2
+  goto 8 1 door2
   step s 1              ; to 8,2
   goto 17 5 wall
   step e 5              ; to 22,5

@@ -132,8 +132,8 @@ The fields were renamed in both builds; both stayed identical.
 | `g5D04` | `gNextLevel` | both | Level number to play next: current + 1, or 4/8 after Exit 4/Exit 8 (saved) |
 | `g5D06` | `gP1StunTimer` | both | Frames player 1 stays frozen (30 when stunned, 2 after a transporter) (saved) |
 | `g5D08` | `gP2StunTimer` | both | Frames player 2 stays frozen (saved) |
-| `g5D0E` | `gIdleTimer` | both | Idle countdown (384 per level/action): at 192 connectors vanish, at 0 walls become exits (saved) |
-| `g5D0F` | `gConnectorsGone` : boolean | both | Idle timer already removed the connectors on this level (saved) |
+| `g5D0E` | `gIdleTimer` | both | Idle countdown (384 per level/action): at 192 the doors open, at 0 walls become exits (saved) |
+| `g5D0F` | `gDoorsOpened` : boolean | both | Idle timer already opened the doors on this level (saved) |
 | `g5D10` | `gHiddenPotion` : boolean | both | Level extra 'Find the Hidden Potion': LoadLevel places a random power potion (saved) |
 | `g5D13` | `gTwoPlayers` : boolean | both | Two-player game chosen in the Characters dialog |
 | `g5E15` | `gMouseDir` | Color only | Direction mask last computed for the mouse-controlled player (written only, Color only) |
