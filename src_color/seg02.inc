@@ -777,7 +777,7 @@ begin
   MakeMouseTask;
   gPaletteID := 1;
   SetScreenColors;
-  gState := 1;
+  gState := stMenu;
   gTwoPlayers := 0;
   gPlayers[1].pClass := 0;
   gPlayers[2].pClass := 4;

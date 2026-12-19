@@ -642,7 +642,7 @@ begin
   GetSoundVol(gOldSoundVol);
   InstallSoundTask;
   MakeMouseTask;
-  gState := 1;
+  gState := stMenu;
   gTwoPlayers := 0;
   gPlayers[1].pClass := 0;
   gPlayers[2].pClass := 4;

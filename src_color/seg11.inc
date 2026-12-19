@@ -333,7 +333,7 @@ end;
 
 { $10F0 JT[185] 2902 bytes, frame 318, saves regs; B&W CODE 12 $1460 JT[185] GameLoop similar 0.96 }
 { The game: set up a level, the treasure room or a new game, then run frames of play (one per
-  6 ticks) until the level ends; then score the treasure room.  Runs while gState is 0, 4, 5, 6. }
+  6 ticks) until the level ends; then score the treasure room.  Runs until stMenu or stPaused. }
 procedure GameLoop;
 type CrsrStatePtr = ^longint;
 var
@@ -352,8 +352,8 @@ begin
   ACTIVEEN;
   SelectWindow(gWindow);
   crsrState := CrsrStatePtr($8D0);
-  while gState in [4, 0, 5, 6] do begin
-    if gState = 4 then begin
+  while gState in [stLevelOver, stNewGame, stResume, stResurrect] do begin
+    if gState = stLevelOver then begin
       { level done: next level or treasure room }
       if gCurLevel = gNextTreasureLevel then gInTreasureRoom := 1;
       gHiddenPotion := 0;
@@ -389,7 +389,7 @@ begin
         PlayBriefMusic;
       end;
     end;
-    if gState = 0 then begin
+    if gState = stNewGame then begin
       { new game }
       gShotsHurt := 0;
       gShotsStun := 0;
@@ -407,7 +407,7 @@ begin
       gInTreasureRoom := 0;
       PlayBriefMusic;
     end;
-    if gState <> 5 then begin
+    if gState <> stResume then begin
       if gPlayers[1].pState <> 0 then begin
         gPlayers[1].pState := 1;
         gPlayers[1].pFrame := 1;
@@ -429,7 +429,7 @@ begin
     DRAWSCRE;
     REFRESHS;
     COPYTOSC;
-    if gState in [0, 6] then begin
+    if gState in [stNewGame, stResurrect] then begin
       if gP1Greet <> 0 then begin
         QueueSpeech(1, 1);
         PlayQueuedSpeech;
@@ -451,9 +451,9 @@ begin
       gP1Greet := 0;
       gP2Greet := 0;
     end;
-    gState := 3;
+    gState := stPlaying;
     RestartMouseVBL;
-    while gState = 3 do begin
+    while gState = stPlaying do begin
       frameEnd := TickCount + 6;
       if crsrState^ = 0 then HideCursor;
       if gFrameCount mod 12 = 0 then begin
@@ -531,7 +531,7 @@ begin
           otherwise
             DRAWSPRI(sPos.h, sPos.v, gShotPic[sKind, sDir], gShotShd[sKind, sDir]);
           end;
-      if (gState = 3) and boolean(gShowPointer) then SHOWPOIN;
+      if (gState = stPlaying) and boolean(gShowPointer) then SHOWPOIN;
       gFrameCount := gFrameCount + 1;
       if gInTreasureRoom <> 0 then begin
         { treasure room clock }
@@ -541,7 +541,7 @@ begin
           PlaySound(15);
         end;
         DRAWCLOC(gTreasureClock);
-        if gTreasureClock < 1 then gState := 4;
+        if gTreasureClock < 1 then gState := stLevelOver;
       end
       else begin
         { idle timer: open the level up when the players dawdle }
@@ -562,7 +562,7 @@ begin
     DRAWSCRE;
     REFRESHS;
     COPYTOSC;
-    if (gState = 4) and boolean(gInTreasureRoom) then begin
+    if (gState = stLevelOver) and boolean(gInTreasureRoom) then begin
       { leaving the treasure room: score the treasure }
       ERASECLO;
       frameEnd := TickCount + 180;

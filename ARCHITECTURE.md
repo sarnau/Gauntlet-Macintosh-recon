@@ -60,7 +60,7 @@ architecture comes down to six decisions:
 
 ```
             +---------------------------  main program (CODE 1)  --------------------------+
-            |                             repeat ... until gState = 7                      |
+            |                             repeat ... until gState = stQuit                 |
             |                                                                              |
             |   gState 1, 2                                   gState 0, 5, 6               |
             |   +--------------------------+                  +--------------------------+ |
@@ -180,16 +180,16 @@ other writers are the level loader and menu mode. This small write interface is 
 
 ### 4.1 `gState`
 
-| Value | Meaning | Set by |
-|---:|---|---|
-| 0 | Start a new game | File ▸ New Game |
-| 1 | Menu, nothing to resume | start-up; `PlayerDies` when everyone is dead |
-| 2 | Menu, game paused | Esc or `` ` `` during play |
-| 3 | Frames are running | `GameLoop` |
-| 4 | Level over | last player left by an exit or died while the other had left; treasure clock ran out |
-| 5 | Resume exactly as it was | File ▸ Resume, File ▸ Load Game |
-| 6 | Resume with a resurrected player | File ▸ Resurrect |
-| 7 | Quit | File ▸ Quit |
+| Value | Name | Meaning | Set by |
+|---:|---|---|---|
+| 0 | `stNewGame` | Start a new game | File ▸ New Game |
+| 1 | `stMenu` | Menu, nothing to resume | start-up; `PlayerDies` when everyone is dead |
+| 2 | `stPaused` | Menu, game paused | Esc or `` ` `` during play |
+| 3 | `stPlaying` | Frames are running | `GameLoop` |
+| 4 | `stLevelOver` | Level over | last player left by an exit or died while the other had left; treasure clock ran out |
+| 5 | `stResume` | Resume exactly as it was | File ▸ Resume, File ▸ Load Game |
+| 6 | `stResurrect` | Resume with a resurrected player | File ▸ Resurrect |
+| 7 | `stQuit` | Quit | File ▸ Quit |
 
 ```
    start-up --> [1 menu] --New--> (0) ---+
@@ -205,6 +205,8 @@ other writers are the level loader and menu mode. This small write interface is 
    [n] a loop runs in this state      (n) handled once, then replaced by 3
 ```
 
+The names are constants in `Gauntlet.pas`, added in the recreation.
+
 States 1, 2 and 3 are *places*: a loop stays in them. States 0, 4, 5, 6 and 7 are *messages*: one part of the program
 leaves them for another to act on. Putting both in one variable keeps the main program tiny, and makes
 the rule simple: any code may end the current loop by assigning `gState`, and the loop notices at the end of
@@ -214,9 +216,9 @@ its pass. The frame in which a player presses Esc or dies is therefore still com
 
 | Loop | Where | Runs while |
 |---|---|---|
-| Program | main program | `gState <> 7` |
+| Program | main program | `gState <> stQuit` |
 | Level | `GameLoop`, outer | `gState` in 0, 4, 5, 6 |
-| Frame | `GameLoop`, inner | `gState = 3` |
+| Frame | `GameLoop`, inner | `gState = stPlaying` |
 
 The level loop does its set-up from the incoming state:
 
@@ -772,8 +774,8 @@ and play waits for sounds to finish at the end of a level. The full comparison i
   protects the invariants.
 - **Duplicated code.** Player 1 and player 2 have separate variables and near-identical blocks. `MoveShots` contains
   its hit logic twice, and `PickNextLevel` and `LoadTreasureRoom` share most of their lines.
-- **Magic numbers.** Ids, tiles and sounds appear as literals. The ranges in section 5.3 are repeated in dozens of
-  `case` statements.
+- **Magic numbers.** Ids, tiles and sounds appear as literals; only the `gState` values
+  have names, and those were added in the recreation. The ranges in section 5.3 are repeated in dozens of `case` statements.
 - **Mixed responsibilities.** `GameLoop` sets up levels, schedules, draws, spawns, animates and keeps time.
 
 ### 14.3 Defects that follow from the structure

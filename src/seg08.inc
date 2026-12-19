@@ -185,7 +185,7 @@ end;
 { Player p is dead: scream, health 0, out of play; he leaves a key (if he had keys)
   or bones on his cell (collision 19, a ghost generator, so it spawns ghosts).
   Both dead -> menu mode; else Resurrect is enabled, and if no player is left in the level
-  the level ends (gState 4). }
+  the level ends (stLevelOver). }
 procedure PlayerDies;
 var unused: integer;
 begin
@@ -206,13 +206,13 @@ begin
     if gPlayers[3 - p].pState <> 0 then MarkPlayerCell(3 - p, 256 - p);
     if pKeys > 0 then MarkPlayerCell(p, 7) else MarkPlayerCell(p, 19);
     if (gPlayers[1].pState = 0) and (gPlayers[2].pState = 0) then begin
-      gState := 1;
+      gState := stMenu;
       DisableItem(GetMHandle(2), 1);
       DisableItem(GetMHandle(2), 2);
       DisableItem(GetMHandle(2), 6);
     end else begin
       EnableItem(GetMHandle(2), 2);
-      if not (gP1InPlay or gP2InPlay) then gState := 4;
+      if not (gP1InPlay or gP2InPlay) then gState := stLevelOver;
     end;
   end;
 end;

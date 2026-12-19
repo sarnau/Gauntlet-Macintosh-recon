@@ -481,7 +481,7 @@ begin
                     gP2InPlay := false;
                     if g_P2InvisTimer = 0 then g_P2InvisTimer := -1;
                   end;
-                  if not (gP1InPlay or gP2InPlay) then gState := 4;
+                  if not (gP1InPlay or gP2InPlay) then gState := stLevelOver;
                 end;
               end;
          end;
@@ -602,8 +602,8 @@ begin
   else magic1 := BitTst(@keys[4], 3);   { Return }
   if magic2 = true then magic2 := false
   else magic2 := BitTst(@keys[6], 7);   { Tab }
-  if BitTst(@keys[6], 5) then gState := 2;   { ` }
-  if BitTst(@keys[6], 2) then gState := 2;   { Esc }
+  if BitTst(@keys[6], 5) then gState := stPaused;   { ` }
+  if BitTst(@keys[6], 2) then gState := stPaused;   { Esc }
   if gP1InPlay then ReadControls(gP1Controls, 1, dir1, fire1, keys);
   if gP2InPlay then ReadControls(gP2Controls, 2, dir2, fire2, keys);
   if (gP1StunTimer = 0) and gP1InPlay then

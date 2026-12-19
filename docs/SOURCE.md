@@ -105,41 +105,43 @@ and `PlayTitleScreen`. `StartUpGame` (CODE 2) does, in this order:
 | 8 | `randSeed := TickCount`; `InitConstTables` | direction tables (`StuffHex`) and the cell/unit conversion tables |
 | 9 | `LoadSounds` | the `GSND` resources of `Gauntlet.snds` into slots 1–28; slot 0 = 746 bytes of silence |
 | 10 | `GetSoundVol`, `InstallSoundTask`, `MakeMouseTask` | build the two VBL tasks (not installed yet) |
-| 11 | defaults | `gState` := 1, one player; player 1 class 0 (Elf) on control scheme 0 (mouse), player 2 class 4 and scheme 4 (none chosen yet), pointer shown, both `pState` 0, `gSaveName` := 'Gaunt Save' |
+| 11 | defaults | `gState` := `stMenu`, one player; player 1 class 0 (Elf) on control scheme 0 (mouse), player 2 class 4 and scheme 4 (none chosen yet), pointer shown, both `pState` 0, `gSaveName` := 'Gaunt Save' |
 
 `PlayTitleScreen` (CODE 7) shows the title picture and plays the theme until a click.
 
 ### 1.4 The main loop and `gState`
 
 `gState` (a `SignedByte`) is the program's state. The main program and the two loops it calls
-dispatch on it:
+dispatch on it. The `st…` names are constants of the recreated source, declared at the top of
+`Gauntlet.pas`; Turbo Pascal compiles a constant like the number it stands for, so nothing in the
+program shows whether the original had names for the states:
 
 ```pascal
-gState := 1;
+gState := stMenu;
 repeat
-  if gState in [2, 1] then begin            { menus }
-    LoadMenuSegments; MenuEventLoop;        { runs while gState is 1 or 2 }
+  if gState in [stPaused, stMenu] then begin                   { menus }
+    LoadMenuSegments; MenuEventLoop;                           { runs while gState is 1 or 2 }
     UnloadSeg(@MenuEventLoop); UnloadSeg(@StartUpGame);
   end;
-  if gState in [0, 5, 6] then begin         { play }
+  if gState in [stNewGame, stResume, stResurrect] then begin   { play }
     StartSoundTask; UnloadSeg(@StartUpGame); PreloadSegments;
-    GameLoop;                               { runs while gState is 0, 3, 4, 5 or 6 }
+    GameLoop;                                                  { runs while gState is 0, 3, 4, 5 or 6 }
     UnloadSeg(...) for CODE 12, 10, 11, 9, 8, 6, 3, 4, 5;  StopSoundTask;
   end;
-until gState = 7;
+until gState = stQuit;
 ShutDownGame;
 ```
 
-| `gState` | Meaning | Set by |
-|---|---|---|
-| 0 | New game: start at level 1 | `InitNewGame` (File ▸ New) |
-| 1 | Menus, no game to resume | `StartUpGame`; `PlayerDies` when both players are dead |
-| 2 | Menus, game paused (File ▸ Resume continues it) | `MovePlayers` on Esc or `` ` `` |
-| 3 | Playing: the frame loop of `GameLoop` runs | `GameLoop` |
-| 4 | Level over: every player in play has left by an exit (`UpdatePlayer`, `PlayerDies` when the last player still in the level dies), or the treasure-room clock ran out | those, and `GameLoop` |
-| 5 | Resume the level as it is | File ▸ Resume (`DoMenuCommand`), `LoadGame` |
-| 6 | Resume after File ▸ Resurrect (the missing player joins) | `Resurrect` |
-| 7 | Quit | File ▸ Quit (`DoMenuCommand`) |
+| `gState` | Name | Meaning | Set by |
+|---|---|---|---|
+| 0 | `stNewGame` | New game: start at level 1 | `InitNewGame` (File ▸ New) |
+| 1 | `stMenu` | Menus, no game to resume | `StartUpGame`; `PlayerDies` when both players are dead |
+| 2 | `stPaused` | Menus, game paused (File ▸ Resume continues it) | `MovePlayers` on Esc or `` ` `` |
+| 3 | `stPlaying` | Playing: the frame loop of `GameLoop` runs | `GameLoop` |
+| 4 | `stLevelOver` | Level over: every player in play has left by an exit (`UpdatePlayer`, `PlayerDies` when the last player still in the level dies), or the treasure-room clock ran out | those, and `GameLoop` |
+| 5 | `stResume` | Resume the level as it is | File ▸ Resume (`DoMenuCommand`), `LoadGame` |
+| 6 | `stResurrect` | Resume after File ▸ Resurrect (the missing player joins) | `Resurrect` |
+| 7 | `stQuit` | Quit | File ▸ Quit (`DoMenuCommand`) |
 
 `MenuEventLoop` (CODE 7) runs while `gState` is 1 or 2; menu commands change it to 0, 5, 6 or 7.
 `GameLoop` (CODE 12) runs while `gState` is 4, 0, 5 or 6 and handles each once:
@@ -152,7 +154,7 @@ ShutDownGame;
 - **not 5:** players still alive are put back into play (`pState` 1, facing down).
 - Then the whole screen is rebuilt (`COPYFROM`, `DRAWSCRE`, `REFRESHS`, `COPYTOSC`); in states 0
   and 6 the "Welcome, <class>" speech is played for each player who has just joined.
-- `gState` := 3 and the frame loop runs until something sets it to 4, 1 or 2. After it the
+- `gState` := `stPlaying` and the frame loop runs until something sets it to 4, 1 or 2. After it the
   screen is redrawn once more; leaving the treasure room adds 100 points per treasure to each player who reached the exit.
 
 When the frame loop ends with 1 or 2, `GameLoop` returns, the main program unloads the game
@@ -419,18 +421,18 @@ The main program loads the menu segments, starts the game, shows the title scree
 
 It then sets `gState` to 1. `StartUpGame` already did this, so the assignment is redundant.
 
-**Main loop.** It repeats until `gState = 7`. Each pass tests two groups of states in order, so a single pass can go from the menu straight into play.
+**Main loop.** It repeats until `gState = stQuit`. Each pass tests two groups of states in order, so a single pass can go from the menu straight into play.
 
-| gState | meaning | set by |
-|---|---|---|
-| 0 | new game | File > New Game (`InitNewGame`) |
-| 1 | no game running (start-up, all players dead) | `StartUpGame`, main, `PlayerDies` |
-| 2 | game paused | Esc or ` during play (`MovePlayers`) |
-| 3 | playing | `GameLoop` only |
-| 4 | level finished | `GameLoop` (treasure clock), `PlayerDies`, `UpdatePlayer` (all living players left by an exit) |
-| 5 | resume a paused or loaded game | File > Resume, `LoadGame` |
-| 6 | resurrect the missing player | File > Resurrect |
-| 7 | quit | File > Quit |
+| gState | name | meaning | set by |
+|---|---|---|---|
+| 0 | `stNewGame` | new game | File > New Game (`InitNewGame`) |
+| 1 | `stMenu` | no game running (start-up, all players dead) | `StartUpGame`, main, `PlayerDies` |
+| 2 | `stPaused` | game paused | Esc or ` during play (`MovePlayers`) |
+| 3 | `stPlaying` | playing | `GameLoop` only |
+| 4 | `stLevelOver` | level finished | `GameLoop` (treasure clock), `PlayerDies`, `UpdatePlayer` (all living players left by an exit) |
+| 5 | `stResume` | resume a paused or loaded game | File > Resume, `LoadGame` |
+| 6 | `stResurrect` | resurrect the missing player | File > Resurrect |
+| 7 | `stQuit` | quit | File > Quit |
 
 States 3 and 4 only occur inside `GameLoop`, which loops while `gState` is 4, 0, 5 or 6. It returns only with 1 or 2, because Quit is reachable only from the menu.
 
@@ -740,7 +742,7 @@ Runs the whole start-up in this order:
 7. Calls `InstallSoundTask` and `MakeMouseTask`.
 
 It then sets the game defaults:
-- `gState` := 1 (no game).
+- `gState` := `stMenu` (no game).
 - One player (`gTwoPlayers` 0). Player 1 is an Elf (`pClass` 0) on mouse controls (`gP1Controls` 0). Player 2 has class 4 and controls 4, meaning nobody.
 - The pointer is shown (`gShowPointer` 1) and `gMousePt` is (0,0).
 - The default save name is 'Gaunt Save'.
@@ -979,7 +981,7 @@ Removes a sprite drawn with `DRAWSPRI(h, v, ...)` by repainting the background t
 
 `procedure SHOWPOIN` · JT[70] · [seg06.inc:129](../src/seg06.inc#L129)
 
-Draws the mouse steering pointer for the player who uses mouse control. It reads the mouse with `GetMouse` (window coordinates), scales h over 512 pixels and v over 342 pixels to 0..6 with `* 7 div`, and subtracts 3. The result is an offset of -3..+3 units from player 1's (x, y) if `gP1Controls = 0` (mouse), otherwise from player 2's. This unit position is stored back into `gMousePt`. `ReadControls` uses it as the steering target for control scheme 0, and `HIDEPOIN` uses it to erase. The pointer is drawn with `DRAWSPRI` using frame `gPointerPic[0]`/`gPointerShd[0]`. The other direction frames set up in CODE 2 are never used here. `GameLoop` calls it only when `gState = 3` and `gShowPointer` is set.
+Draws the mouse steering pointer for the player who uses mouse control. It reads the mouse with `GetMouse` (window coordinates), scales h over 512 pixels and v over 342 pixels to 0..6 with `* 7 div`, and subtracts 3. The result is an offset of -3..+3 units from player 1's (x, y) if `gP1Controls = 0` (mouse), otherwise from player 2's. This unit position is stored back into `gMousePt`. `ReadControls` uses it as the steering target for control scheme 0, and `HIDEPOIN` uses it to erase. The pointer is drawn with `DRAWSPRI` using frame `gPointerPic[0]`/`gPointerShd[0]`. The other direction frames set up in CODE 2 are never used here. `GameLoop` calls it only when `gState = stPlaying` and `gShowPointer` is set.
 
 - *Called by:* `GameLoop`
 - *Calls:* `DRAWSPRI`
@@ -1410,7 +1412,7 @@ The event loop works like the other help dialogs (mouseUp over a button ends it)
 
 - 11/12: shows the button pressed until release, then clears `choice`.
 - 1 (one player), only if `gTwoPlayers` is set: clears `gTwoPlayers`, sets player 2's class to 4 (none) and `pState` to 0, and sets `changed`.
-- 2 (two players), only if `gTwoPlayers` is clear: if a game is paused (`gState = 2`) it enables File > Resurrect (item 2), so the new player 2 can join through `Resurrect`; then sets `gTwoPlayers := 1` and gives player 2 the class `(player 1's class + 1) mod 4`. This does not set `changed`. (The repeated `not gTwoPlayers` test in the inner `if` is redundant.)
+- 2 (two players), only if `gTwoPlayers` is clear: if a game is paused (`gState = stPaused`) it enables File > Resurrect (item 2), so the new player 2 can join through `Resurrect`; then sets `gTwoPlayers := 1` and gives player 2 the class `(player 1's class + 1) mod 4`. This does not set `changed`. (The repeated `not gTwoPlayers` test in the inner `if` is redundant.)
 - 3–6 / 7–10: set player 1's / player 2's `pClass`, or beep if the other player already has that class. The test uses player 2's class even in a one-player game; it is 4 then unless set otherwise.
 
 After each mouseDown, `changed` is set if the button was 3–6 and player 1 is alive (`pState <> 0`), or 7–10 and player 2 is alive. This happens even when the click only beeped or picked the class the player already had. Then the choices are redrawn. After the dialog closes, any button other than Done (12), that is Next, goes on to `ControlsDialog`. Then, if `changed`, it disables File > Resume, Resurrect and Save Game (items 1, 2, 6), so a game in progress can no longer be resumed and a new game has to be started. The mouseDown branch, too, calls `GetCRefCon` without checking that a control was hit.
@@ -1520,7 +1522,7 @@ Places a returning player on a cell next to the other player (`3 - player`). Sta
 
 `procedure Resurrect` · [seg07.inc:587](../src/seg07.inc#L587)
 
-File menu "Resurrect" (Cmd-Z): brings back the missing player in a two-player game. After closing the desk accessories it sets `gState := 6` (leave menu mode and continue the level in "resurrect" mode) and disables the menu item again. If player 1 is dead (`pState = 0`) it rebuilds player 1, otherwise player 2:
+File menu "Resurrect" (Cmd-Z): brings back the missing player in a two-player game. After closing the desk accessories it sets `gState := stResurrect` (leave menu mode and continue the level in "resurrect" mode) and disables the menu item again. If player 1 is dead (`pState = 0`) it rebuilds player 1, otherwise player 2:
 
 1. If `gP1Controls` is 4 (none) it becomes `(gP2Controls + 1) mod 4`. The player-2 branch makes the same test on `gP1Controls` instead of `gP2Controls` (copy-and-paste slip). It does no harm, because `InitPlayerClass(2)` fixes a player 2 scheme of 4 itself.
 2. `InitPlayerClass` gives the player fresh starting stats for its (unchanged) class: 2000 health, score 0, no keys, potions or power-ups.
@@ -1539,7 +1541,7 @@ Then `gTwoPlayers := 1`, and `gShowPointer` is recomputed: on if a living player
 
 `procedure InitNewGame` · [seg07.inc:622](../src/seg07.inc#L622)
 
-File menu "New Game" (Cmd-N). Closes desk accessories, sets `gState := 0` (start a new game; this ends `MenuEventLoop`), clears both in-play flags and enables File > Resume and Save Game (items 1 and 6). Player 1 always gets `InitPlayerClass`. In a two-player game player 2 does too, and Resurrect is disabled. In a one-player game player 2 is only blanked: `pState`, `pScore` and `pHealth` 0, `g_P2InvisTimer := -1`, `gP2Greet := 0`. `gShowPointer` is recomputed (on if a living player uses the mouse). Finally the level order is set to 1..117 and shuffled with 1024 swaps of two random entries from 8..117 (`abs(Random) mod 110 + 8`), so levels 1–7 always come first in order. Entries 118–120 of `gLevelOrder` are left alone. Level number, treasure-room schedule and the rest of the game state are set up later by the game loop in state 0.
+File menu "New Game" (Cmd-N). Closes desk accessories, sets `gState := stNewGame` (start a new game; this ends `MenuEventLoop`), clears both in-play flags and enables File > Resume and Save Game (items 1 and 6). Player 1 always gets `InitPlayerClass`. In a two-player game player 2 does too, and Resurrect is disabled. In a one-player game player 2 is only blanked: `pState`, `pScore` and `pHealth` 0, `g_P2InvisTimer := -1`, `gP2Greet := 0`. `gShowPointer` is recomputed (on if a living player uses the mouse). Finally the level order is set to 1..117 and shuffled with 1024 swaps of two random entries from 8..117 (`abs(Random) mod 110 + 8`), so levels 1–7 always come first in order. Entries 118–120 of `gLevelOrder` are left alone. Level number, treasure-room schedule and the rest of the game state are set up later by the game loop in state 0.
 
 - *Called by:* `DoMenuCommand`
 - *Calls:* `CloseDeskAccessories`, `InitPlayerClass`, `SwapLevelOrder`
@@ -1587,7 +1589,7 @@ File menu "Load Game" (Cmd-L). After closing desk accessories it shows the stand
 
 Not in the file: `gTwoPlayers` (the current menu setting is kept, whatever the saved game had), `gTreasureClock` (the treasure-room countdown), the greeting flags and `gShowPointer`. When a read fails, `ReadSaveBlock` closes the file and `LoadGame` simply returns. The blocks already read stay in memory; nothing is restored.
 
-After closing the file it reloads the hero graphics and sounds of both players' classes with `LoadPlayerClass`. In a one-player save player 2's class is normally 4, for which `LoadPlayerClass` has no `case` branch and works on an uninitialized handle; whether this goes wrong depends on what is left on the stack. It then clears both greeting flags (no class-name speech), sets `gState := 5` (resume play), enables File > Resume and Save Game, and enables Resurrect if `gTwoPlayers` is set and one of the players is dead. It picks the floor and wall graphics for the current level. The level record is `gCurLevel` for levels below 8, otherwise `gLevelOrder[(gCurLevel - 8) mod 110 + 8]`. The floor set is `(record - 1) mod 8` and the wall set is `((record - 1) div 4) mod 6`. Last it recomputes `gShowPointer`.
+After closing the file it reloads the hero graphics and sounds of both players' classes with `LoadPlayerClass`. In a one-player save player 2's class is normally 4, for which `LoadPlayerClass` has no `case` branch and works on an uninitialized handle; whether this goes wrong depends on what is left on the stack. It then clears both greeting flags (no class-name speech), sets `gState := stResume` (resume play), enables File > Resume and Save Game, and enables Resurrect if `gTwoPlayers` is set and one of the players is dead. It picks the floor and wall graphics for the current level. The level record is `gCurLevel` for levels below 8, otherwise `gLevelOrder[(gCurLevel - 8) mod 110 + 8]`. The floor set is `(record - 1) mod 8` and the wall set is `((record - 1) div 4) mod 6`. Last it recomputes `gShowPointer`.
 
 All error checks are written `if not err in [0]`, which compiles to `(not err) in [0]` and so only catches `err = -1`. Real File Manager errors (for example eofErr -39 on a short file, or fnfErr) are not caught, and loading carries on.
 
@@ -1656,12 +1658,12 @@ Carries out a menu choice. `choice` is a `MenuSelect`/`MenuKey` result: menu ID 
 | Apple (1) | 1 | About Gauntlet | `ShowAboutBox` |
 | Apple (1) | 2 | Title Screen | `PlayTitleScreen` |
 | Apple (1) | other | desk accessories (item 3 is a disabled separator) | `GetItem` the name, `OpenDeskAcc` |
-| File (2) | 1 | Resume (R) | `gState := 5`: continue the paused or loaded game |
-| File (2) | 2 | Resurrect (Z) | `Resurrect` (sets `gState := 6`) |
-| File (2) | 4 | New Game (N) | `InitNewGame` (sets `gState := 0`) |
-| File (2) | 5 | Load Game (L) | `LoadGame` (sets `gState := 5` on success) |
+| File (2) | 1 | Resume (R) | `gState := stResume`: continue the paused or loaded game |
+| File (2) | 2 | Resurrect (Z) | `Resurrect` (sets `gState := stResurrect`) |
+| File (2) | 4 | New Game (N) | `InitNewGame` (sets `gState := stNewGame`) |
+| File (2) | 5 | Load Game (L) | `LoadGame` (sets `gState := stResume` on success) |
 | File (2) | 6 | Save Game (S) | `SaveGame` |
-| File (2) | 8 | Quit (Q) | `gState := 7`: the main program ends |
+| File (2) | 8 | Quit (Q) | `gState := stQuit`: the main program ends |
 | Options (3) | 1 | Characters | `CharactersDialog` (Next leads to Controls) |
 | Options (3) | 2 | Controls | `ControlsDialog` (Next leads to Monsters) |
 | Options (3) | 3 | Monsters | `MonstersDialog` (Next leads to Treasure) |
@@ -2611,7 +2613,7 @@ Called when a walking player's probe at unit (`ux`, `uy`) hits collision value 2
 
 Runs one step of player `player`'s state machine. `MovePlayers` calls it twice per frame. `dir` is the requested direction mask and `fire` the fire button. Each case below is one value of `pState`.
 
-- **4, leaving by an exit:** a spin. At `pFrame` 3, each call turns `pDir` one step through `gNextDir`; after a full turn back to 9 it switches to `pFrame` 6. At `pFrame` 6 it keeps turning until `pDir` = 12. That takes 14 calls in all, which is 7 frames. Then it writes 251 back into the collision block, so the exit works again. It sets `gP1InPlay`/`gP2InPlay` to false and sets that player's invisibility timer to −1 so monsters ignore the departed player. The timer is set only if it was 0: a player who leaves while invisible keeps a positive timer that later runs out, and monsters can then target the empty spot. If neither player is still in play, it sets `gState` := 4 (level finished).
+- **4, leaving by an exit:** a spin. At `pFrame` 3, each call turns `pDir` one step through `gNextDir`; after a full turn back to 9 it switches to `pFrame` 6. At `pFrame` 6 it keeps turning until `pDir` = 12. That takes 14 calls in all, which is 7 frames. Then it writes 251 back into the collision block, so the exit works again. It sets `gP1InPlay`/`gP2InPlay` to false and sets that player's invisibility timer to −1 so monsters ignore the departed player. The timer is set only if it was 0: a player who leaves while invisible keeps a positive timer that later runs out, and monsters can then target the empty spot. If neither player is still in play, it sets `gState` := `stLevelOver` (level finished).
 - **3, melee:** advances `pFrame` and returns to state 1. It then probes the three units ahead in `pDir`, and the first hit decides:
   - **A monster:** if it is not Death, `MeleeHitMonster` runs and the player gets +25. If `pMelee` > 1, a second hit lands, for another +25. `gIdleTimer` := 384, and a kind-7 projectile (the hit mark) is launched at the monster's position. Death takes no damage and gives no score.
   - **A generator:** `HitGenerator`, +10, idle timer reset.
@@ -2646,7 +2648,7 @@ The `MoveActor(x, y, 0, …)` calls in states 1 and 2 have direction 0, which `M
 
 Called once per frame. It reads the keyboard once with `GetKeys`.
 - **Magic keys:** Return (player 1, key code 36) and Tab (player 2, code 48) go through a "latch". If the latch is already true it is cleared, otherwise it takes the key's state. The latches `magic1`/`magic2` are uninitialised locals, so the latch has no memory between frames. Its starting value is whatever lies on the stack, and holding the key fires a potion on every frame where the stale byte is not exactly `true`.
-- **Menu keys:** Esc (code 53) or ` (code 50) set `gState` := 2, back to the menu. The rest of the frame is still processed.
+- **Menu keys:** Esc (code 53) or ` (code 50) set `gState` := `stPaused`, back to the menu. The rest of the frame is still processed.
 - **Controls:** each player still in play (`gP1InPlay`/`gP2InPlay`) gets its controls from `ReadControls` with `gP1Controls`/`gP2Controls`.
 - **Moving a player:** a player in play whose stun timer is 0 has its sprite erased (`ERASESPR`), and then `UpdatePlayer` runs twice. Walking players therefore move 2 units (16 px) per frame, twice the monsters' maximum.
   - Between the two calls, a melee state set by the first call is cancelled (`pState` 3 → 1). The second call can set it again, so at most one melee blow resolves per frame.
@@ -2817,19 +2819,19 @@ Removes the mouse-pinning VBL task `gMouseVBL`, sets its `vblCount` to 1 and ins
 
 The game proper, called by the main program when `gState` is 0 (new game), 5 (continue or loaded game) or 6 (resurrect). These are the `gState` values that matter here:
 
-| `gState` | meaning |
-|---|---|
-| 0 | new game |
-| 1 | no game (both players dead) |
-| 2 | paused by Esc or ` |
-| 3 | playing |
-| 4 | level finished |
-| 5 | continue |
-| 6 | resurrect |
+| `gState` | name | meaning |
+|---|---|---|
+| 0 | `stNewGame` | new game |
+| 1 | `stMenu` | no game (both players dead) |
+| 2 | `stPaused` | paused by Esc or ` |
+| 3 | `stPlaying` | playing |
+| 4 | `stLevelOver` | level finished |
+| 5 | `stResume` | continue |
+| 6 | `stResurrect` | resurrect |
 
 `GameLoop` starts with `ACTIVEEN`: hide the cursor, mask events to mouse-down, key-down and disk events, flush the queue, redraw the status panel (`SPLASHSC`). The outer loop then runs while `gState` is 4, 0, 5 or 6. Each pass sets up one stretch of play and runs frames until `gState` leaves 3.
 
-**1. Level finished (`gState = 4`).**
+**1. Level finished (`gState = stLevelOver`).**
 - If `gCurLevel = gNextTreasureLevel`, the next room is a treasure room (`gInTreasureRoom := 1`). The test uses the level just completed, so the treasure room comes after that level.
 - `gHiddenPotion`, `gShotsHurt` and `gShotsStun` are cleared. If the finished level was above 7, they are rolled again: a 1-in-4 hidden potion, then `Random and 3` = 0 gives "shots hurt", 1 gives "shots stun", 2 or 3 gives neither. With normal level order the rules therefore start at level 9.
 - **Treasure room:**
@@ -2845,7 +2847,7 @@ The game proper, called by the main program when `gState` is 0 (new game), 5 (co
   - `gCurLevel := gNextLevel`, then `PickNextLevel` loads the level and its segment is unloaded again.
   - `gNextLevel := gCurLevel + 1`, `gFrameCount := 1`, `gDoorsOpened := 0`, `gIdleTimer := 384`, then `PlayBriefMusic`.
 
-**2. New game (`gState = 0`).** The same segment unloads and rule clearing, then:
+**2. New game (`gState = stNewGame`).** The same segment unloads and rule clearing, then:
 - `gNextLevel := 1`, `INTROSCR(1)`, `PickNextLevel(1)`.
 - `gNextLevel := 2`, frame count 1, doors-opened flag 0, idle timer 384.
 - `gNextTreasureLevel := 11 + (Random and 3)`, so the first treasure room follows level 11..14.
@@ -2870,9 +2872,9 @@ For gState 6 this overrides the facing that `Resurrect` copied from the partner.
 - Player 2: if player 1 was also greeted, first wait 100 ticks. Then the same, except it does not wait for the end of the sound.
 - Both flags are cleared.
 
-**6. Start play.** `gState := 3`, then `RestartMouseVBL` centres the mouse. `clockTick := TickCount + 30` (the treasure clock's first tick after half a second). `frameEnd := TickCount + 30` is a dead store, overwritten at the top of the frame loop.
+**6. Start play.** `gState := stPlaying`, then `RestartMouseVBL` centres the mouse. `clockTick := TickCount + 30` (the treasure clock's first tick after half a second). `frameEnd := TickCount + 30` is a dead store, overwritten at the top of the frame loop.
 
-**7. Frame loop (while `gState = 3`).** Each frame:
+**7. Frame loop (while `gState = stPlaying`).** Each frame:
 - `frameEnd := TickCount + 6`, so a frame lasts at least 6 ticks (at most 10 frames per second).
 - Every 12th frame each in-play player loses 1 health. The call is `DamagePlayer(p, 1, 0)`: with a multiplier of 0 the shield does not help. Below 100 health, `PlaySound(14)` (CountDown) warns.
 - Then scrolling, deaths, monsters, shots and players.
@@ -2883,7 +2885,7 @@ The step-by-step order is in section 1.5.
 
 **8. After the frame loop.** `DRAWSCRE`, `REFRESHS` and `COPYTOSC` put a clean picture on the screen: all tiles and sprites, no shots and no pointer, with invisible players shown. This frozen picture stays behind the menu after a pause.
 
-**9. Treasure room ended (`gState = 4` and `gInTreasureRoom`).**
+**9. Treasure room ended (`gState = stLevelOver` and `gInTreasureRoom`).**
 - `ERASECLO` blanks the clock digits in the offscreen buffer.
 - A 3-second (180-tick) deadline is set.
 - `Tlafter` shows each player's bonus on the window.
@@ -3220,7 +3222,7 @@ The generated lines are from the Color source.
 
 #### `(main program)`
 
-Start-up and main state machine: `LoadMenuSegments`, `StartUpGame`, `PlayTitleScreen`, `gState := 1`, then repeat until `gState` = 7: in states 1/2 run the menu (`MenuEventLoop`, then unload it and `StartUpGame`); in states 0/5/6 run the game (`GameLoop`) and unload the game segments afterwards; finally `ShutDownGame`. Differences from B&W:
+Start-up and main state machine: `LoadMenuSegments`, `StartUpGame`, `PlayTitleScreen`, `gState := stMenu`, then repeat until `gState` = `stQuit`: in states 1/2 run the menu (`MenuEventLoop`, then unload it and `StartUpGame`); in states 0/5/6 run the game (`GameLoop`) and unload the game segments afterwards; finally `ShutDownGame`. Differences from B&W:
 - No `FlushEvents(everyEvent, 0)` after `PlayTitleScreen`.
 - In the game branch Color calls `PreloadSegments` before `StartSoundTask` (B&W: `StartSoundTask`, `UnloadSeg(@StartUpGame)`, `PreloadSegments`). The extra `UnloadSeg(@StartUpGame)` is gone; the menu branch, which always runs first, still unloads it.
 - After `GameLoop` the unload list lacks `UnloadSeg(@Scroll)` (there is no `Scroll` in Color).
@@ -3889,7 +3891,7 @@ Help/setup dialog 1002 (Options > Controls): buttons 5–8 choose player 1's sch
 Player dialog 1003 (Options > Characters): 1/2 one or two players, 3–6 player 1's class, 7–10 player 2's class, 11 Next (on to `ControlsDialog`), 12 Done. Differences from B&W:
 - `SetScreenColors` after `GetNewDialog`.
 - B&W kept a local `changed` flag and, after the dialog chain (including `ControlsDialog` and the dialogs behind it) had returned, disabled File menu items 1 (Resume), 2 (Resurrect) and 6 (Save). Color has no flag and disables the three items at once, at the same two points: when button 1 switches from two players to one, and after any class click (3–6 or 7–10) for a player whose `pState` is not 0. In Color the check comes after `ShowCharacterChoices`; in B&W it came before. The end result is the same; neither button undoes a change in either build.
-- Button 2's test `not boolean(gTwoPlayers) and (gState = 2)` lost its redundant first half (it sits inside `if not boolean(gTwoPlayers)` anyway): `if gState = 2 then EnableItem(GetMHandle(2), 2)`.
+- Button 2's test `not boolean(gTwoPlayers) and (gState = stPaused)` lost its redundant first half (it sits inside `if not boolean(gTwoPlayers)` anyway): `if gState = stPaused then EnableItem(GetMHandle(2), 2)`.
 - `SetPort(gWindow)` before `DisposDialog` became `SetPort(thePort)`, a no-op.
 
 - *Called by:* `DoMenuCommand`
@@ -4157,7 +4159,7 @@ Moves a player standing on a transporter to the nearest other transporter tile (
 
 `procedure MovePlayers` · JT[169] · [seg10.inc:593](../src_color/seg10.inc#L593)
 
-Once per frame: reads the keyboard (Esc or ` back to the menu with `gState := 2`; Return/Tab magic latches), reads each player's controls and runs `UpdatePlayer` twice per frame for each unstunned player in play. The only difference: B&W called `ERASESPR(x, y)` for each player before moving him; Color does not.
+Once per frame: reads the keyboard (Esc or ` back to the menu with `gState := stPaused`; Return/Tab magic latches), reads each player's controls and runs `UpdatePlayer` twice per frame for each unstunned player in play. The only difference: B&W called `ERASESPR(x, y)` for each player before moving him; Color does not.
 
 - *Called by:* `GameLoop`
 - *Calls:* `ReadControls`, `UpdatePlayer`, `UseMagicPotion`

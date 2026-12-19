@@ -189,8 +189,8 @@ end;
 { $110A JT[129] 300 bytes, frame 2, saves regs; B&W CODE 8 $112E JT[130] PlayerDies loose }
 { REUSED: B&W source, verbatim }
 { Player p dies: scream, health 0, status updated, out of play; his cell gets a key (if he had
-  keys) or bones.  Both dead: back to the menu (gState 1); else Resurrect is enabled and the
-  level ends (gState 4) when nobody is left in play. }
+  keys) or bones.  Both dead: back to the menu (stMenu); else Resurrect is enabled and the
+  level ends (stLevelOver) when nobody is left in play. }
 procedure PlayerDies;
 var unused: integer;
 begin
@@ -211,13 +211,13 @@ begin
     if gPlayers[3 - p].pState <> 0 then MarkPlayerCell(3 - p, 256 - p);
     if pKeys > 0 then MarkPlayerCell(p, 7) else MarkPlayerCell(p, 19);
     if (gPlayers[1].pState = 0) and (gPlayers[2].pState = 0) then begin
-      gState := 1;
+      gState := stMenu;
       DisableItem(GetMHandle(2), 1);
       DisableItem(GetMHandle(2), 2);
       DisableItem(GetMHandle(2), 6);
     end else begin
       EnableItem(GetMHandle(2), 2);
-      if not (gP1InPlay or gP2InPlay) then gState := 4;
+      if not (gP1InPlay or gP2InPlay) then gState := stLevelOver;
     end;
   end;
 end;

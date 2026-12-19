@@ -13,6 +13,17 @@ uses MemTypes, QuickDraw, OSIntf, ToolIntf, PackIntf;
 { Globals: every variable sits at its Color A5 offset (declared from A5-206 downwards).
   B&W names are kept (comment: Color and B&W offsets); gNNNN = Color-only, referenced at A5-$NNNN
   (access kinds b/w/l, a = address taken, p = pointer load); xNNNN = never referenced (padding). }
+const
+  { gState: what the program does, or is to do next (docs/SOURCE.md, section 1.4) }
+  stNewGame = 0;        { start a new game at level 1 }
+  stMenu = 1;           { menus, no game to resume }
+  stPaused = 2;         { menus, the game can be resumed }
+  stPlaying = 3;        { the frame loop runs }
+  stLevelOver = 4;      { level or treasure room ended: set up the next one }
+  stResume = 5;         { continue the paused or loaded game }
+  stResurrect = 6;      { continue, with the missing player back }
+  stQuit = 7;           { leave the program }
+
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }
   { 38 bytes; field offsets from ANALYSIS.md and m10a (CODE 10 JT[166] matched) }
@@ -154,15 +165,15 @@ begin
   LoadMenuSegments;
   StartUpGame;
   PlayTitleScreen;
-  gState := 1;
+  gState := stMenu;
   repeat
-    if gState in [2, 1] then begin
+    if gState in [stPaused, stMenu] then begin
       LoadMenuSegments;
       MenuEventLoop;
       UnloadSeg(@MenuEventLoop);
       UnloadSeg(@StartUpGame);
     end;
-    if gState in [0, 5, 6] then begin
+    if gState in [stNewGame, stResume, stResurrect] then begin
       PreloadSegments;
       StartSoundTask;
       GameLoop;
@@ -176,6 +187,6 @@ begin
       UnloadSeg(@DRAWSPRI);
       StopSoundTask;
     end;
-  until gState = 7;
+  until gState = stQuit;
   ShutDownGame;
 end.

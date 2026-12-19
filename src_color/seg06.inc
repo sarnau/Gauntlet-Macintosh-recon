@@ -417,7 +417,7 @@ begin
             DisableItem(GetMHandle(2), 6);
           end;
           2: if not boolean(gTwoPlayers) then begin
-            if gState = 2 then EnableItem(GetMHandle(2), 2);
+            if gState = stPaused then EnableItem(GetMHandle(2), 2);
             gTwoPlayers := 1;
             gPlayers[2].pClass := (gPlayers[1].pClass + 1) mod 4;
           end;
@@ -594,7 +594,7 @@ procedure Resurrect;
 var unused: integer;
 begin
   CloseDeskAccessories;
-  gState := 6;
+  gState := stResurrect;
   DisableItem(GetMHandle(2), 2);
   if gPlayers[1].pState = 0 then
     with gPlayers[1] do begin
@@ -630,7 +630,7 @@ procedure InitNewGame;
 var unused, i: integer;
 begin
   CloseDeskAccessories;
-  gState := 0;
+  gState := stNewGame;
   gP1InPlay := false;
   gP2InPlay := false;
   EnableItem(GetMHandle(2), 1);
@@ -735,7 +735,7 @@ begin
   LoadPlayerClass(2, gPlayers[2].pClass);
   gP1Greet := 0;
   gP2Greet := 0;
-  gState := 5;
+  gState := stResume;
   EnableItem(GetMHandle(2), 1);
   if ((gPlayers[1].pState = 0) or (gPlayers[2].pState = 0)) and boolean(gTwoPlayers) then
     EnableItem(GetMHandle(2), 2);
@@ -876,12 +876,12 @@ begin
          end;
       2: if gScreenPort.portPixMap^^.pixelSize <> 4 then AlertNeedsSixteenColors
          else case item of
-           1: gState := 5;
+           1: gState := stResume;
            2: Resurrect;
            4: InitNewGame;
            5: LoadGame;
            6: SaveGame;
-           8: gState := 7;
+           8: gState := stQuit;
          end;
       3: case item of
            1: CharactersDialog;
@@ -959,12 +959,12 @@ end;
 
 { $30B0 JT[93] 198 bytes, frame 150; B&W CODE 7 $30F8 JT[93] MenuEventLoop similar 0.85 }
 { MATCHED: byte-identical to the original (B&W source, added calls of SetScreenColors) }
-{ Menu-mode event loop: runs while the game is not being played (gState 1 or 2). }
+{ Menu-mode event loop: runs while the game is not being played (gState stMenu or stPaused). }
 procedure MenuEventLoop;
 var ev: EventRecord;
     unused: array[0..133] of SignedByte;
 begin
-  while (gState = 1) or (gState = 2) do begin
+  while (gState = stMenu) or (gState = stPaused) do begin
     SystemTask;
     if GetNextEvent(everyEvent, ev) then
       case ev.what of
