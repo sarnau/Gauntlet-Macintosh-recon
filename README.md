@@ -30,6 +30,7 @@ original disk's. How this is checked is described under [Proof](#proof).
 |---|---|
 | `src/`, `src_color/` | The recreated Pascal source of the B&W and Color builds, described procedure by procedure in [docs/SOURCE.md](docs/SOURCE.md). Each has `Gauntlet.pas` (types, globals at their A5 offsets, main program), one `segNN.inc` per CODE segment, `asm/*.s` (68000 assembler for the INLINE blitters and interrupt tasks), `Gauntlet.r` (resources, Rez-like), `rsrc/` (the pictures and bitmap sheets used by `Gauntlet.r`, as PNG; each picture also has a `.txt` recipe with its non-pixel bytes) and `Gauntlet.stamp` (the run-time leftovers the original files carry) |
 | `data/` | The other two files on each disk: `Gauntlet.snds.r` (the sound file; its sounds are read from `sounds/*.wav`), `levels.txt` (the 127 levels as wall and object commands, each with an ASCII grid of the map; `tools/levels.py` turns it into `Level Data` and back, and `levels.py tomap` turns a level into a drawn 32×32 map that you edit directly) and `disk1.json`/`disk2.json` (volume name and dates, Finder information, and the leftover memory in the sound file) |
+| `rmaker/` | The resource files as sources for RMaker, the resource compiler on the Turbo Pascal 1.1 disk (written by `tools/rmaker_src.py` from the `.r` files; see "Resources with RMaker" below) |
 | `research/recreation/` | The record of how the skeletons were generated (`tools/skelgen.py`, `tools/colorskel.py`): procedure tables, the first names, and in `colormap/` the Color↔B&W maps and the early Ghidra function exports they were made from (`tools/colormap.py` regenerates `docs/COLOR_MAP.md` from them) |
 | `tools/` | Python tools: disk and A2R decoding, resource forks, rendering, the build driver, Rez, the assembler bridge, Ghidra scripts (`tools/ghidra/`) and the scripted Mini vMac (`tools/mvm/`) |
 | `research/turbo_experiments/` | Small Turbo Pascal programs and their compiled output, one per compiler rule |
@@ -88,6 +89,25 @@ full build in that slot, or the original one from `macbinary/` (which the build 
 tools/build_gauntlet.sh --slot 1 --disk-only            # disk 1 (B&W)
 tools/build_gauntlet.sh --color --slot 2 --disk-only    # disk 2 (Color)
 ```
+
+### Resources with RMaker
+
+The build compiles the resources with `tools/rez.py`. To make them on the Mac itself, use the files in `rmaker/` with
+RMaker, which came with Turbo Pascal 1.1. Put each group in one folder and compile in this order:
+
+| Files | Compile first | Then | Result |
+|---|---|---|---|
+| `rmaker/bw/` | `GauntArt.R` (pictures, fonts, sprites as hex) | `Gauntlet.R` (dialogs, menus, icons; includes `GauntArt.Rsrc`) | `Gauntlet.Rsrc` for the B&W program |
+| `rmaker/color/` | `GauntArt.R` | `Gauntlet.R` | `Gauntlet.Rsrc` for the Color program |
+| `rmaker/` | `SndParts.R` (the longest sound in two parts) | `Gauntlet.snds.R` | `Gauntlet.snds`, for both |
+
+Like the Pascal files they have Unix line ends here; RMaker needs a return (CR) instead: `tr '\n' '\r' < in > out`.
+
+The files are generated: edit `Gauntlet.r` or its PNG files, then run `.venv/bin/python tools/rmaker_src.py write`.
+`python3 tools/rmaker_src.py check` runs RMaker's own code in a CPU emulator and compares every resource. All names,
+attributes and data are the same as in the original, except for two things that RMaker cannot write (the original was made
+with ResEdit): the flag bytes of the dialogs (`$FFFF` instead of `$0100`, both mean "true") and the filler bytes behind
+dialog texts of odd length. For the byte‑identical application use the normal build.
 
 ### Designing levels
 

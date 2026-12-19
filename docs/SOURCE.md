@@ -43,7 +43,7 @@ Regenerate the index after a source change with
 | `Gauntlet.pas` | Compiler directives, the record types, every global at its original A5 offset, the `{$I}` of each segment file, and the main program |
 | `segNN.inc` | One CODE segment each (`{$S SegNN}`): forward declarations that fix the segment's jump-table order, then the procedures in their original order. The comment above each procedure gives its segment offset, jump-table index, size and frame size |
 | `asm/*.s` | 68000 assembler for the INLINE procedures (blitters, tile copies, row shifters, glyph movers) and for the two VBL tasks that CODE 2 builds with `StuffHex` |
-| `Gauntlet.r`, `rsrc/` | The non-CODE resources (compiled by `tools/rez.py` into `Gauntlet.Rsrc`, which `{$R Gauntlet.Rsrc}` copies into the application) |
+| `Gauntlet.r`, `rsrc/` | The non-CODE resources (compiled by `tools/rez.py` into `Gauntlet.Rsrc`, which `{$R Gauntlet.Rsrc}` copies into the application). The same resources as sources for RMaker are in `rmaker/` |
 | `Gauntlet.stamp` | Leftover memory of the original build machine, put back by `tools/appfile.py` |
 
 `Gauntlet.pas` switches off range checking (`{$R-}`) and the standard units' automatic `uses`
