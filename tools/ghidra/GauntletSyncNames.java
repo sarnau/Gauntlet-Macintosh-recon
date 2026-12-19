@@ -53,6 +53,7 @@ public class GauntletSyncNames extends GhidraScript {
     dtm = currentProgram.getDataTypeManager();
     DataType ps = enumOf(d, "PlayerState", "ps"), mt = enumOf(d, "MonsterType", "mt"),
              ma = enumOf(d, "MonsterAction", "ma"), sk = enumOf(d, "ShotKind", "sk");
+    DataType cl = enumOf(d, "CharacterClass", "cl"), di = enumOf(d, "Direction", "dir");
     enumOf(d, "GameState", "st");
     enumOf(d, "GridId", "id");
     enumOf(d, "MapTile", "tile");
@@ -89,9 +90,9 @@ public class GauntletSyncNames extends GhidraScript {
     types.put("paramblockrec", put(new TypedefDataType(cat, "ParamBlockRec",
         new ArrayDataType(ByteDataType.dataType, 80, 1), dtm)));
     StructureDataType pr = st("PlayerRec", 38);
-    field(pr, 0, b, "pClass", "0 Elf, 1 Valkyrie, 2 Warrior, 3 Wizard");
+    field(pr, 0, cl, "pClass", "0 Elf, 1 Valkyrie, 2 Warrior, 3 Wizard, 4 nobody");
     field(pr, 1, b, "pFrame", "animation frame (SpriteSet 2nd index)");
-    field(pr, 2, b, "pDir", "facing direction mask 1 up 2 left 4 down 8 right");
+    field(pr, 2, di, "pDir", "facing direction mask 1 up 2 left 4 down 8 right");
     field(pr, 3, ps, "pState", "1 walking, 2 firing, 3 melee, 4 leaving by an exit");
     field(pr, 4, new ArrayDataType(b, 6, 1), "pPowers", "power-up owned flags");
     String[] ws = {"pShield", "pMagic", "pShotSpeed", "pShotPower", "pMelee", "pCapacity", "pKeys", "pPotions"};
@@ -104,14 +105,14 @@ public class GauntletSyncNames extends GhidraScript {
     field(mr, 1, b, "mFrame", "0..3 walk, 4 special, 5 melee");
     field(mr, 2, w, "mStrength", null);
     field(mr, 4, w, "mY", null); field(mr, 6, w, "mX", null);
-    field(mr, 8, b, "mDir", null);
+    field(mr, 8, di, "mDir", null);
     field(mr, 9, ma, "mAction", "1 walking, 2 special action, 3 melee");
     field(mr, 10, l, "mStamp", "frame counter at spawn (never read)");
     put(mr);
     StructureDataType sr = st("ShotRec", 12);
     field(sr, 0, sk, "sKind", "1..4 hero class+1, 5 fireball, 6 rock, 7 hit spark; 0 free");
     field(sr, 2, P, "sTarget", null); field(sr, 6, P, "sPos", null);
-    field(sr, 10, b, "sDir", null); field(sr, 11, b, "sStep", null);
+    field(sr, 10, b, "sDir", "direction; picture number for a rock or a hit spark, so not a Direction"); field(sr, 11, b, "sStep", null);
     put(sr);
     StructureDataType dp = st("DirProbe", 4);
     field(dp, 0, w, "dy", null); field(dp, 2, w, "dx", null);
@@ -260,6 +261,11 @@ public class GauntletSyncNames extends GhidraScript {
       if (name.equals("gCollision") && t != null) {
         DataType id = types.get("gridid");
         t = new ArrayDataType(new ArrayDataType(id, 96, 1), 96, 96);
+      }
+      if (name.matches("gNextDir|g_DirRotations") && t != null) {
+        DataType dr = types.get("direction");
+        t = name.equals("gNextDir") ? new ArrayDataType(dr, t.getLength(), 1)
+                                    : new ArrayDataType(new ArrayDataType(dr, 8, 1), t.getLength() / 8, 8);
       }
       if (t == null) { untyped.add(name + ": " + g.get("type").getAsString()); continue; }
       try {
