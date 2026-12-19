@@ -279,6 +279,9 @@ Both grids are stored column by column, x first.
 | | | 253 | wall or trap wall |
 | | | 254, 255 | player 1, player 2 |
 
+The source names them `idFree`, `idKey`, `idDoor` and so on; the full list is in
+[SOURCE.md, section 2](docs/SOURCE.md#2-coordinates-and-data-structures).
+
 The numbering is the central trick of the program. The id is at once a type (by range), an index
 (monster slots; objects into their sprite tables) and a small state machine (hitting a generator subtracts 1
 from its id until it is destroyed). Items and generators need no records at all: their byte in the grid is
@@ -774,8 +777,9 @@ and play waits for sounds to finish at the end of a level. The full comparison i
   protects the invariants.
 - **Duplicated code.** Player 1 and player 2 have separate variables and near-identical blocks. `MoveShots` contains
   its hit logic twice, and `PickNextLevel` and `LoadTreasureRoom` share most of their lines.
-- **Magic numbers.** Ids, tiles and sounds appear as literals; only the `gState` values
-  have names, and those were added in the recreation. The ranges in section 5.3 are repeated in dozens of `case` statements.
+- **Magic numbers.** Ids, tiles and sounds appeared as literals in the recovered program. The recreation
+  names the states, grid ids, monster types and shot kinds; tiles, sounds and directions are still numbers. The ranges in
+  section 5.3 are repeated in dozens of `case` statements.
 - **Mixed responsibilities.** `GameLoop` sets up levels, schedules, draws, spawns, animates and keeps time.
 
 ### 14.3 Defects that follow from the structure

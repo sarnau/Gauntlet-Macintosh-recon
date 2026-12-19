@@ -238,20 +238,37 @@ are trap walls: drawn as walls, removed by `TrapRemovesWalls` when a player step
 (Earlier versions of this source called the doors *connectors* and the trap walls *doors*.) **`gCollision[x, y]`** (96×96 bytes, one per unit) holds what
 occupies each unit; an actor or object fills the 3×3 units of its cell:
 
-| Id | Occupant |
-|---|---|
-| 0 | free |
-| 1–16 | an item: 1 treasure (animated 1–3), 4 and 8 food, 6 amulet, 7 key, 9 poisoned cider, 10 magic potion, 11–16 power potions |
-| 17–31 | a generator: 17–19 ghost, 20–22 grunt, 23–25 sorcerer, 26–28 lobber, 29–31 demon (three strengths each) |
-| 32–224 | a monster: its index in `gMonsters` (193 slots) |
-| 250 | door piece (map cells 11–21): a key opens the whole door |
-| 251 | special floor: exit, trap tile or transporter (`gMap` tells which) |
-| 252 | breakable wall |
-| 253 | wall: plain walls, trap walls (map cells 41–56, removed by stepping on a trap) and the border |
-| 254, 255 | player 1, player 2 |
+| Id | Name | Occupant |
+|---|---|---|
+| 0 | `idFree` | free |
+| 1–3 | `idTreasure`..`idLastTreasure` | treasure, its three animation frames |
+| 4, 5 | `idFood`, `idFood2` | food; 5 has a picture, but nothing places it |
+| 6 | `idAmulet` | amulet |
+| 7 | `idKey` | key |
+| 8, 9 | `idCider`, `idPoison` | cider (worth the same as food, and it can be shot), poisoned cider |
+| 10 | `idPotion` | magic potion |
+| 11–16 | `idPowShield`, `idPowMagic`, `idPowShotSpeed`, `idPowShotPower`, `idPowMelee`, `idPowCapacity` | power potions |
+| 17–31 | `idFirstGen`..`idLastGen` | a generator, three strengths each from `idGenGhost` (17), `idGenGrunt` (20), `idGenSorcerer` (23), `idGenLobber` (26), `idGenDemon` (29). `idBones` (19) is what a dead player leaves |
+| 32–224 | `idFirstMon`..`idLastMon` | a monster: its index in `gMonsters` (193 slots) |
+| 250 | `idDoor` | door piece (map cells 11–21): a key opens the whole door |
+| 251 | `idSpecial` | special floor: exit, trap tile or transporter (`gMap` tells which) |
+| 252 | `idBreakable` | breakable wall |
+| 253 | `idWall` | wall: plain walls, trap walls (map cells 41–56, removed by stepping on a trap) and the border |
+| 254, 255 | `idPlayer1`, `idPlayer2` | player 1, player 2; the source computes player p's id as p + `idPlayer0` (253) |
 
 Shots are not in the grid. The full table, with what writes each value, is under
 `IsArea2x2Free` in section 4 (CODE 8).
+
+**Named constants.** Besides the ids above and the `gState` values (section 1.4), `Gauntlet.pas` names
+these. All of these names were added in the recreation; the procedure entries in section 4 often give
+the plain numbers.
+
+| Field | Constants |
+|---|---|
+| `pState` | 0 `psOut`, 1 `psWalking`, 2 `psFiring`, 3 `psMelee`, 4 `psLeaving` |
+| `mType` | 0 `mtNone`, 1 `mtGhost`, 2 `mtGrunt`, 3 `mtSorcerer`, 4 `mtLobber`, 5 `mtDemon`, 6 `mtDeath` |
+| `mAction` | 1 `maWalking`, 2 `maSpecial`, 3 `maMelee` |
+| `sKind` | 0 `skNone`, 1 `skElf`, 2 `skValkyrie`, 3 `skWarrior`, 4 `skWizard`, 5 `skFireball`, 6 `skRock`, 7 `skHitSpark` |
 
 The record types of `Gauntlet.pas`:
 
@@ -1751,7 +1768,7 @@ Returns true when the 3×3-unit collision block whose top-left unit is (x, y) is
 |---|---|---|
 | 0 | empty | clearing |
 | 1 | treasure (`GameLoop` cycles 1–3 every frame as animation) | object code 19 |
-| 4, 8 | food | object codes 21, 20 |
+| 4, 8 | food, cider | object codes 21, 20 |
 | 6 | amulet | code 24 |
 | 7 | key (also the key a dead player drops) | code 31, `PlayerDies` |
 | 9 | poisoned cider | `LoadLevel`, 1 level in 4 from record 8 on |
