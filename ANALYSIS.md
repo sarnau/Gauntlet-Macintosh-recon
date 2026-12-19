@@ -453,7 +453,8 @@ A sorcerer reappears only when the 2×2 area under it is free, and then with a 1
     - every procedure's name, with its Pascal header, comment and source offset as the plate comment (the B&W build has 159 procedures, the Color build 162);
     - every global's name and type at its A5 offset;
     - the record types `PlayerRec`, `MonsterRec`, `ShotRec`, `DirProbe` and `SpriteSet`, plus the Toolbox records used (`Point`, `Rect`, `BitMap`, `VBLTask`);
-    - the named constants of `Gauntlet.pas` as enums (`GameState`, `PlayerState`, `MonsterType`, `MonsterAction`, `ShotKind`, `GridId`), applied to `gState`, the record fields and `gCollision`. An enum holds one name per value, so the second names `idGenGhost` and `idPlayer0` are left out.
+    - the named constants of `Gauntlet.pas` as enums (`GameState`, `PlayerState`, `MonsterType`, `MonsterAction`, `ShotKind`, `GridId`, `MapTile`, `ControlScheme`, `SoundSlot`), applied to `gState`, the record fields, `gCollision`, `gMap`, `gP1Controls`, `gP2Controls`, `gCurSound` and the `gSpeech` globals. An enum holds one name per value, so the second names `idGenGhost`, `idPlayer0` and `tileFirstDoor` are left out;
+    - the sound and speech names as equates on the constants pushed for `PlaySound`, `QueueSpeech` and `LoadSoundSlot`.
 
     Rerun the two after any source change: `python3 tools/ghidra_names.py src build/ghidra/bw.json`, then run the script with that file as its argument; add `dry` as a second argument to only report. Names that an earlier Ghidra pass gave and the source replaced stay as secondary labels.
 

@@ -32,14 +32,18 @@ public class GauntletSyncNames extends GhidraScript {
     s.replaceAtOffset(off, t, t.getLength(), name, c);
   }
 
-  /** One-byte enum from the source constants with this prefix; of two names for one value the first wins. */
-  DataType enumOf(JsonObject d, String name, String prefix) {
-    EnumDataType e = new EnumDataType(cat, name, 1, dtm);
+  DataType enumOf(JsonObject d, String name, String prefix) { return enumOf(d, name, prefix, 1); }
+
+  /** Enum from the source constants with this prefix; of two names for one value the first wins.
+      Left out: the bases sndXxx0, which are not slots, and tileFirstDoor, so that 11 is tileDoorUL. */
+  DataType enumOf(JsonObject d, String name, String prefix, int size) {
+    EnumDataType e = new EnumDataType(cat, name, size, dtm);
     Set<Long> seen = new HashSet<>();
     for (JsonElement x : d.getAsJsonArray("constants")) {
       JsonArray c = x.getAsJsonArray();
       String n = c.get(0).getAsString();
       long v = c.get(1).getAsLong();
+      if (n.matches("snd\\w+0|tileFirstDoor")) continue;
       if (n.matches(prefix + "[A-Z].*") && seen.add(v)) e.add(n, v, c.get(2).getAsString());
     }
     return put(e);
@@ -51,7 +55,12 @@ public class GauntletSyncNames extends GhidraScript {
              ma = enumOf(d, "MonsterAction", "ma"), sk = enumOf(d, "ShotKind", "sk");
     enumOf(d, "GameState", "st");
     enumOf(d, "GridId", "id");
-    DataType b = SignedByteDataType.dataType, w = ShortDataType.dataType, l = IntegerDataType.dataType;
+    enumOf(d, "MapTile", "tile");
+    enumOf(d, "ControlScheme", "ctl");
+    enumOf(d, "SoundSlot", "snd", 2);
+    enumOf(d, "SoundSlotLong", "snd", 4);
+    // longint is Ghidra's long: its int has 2 bytes with this program's compiler spec
+    DataType b = SignedByteDataType.dataType, w = ShortDataType.dataType, l = LongDataType.dataType;
     types.put("integer", w); types.put("longint", l); types.put("signedbyte", b);
     types.put("boolean", BooleanDataType.dataType); types.put("char", CharDataType.dataType);
     types.put("ptr", PointerDataType.dataType); types.put("handle", PointerDataType.dataType);
@@ -110,6 +119,44 @@ public class GauntletSyncNames extends GhidraScript {
     types.put("spriteset", put(new TypedefDataType(cat, "SpriteSet",
         new ArrayDataType(new ArrayDataType(l, 7, 4), 13, 28), dtm)));
     types.put("str255", new ArrayDataType(ByteDataType.dataType, 256, 1));
+  }
+
+  /** Name the constant that a call pushes as an argument: equate on the MOVE.W #n,-(SP) that is
+      "back" instructions before each call of the procedure (direct, or through the jump table). */
+  void equates(JsonObject d, String proc, String prefix, int back) throws Exception {
+    Map<Long, String> names = new HashMap<>();
+    for (JsonElement x : d.getAsJsonArray("constants")) {
+      JsonArray c = x.getAsJsonArray();
+      String n = c.get(0).getAsString();
+      if (n.matches(prefix + "[A-Z]\\w*[^0]")) names.putIfAbsent(c.get(1).getAsLong(), n);
+    }
+    Set<Address> entry = new HashSet<>();
+    for (Symbol s : currentProgram.getSymbolTable().getGlobalSymbols(proc)) {
+      entry.add(s.getAddress());
+      for (Reference x : getReferencesTo(s.getAddress()))
+        if (x.getReferenceType().isJump() && x.getFromAddress().getOffset() >= 0x200000L) entry.add(x.getFromAddress());
+    }
+    EquateTable et = currentProgram.getEquateTable();
+    int calls = 0, named = 0;
+    for (Instruction i : currentProgram.getListing().getInstructions(true)) {
+      if (!i.getFlowType().isCall()) continue;
+      boolean hit = false;
+      for (Address f : i.getFlows()) hit |= entry.contains(f);
+      for (Reference x : i.getReferencesFrom()) hit |= entry.contains(x.getToAddress());
+      if (!hit) continue;
+      calls++;
+      Instruction p = i;
+      for (int k = 0; k < back && p != null; k++) p = p.getPrevious();
+      if (p == null || (p.getShort(0) & 0xffff) != 0x3F3C) continue;   // MOVE.W #n,-(SP)
+      long v = p.getShort(2);
+      String n = names.get(v);
+      if (n == null) continue;
+      Equate q = et.getEquate(n);
+      if (q == null) q = et.createEquate(n, v);
+      q.addReference(p.getAddress(), 0);
+      named++;
+    }
+    println("equates: " + proc + " " + calls + " calls, " + named + " constants named");
   }
 
   /** Pascal type -> Ghidra type, or null when it is not understood. */
@@ -206,6 +253,10 @@ public class GauntletSyncNames extends GhidraScript {
       }
       DataType t = pascal(g.get("type").getAsString());
       if (name.equals("gState")) t = types.get("gamestate");
+      if (name.matches("gP[12]Controls")) t = types.get("controlscheme");
+      if (name.equals("gCurSound")) t = types.get("soundslotlong");
+      if (name.matches("gSpeech(First|Next)")) t = types.get("soundslot");
+      if (name.equals("gMap")) t = new ArrayDataType(new ArrayDataType(types.get("maptile"), 32, 1), 32, 32);
       if (name.equals("gCollision") && t != null) {
         DataType id = types.get("gridid");
         t = new ArrayDataType(new ArrayDataType(id, 96, 1), 96, 96);
@@ -240,6 +291,11 @@ public class GauntletSyncNames extends GhidraScript {
                                   "g_CollisionGrid96x96", "g_MapCells32x32"})
       for (Symbol s : symtab.getGlobalSymbols(n))
         if (s.getSymbolType() == SymbolType.LABEL) { println("removed old label " + n); s.delete(); }
+    if (!dry) {
+      equates(d, "PlaySound", "snd", 1);
+      equates(d, "QueueSpeech", "say", 1);
+      equates(d, "LoadSoundSlot", "snd", 3);
+    }
     println("globals: " + gl + " labels set, " + typed + " typed; untyped: " + untyped);
   }
 }
