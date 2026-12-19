@@ -23,6 +23,12 @@ const
   stResume = 5;         { continue the paused or loaded game }
   stResurrect = 6;      { continue, with the missing player back }
   stQuit = 7;           { leave the program }
+  { pState: what a player is doing }
+  psOut = 0;            { not in the game }
+  psWalking = 1;
+  psFiring = 2;         { the shot leaves at the next update }
+  psMelee = 3;          { the blow lands at the next update }
+  psLeaving = 4;        { spinning down an exit }
 
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }

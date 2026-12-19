@@ -652,8 +652,8 @@ begin
   SetPt(gMousePt, 0, 0);
   gSaveName := 'Gaunt Save';
   g_OnScreenMonsterCount := 0;
-  gPlayers[1].pState := 0;
-  gPlayers[2].pState := 0;
+  gPlayers[1].pState := psOut;
+  gPlayers[2].pState := psOut;
   gSpeechFirst := 0;
   gSpeechNext := 0;
 end;

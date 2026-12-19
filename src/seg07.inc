@@ -419,7 +419,7 @@ begin
           1: if boolean(gTwoPlayers) then begin
             gTwoPlayers := 0;
             gPlayers[2].pClass := 4;
-            gPlayers[2].pState := 0;
+            gPlayers[2].pState := psOut;
             changed := true;
           end;
           2: if not boolean(gTwoPlayers) then begin
@@ -436,8 +436,8 @@ begin
           9: if gPlayers[1].pClass = 2 then SysBeep(1) else gPlayers[2].pClass := 2;
           10: if gPlayers[1].pClass = 3 then SysBeep(1) else gPlayers[2].pClass := 3;
         end;
-        if (choice in [3..6]) and (gPlayers[1].pState <> 0)
-          or (choice in [7..10]) and (gPlayers[2].pState <> 0) then changed := true;
+        if (choice in [3..6]) and (gPlayers[1].pState <> psOut)
+          or (choice in [7..10]) and (gPlayers[2].pState <> psOut) then changed := true;
         ShowCharacterChoices;
       end;
     end;
@@ -595,12 +595,12 @@ begin
   CloseDeskAccessories;
   gState := stResurrect;
   DisableItem(GetMHandle(2), 2);
-  if gPlayers[1].pState = 0 then
+  if gPlayers[1].pState = psOut then
     with gPlayers[1] do begin
       if gP1Controls = 4 then gP1Controls := (gP2Controls + 1) mod 4;
       InitPlayerClass(1);
       gP1InPlay := true;
-      pState := 1;
+      pState := psWalking;
       pFrame := 1;
       pDir := gPlayers[2].pDir;
       SnapPlayerToCell(2);
@@ -611,15 +611,15 @@ begin
       if gP1Controls = 4 then gP1Controls := (gP2Controls + 1) mod 4;
       InitPlayerClass(2);
       gP2InPlay := true;
-      pState := 1;
+      pState := psWalking;
       pFrame := 1;
       pDir := gPlayers[1].pDir;
       SnapPlayerToCell(1);
       PlaceBesidePartner(2);
     end;
   gTwoPlayers := 1;
-  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> 0)
-                    or (gP2Controls = 0) and (gPlayers[2].pState <> 0);
+  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> psOut)
+                    or (gP2Controls = 0) and (gPlayers[2].pState <> psOut);
 end;
 
 { $2100 JT[116] 292 bytes, frame 4, saves regs }
@@ -639,14 +639,14 @@ begin
     DisableItem(GetMHandle(2), 2);
   end else
     with gPlayers[2] do begin
-      pState := 0;
+      pState := psOut;
       pScore := 0;
       pHealth := 0;
       g_P2InvisTimer := -1;
       gP2Greet := 0;
     end;
-  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> 0)
-                    or (gP2Controls = 0) and (gPlayers[2].pState <> 0);
+  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> psOut)
+                    or (gP2Controls = 0) and (gPlayers[2].pState <> psOut);
   for i := 1 to 117 do gLevelOrder[i] := i;
   for i := 0 to 1023 do
     SwapLevelOrder(abs(Random) mod 110 + 8, abs(Random) mod 110 + 8);
@@ -733,15 +733,15 @@ begin
   gP2Greet := 0;
   gState := stResume;
   EnableItem(GetMHandle(2), 1);
-  if ((gPlayers[1].pState = 0) or (gPlayers[2].pState = 0)) and boolean(gTwoPlayers) then
+  if ((gPlayers[1].pState = psOut) or (gPlayers[2].pState = psOut)) and boolean(gTwoPlayers) then
     EnableItem(GetMHandle(2), 2);
   EnableItem(GetMHandle(2), 6);
   if gCurLevel < 8 then level := gCurLevel
   else level := gLevelOrder[(gCurLevel - 8) mod 110 + 8];
   SelectFloorSet((level - 1) mod 8);
   SelectWallSet((level - 1) div 4 mod 6);
-  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> 0)
-                    or (gP2Controls = 0) and (gPlayers[2].pState <> 0);
+  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> psOut)
+                    or (gP2Controls = 0) and (gPlayers[2].pState <> psOut);
 end;
 
 { $2802 JT[119] 70 bytes, frame 6 }

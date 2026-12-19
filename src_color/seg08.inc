@@ -486,14 +486,14 @@ begin
   if (gStartCell.v < 6) and gTopWall then gScroll.v := 0;
   if (gStartCell.v > 25) and gTopWall then gScroll.v := 57;
   for k := 1 to 16 do gShots[k].sKind := 0;
-  if gPlayers[1].pState <> 0 then
+  if gPlayers[1].pState <> psOut then
     with gPlayers[1] do begin
       SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
       PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], 254);
     end;
-  if gPlayers[2].pState <> 0 then
+  if gPlayers[2].pState <> psOut then
     with gPlayers[2] do
-      if gPlayers[1].pState <> 0 then begin
+      if gPlayers[1].pState <> psOut then begin
         { player 2 goes on the first free neighbour of the start cell }
         dir := 3;
         repeat
@@ -535,15 +535,15 @@ begin
   if (gStartCell.v > 25) and gTopWall then gScroll.v := 57;
   for k := 1 to 16 do gShots[k].sKind := 0;  { no shots carry over into the room }
   { player 1 (if playing) starts on the start cell }
-  if gPlayers[1].pState <> 0 then
+  if gPlayers[1].pState <> psOut then
     with gPlayers[1] do begin
       SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
       PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], 254);
     end;
   { player 2 starts on the start cell when alone, otherwise on the first free neighbouring cell }
-  if gPlayers[2].pState <> 0 then
+  if gPlayers[2].pState <> psOut then
     with gPlayers[2] do
-      if gPlayers[1].pState <> 0 then begin
+      if gPlayers[1].pState <> psOut then begin
         { try the eight neighbours in gNextDir order; if none is free, dir ends back at 3 (up and
           left) }
         dir := 3;

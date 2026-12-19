@@ -193,7 +193,7 @@ begin
     PlaySound(12);
     pHealth := 0;
     DRAWSCOR;
-    pState := 0;
+    pState := psOut;
     if p = 1 then begin
       gP1InPlay := false;
       g_P1InvisTimer := -1;
@@ -203,9 +203,9 @@ begin
       g_P2InvisTimer := -1;
       if gP2Controls = 0 then gShowPointer := 0;
     end;
-    if gPlayers[3 - p].pState <> 0 then MarkPlayerCell(3 - p, 256 - p);
+    if gPlayers[3 - p].pState <> psOut then MarkPlayerCell(3 - p, 256 - p);
     if pKeys > 0 then MarkPlayerCell(p, 7) else MarkPlayerCell(p, 19);
-    if (gPlayers[1].pState = 0) and (gPlayers[2].pState = 0) then begin
+    if (gPlayers[1].pState = psOut) and (gPlayers[2].pState = psOut) then begin
       gState := stMenu;
       DisableItem(GetMHandle(2), 1);
       DisableItem(GetMHandle(2), 2);

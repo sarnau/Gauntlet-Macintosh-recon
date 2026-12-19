@@ -463,7 +463,7 @@ begin
     57..59: with gPlayers[player] do begin   { exits: spin down into the next level }
         if gMap[cx, cy] = 58 then gNextLevel := 4;   { Exit 4 }
         if gMap[cx, cy] = 59 then gNextLevel := 8;   { Exit 8 }
-        pState := 4;
+        pState := psLeaving;
         pFrame := 3;
         pDir := 9;
         PlaceCollisionObject(x, y, 0);
@@ -484,7 +484,7 @@ var ux, uy, k, unused1, obj, unused2: integer;
 begin
   with gPlayers[player] do
     case pState of
-      4: case pFrame of   { going down an exit: spin }
+      psLeaving: case pFrame of   { going down an exit: spin }
            3: begin
                 pDir := gNextDir[pDir];
                 if pDir = 9 then pFrame := 6;
@@ -505,9 +505,9 @@ begin
                 end;
               end;
          end;
-      3: begin   { melee: hit what is in front }
+      psMelee: begin   { melee: hit what is in front }
            pFrame := (pFrame + 1) mod 4;
-           pState := 1;
+           pState := psWalking;
            for k := 1 to 3 do begin
              obj := gCollision[gColTable[x + gDirProbes[pDir, k].dx], gColTable[y + gDirProbes[pDir, k].dy]];
              if obj in [32..224] then begin
@@ -531,10 +531,10 @@ begin
              end;
            end;
          end;
-      2: begin   { fire a shot }
+      psFiring: begin   { fire a shot }
            PlaySound(player + 15);
            pFrame := 1;
-           pState := 1;
+           pState := psWalking;
            MoveActor(x, y, 0, player + 253);
            gShots[player].sKind := pClass + 1;
            SetPt(gShots[player].sPos, gColTable[x + g_DirVectors[pDir].h * 2],
@@ -542,10 +542,10 @@ begin
            gShots[player].sDir := pDir;
            gShots[player].sStep := 0;
          end;
-      1: if fire then begin
+      psWalking: if fire then begin
            if dir <> 0 then pDir := dir;
            if gShots[player].sKind = 0 then begin
-             pState := 2;
+             pState := psFiring;
              pFrame := 4;
              MoveActor(x, y, 0, player + 253);
            end
@@ -576,11 +576,11 @@ begin
                      PlaySound(4);
                      gIdleTimer := 384;
                    end
-                   else pState := 3;
+                   else pState := psMelee;
                    exit;
                  end;
                17..31: if pClass in [1, 2] then begin
-                     pState := 3;
+                     pState := psMelee;
                      exit;
                    end
                    else exit;
@@ -630,18 +630,18 @@ begin
   if (gP1StunTimer = 0) and gP1InPlay then
     with gPlayers[1] do begin
       UpdatePlayer(1, dir1, fire1);
-      if pState = 3 then pState := 1;
+      if pState = psMelee then pState := psWalking;
       UpdatePlayer(1, dir1, fire1);
-      if (pState in [1, 3]) and (pFrame in [1, 3]) then pFrame := pFrame - 1;
+      if (pState in [psWalking, psMelee]) and (pFrame in [1, 3]) then pFrame := pFrame - 1;
       if magic1 then UseMagicPotion(1);
     end
   else if gP1InPlay then gP1StunTimer := gP1StunTimer - 1;
   if (gP2StunTimer = 0) and gP2InPlay then
     with gPlayers[2] do begin
       UpdatePlayer(2, dir2, fire2);
-      if pState = 3 then pState := 1;
+      if pState = psMelee then pState := psWalking;
       UpdatePlayer(2, dir2, fire2);
-      if (pState in [1, 3]) and (pFrame in [1, 3]) then pFrame := pFrame - 1;
+      if (pState in [psWalking, psMelee]) and (pFrame in [1, 3]) then pFrame := pFrame - 1;
       if magic2 then UseMagicPotion(2);
     end
   else if gP2InPlay then gP2StunTimer := gP2StunTimer - 1;

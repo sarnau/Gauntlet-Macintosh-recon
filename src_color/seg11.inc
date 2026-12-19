@@ -408,15 +408,15 @@ begin
       PlayBriefMusic;
     end;
     if gState <> stResume then begin
-      if gPlayers[1].pState <> 0 then begin
-        gPlayers[1].pState := 1;
+      if gPlayers[1].pState <> psOut then begin
+        gPlayers[1].pState := psWalking;
         gPlayers[1].pFrame := 1;
         gPlayers[1].pDir := 4;
         gP1InPlay := true;
         if g_P1InvisTimer = -1 then g_P1InvisTimer := 0;
       end;
-      if gPlayers[2].pState <> 0 then begin
-        gPlayers[2].pState := 1;
+      if gPlayers[2].pState <> psOut then begin
+        gPlayers[2].pState := psWalking;
         gPlayers[2].pFrame := 1;
         gPlayers[2].pDir := 4;
         gP2InPlay := true;
@@ -468,8 +468,8 @@ begin
         end;
       end;
       ScrollToPlayers;
-      if (gPlayers[1].pHealth = 0) and (gPlayers[1].pState <> 0) then PlayerDies(1);
-      if (gPlayers[2].pHealth = 0) and (gPlayers[2].pState <> 0) then PlayerDies(2);
+      if (gPlayers[1].pHealth = 0) and (gPlayers[1].pState <> psOut) then PlayerDies(1);
+      if (gPlayers[2].pHealth = 0) and (gPlayers[2].pState <> psOut) then PlayerDies(2);
       DRAWSCRE;
       UpdateMonsters;
       MoveShots;
