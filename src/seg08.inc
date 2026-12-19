@@ -324,7 +324,7 @@ begin
   with gMonsters[m] do begin
     ERASESPR(mX, mY);
     PlaceCollisionObject(mX, mY, 0);
-    mType := 0;
+    mType := mtNone;
   end;
 end;
 
@@ -333,7 +333,7 @@ end;
 procedure MeleeHitMonster;
 begin
   with gMonsters[m] do begin
-    if mType = 0 then exit;
+    if mType = mtNone then exit;
     mStrength := mStrength - 1;
     if mStrength < 1 then KillMonster(m);
   end;
@@ -345,16 +345,16 @@ procedure SpawnMonster;
 var i: integer;
 begin
   for i := 32 to 224 do
-    if gMonsters[i].mType = 0 then begin
+    if gMonsters[i].mType = mtNone then begin
       with gMonsters[i] do begin
         PlaceCollisionObject(x, y, i);
         mType := kind;
         mFrame := 1;
         mStrength := strength;
-        if kind = 6 then mStrength := 200;           { Death }
+        if kind = mtDeath then mStrength := 200;           { Death }
         SetPt(mPos, x, y);
         mDir := 4;
-        mAction := 1;
+        mAction := maWalking;
         mStamp := gFrameCount;
       end;
       exit;

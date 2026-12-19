@@ -136,7 +136,7 @@ begin
             case hit of
               32..224: begin
                 with gMonsters[hit] do
-                  if mType <> 6 then begin
+                  if mType <> mtDeath then begin
                     mStrength := mStrength - gPlayers[i].pShotPower;
                     if mStrength < 1 then KillMonster(hit);
                   end;
@@ -262,7 +262,7 @@ begin
               hit := gCollision[sx, sy];
               case hit of
                 32..224: begin
-                  if gMonsters[hit].mType <> 6 then MeleeHitMonster(hit);
+                  if gMonsters[hit].mType <> mtDeath then MeleeHitMonster(hit);
                   sKind := 7;
                 end;
                 17..31: begin

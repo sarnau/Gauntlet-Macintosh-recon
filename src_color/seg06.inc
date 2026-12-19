@@ -540,7 +540,7 @@ procedure RemoveMonster(m: integer);
 begin
   with gMonsters[m] do begin
     PlaceCollisionWrapped(mX, mY, 0);
-    mType := 0;
+    mType := mtNone;
   end;
 end;
 

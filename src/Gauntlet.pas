@@ -28,6 +28,18 @@ const
   psFiring = 2;         { the shot leaves at the next update }
   psMelee = 3;          { the blow lands at the next update }
   psLeaving = 4;        { spinning down an exit }
+  { mType: monster types }
+  mtNone = 0;           { free slot }
+  mtGhost = 1;
+  mtGrunt = 2;
+  mtSorcerer = 3;
+  mtLobber = 4;
+  mtDemon = 5;
+  mtDeath = 6;
+  { mAction: what a monster does at its next update }
+  maWalking = 1;
+  maSpecial = 2;        { sorcerer: reappear, lobber: throw, demon: fire }
+  maMelee = 3;          { strike the player ahead }
 
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }

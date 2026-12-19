@@ -69,18 +69,18 @@ begin
       0: MoveActor(mX, mY, dir, m);
       254, 255:                                        { touches player 1 or 2 }
         case mType of
-          1: begin                                     { ghost: hits once and dies }
+          mtGhost: begin                                     { ghost: hits once and dies }
                DamagePlayer(v - 253, mStrength * 10, mStrength);
                KillMonster(m);
                gPlayers[v - 253].pScore := gPlayers[v - 253].pScore + 10;
                PlaySound(4);
                gIdleTimer := 512;
              end;
-          2, 5, 3: begin                               { grunt, demon, sorcerer: melee }
+          mtGrunt, mtDemon, mtSorcerer: begin                               { grunt, demon, sorcerer: melee }
                mFrame := 5;
-               mAction := 3;
+               mAction := maMelee;
              end;
-          6: begin                                     { death drains 8 }
+          mtDeath: begin                                     { death drains 8 }
                DamagePlayer(v - 253, 8, 0);
                mStrength := mStrength - 8;
                if mStrength <= 0 then KillMonster(m);
@@ -140,18 +140,18 @@ begin
   g_OnScreenMonsterCount := 0;
   for i := 32 to 224 do
     with gMonsters[i] do
-      if mType in [1..6] then
+      if mType in [mtGhost..mtDeath] then
         if (gColTable[mX - gScroll.h + 3] < 44) and (gColTable[mY - gScroll.v + 2] < 44) then begin
           g_OnScreenMonsterCount := g_OnScreenMonsterCount + 1;
           if (i and mask = phase) or everyFrame then begin
             case mAction of
-              2: case mType of                         { special action }
-                   3: if IsArea2x2Free(mX, mY) and (Random and 3 = 0) then begin
+              maSpecial: case mType of                         { special action }
+                   mtSorcerer: if IsArea2x2Free(mX, mY) and (Random and 3 = 0) then begin
                         PlaceCollisionObject(mX, mY, i);     { sorcerer reappears }
                         mFrame := 1;
-                        mAction := 1;
+                        mAction := maWalking;
                       end;
-                   4: begin                            { lobber throws a rock at the nearer player }
+                   mtLobber: begin                            { lobber throws a rock at the nearer player }
                         if g_P1InvisTimer <> 0 then
                           if g_P2InvisTimer <> 0 then t := 0
                           else t := 2
@@ -164,18 +164,18 @@ begin
                         if t = 1 then LaunchProjectile(mX, mY, 6, 1, gPlayers[1].pPos);
                         if t = 2 then LaunchProjectile(mX, mY, 6, 1, gPlayers[2].pPos);
                         mFrame := 1;
-                        mAction := 1;
+                        mAction := maWalking;
                         if t <> 0 then PlaySound(10);
                       end;
-                   5: begin                            { demon fires from two units ahead }
+                   mtDemon: begin                            { demon fires from two units ahead }
                         LaunchProjectile(gColTable[g_DirVectors[mDir].h * 2 + mX],
                                          gColTable[g_DirVectors[mDir].v * 2 + mY],
                                          5, mDir, mPos);
                         mFrame := 1;
-                        mAction := 1;
+                        mAction := maWalking;
                       end;
                  end;
-              3: begin                                 { melee hit on the player ahead }
+              maMelee: begin                                 { melee hit on the player ahead }
                    t := gCollision[gColTable[mX + gDirProbes[mDir, 1].dx], gColTable[mY + gDirProbes[mDir, 1].dy]];
                    w := gCollision[gColTable[mX + gDirProbes[mDir, 2].dx], gColTable[mY + gDirProbes[mDir, 2].dy]];
                    if w > t then t := w;
@@ -187,29 +187,29 @@ begin
                      gIdleTimer := 512;
                    end;
                    mFrame := 1;
-                   mAction := 1;
+                   mAction := maWalking;
                  end;
-              1: case mType of                         { walking }
-                   4: case Random and 7 of             { lobber }
-                        0: begin mFrame := 4; mAction := 2; end;
+              maWalking: case mType of                         { walking }
+                   mtLobber: case Random and 7 of             { lobber }
+                        0: begin mFrame := 4; mAction := maSpecial; end;
                         1..6: MonsterStepFlee(i, ChooseDirToNearestPlayer(mX, mY));
                         7: MonsterStepFlee(i, ord(ChooseDirToNearestPlayer(mX, mY)) and Random);
                       end;
-                   5: case Random and 7 of             { demon }
-                        0: begin mFrame := 4; mAction := 2; end;
+                   mtDemon: case Random and 7 of             { demon }
+                        0: begin mFrame := 4; mAction := maSpecial; end;
                         1..6: MonsterStepChase(i, ChooseDirToNearestPlayer(mX, mY));
                         7: MonsterStepChase(i, ord(ChooseDirToNearestPlayer(mX, mY)) and Random);
                       end;
-                   3: case Random and 7 of             { sorcerer vanishes }
+                   mtSorcerer: case Random and 7 of             { sorcerer vanishes }
                         0: begin
                              mFrame := 4;
-                             mAction := 2;
+                             mAction := maSpecial;
                              PlaceCollisionObject(mX, mY, 0);
                            end;
                         1..6: MonsterStepChase(i, ChooseDirToNearestPlayer(mX, mY));
                         7: MonsterStepChase(i, ord(ChooseDirToNearestPlayer(mX, mY)) and Random);
                       end;
-                   2, 1, 6: case Random and 7 of       { grunt, ghost, death }
+                   mtGrunt, mtGhost, mtDeath: case Random and 7 of       { grunt, ghost, death }
                         0..6: MonsterStepChase(i, ChooseDirToNearestPlayer(mX, mY));
                         7: MonsterStepChase(i, ord(ChooseDirToNearestPlayer(mX, mY)) and Random);
                       end;

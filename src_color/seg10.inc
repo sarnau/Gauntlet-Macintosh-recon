@@ -150,7 +150,7 @@ begin
       if obj in [32..224] then
         for hit := 1 to magic do
           with gMonsters[obj] do
-            if mType = 6 then begin
+            if mType = mtDeath then begin
               KillMonster(obj);
               gPlayers[player].pScore := gPlayers[player].pScore + 1000;
             end
@@ -372,7 +372,7 @@ end;
 { A transporting player lands on monster mon and kills it. }
 procedure TelefragMonster(player, mon: integer);
 begin
-  if gMonsters[mon].mType = 6 then
+  if gMonsters[mon].mType = mtDeath then
     gPlayers[player].pScore := gPlayers[player].pScore + 1000
   else
     gPlayers[player].pScore := gPlayers[player].pScore + gMonsters[mon].mStrength * 25;
@@ -511,7 +511,7 @@ begin
            for k := 1 to 3 do begin
              obj := gCollision[gColTable[x + gDirProbes[pDir, k].dx], gColTable[y + gDirProbes[pDir, k].dy]];
              if obj in [32..224] then begin
-               if gMonsters[obj].mType <> 6 then begin
+               if gMonsters[obj].mType <> mtDeath then begin
                  MeleeHitMonster(obj);
                  pScore := pScore + 25;
                  if pMelee > 1 then begin
@@ -569,7 +569,7 @@ begin
              obj := gCollision[ux, uy];
              case obj of
                32..224: begin
-                   if gMonsters[obj].mType = 1 then begin   { ghost }
+                   if gMonsters[obj].mType = mtGhost then begin   { ghost }
                      DamagePlayer(player, gMonsters[obj].mStrength * 10, gMonsters[obj].mStrength);
                      KillMonster(obj);
                      pScore := pScore + 10;

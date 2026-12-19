@@ -202,12 +202,12 @@ var
             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 251);
           end;
       63: SetPt(gStartCell, x, y);                             { player start }
-      64..66: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], 1, code - 63); { ghost }
-      72..74: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], 2, code - 71); { grunt }
-      80..82: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], 5, code - 79); { demon }
-      88..90: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], 4, code - 87); { lobber }
-      96..98: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], 3, code - 95); { sorcerer }
-      104: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], 6, 200);           { Death }
+      64..66: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtGhost, code - 63); { ghost }
+      72..74: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtGrunt, code - 71); { grunt }
+      80..82: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtDemon, code - 79); { demon }
+      88..90: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtLobber, code - 87); { lobber }
+      96..98: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtSorcerer, code - 95); { sorcerer }
+      104: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtDeath, 200);           { Death }
       otherwise
     end;
     x := (x + 1) and 31;
@@ -377,7 +377,7 @@ begin
   err := FSRead(refNum, count, data);
   for x := 0 to 31 do
     for y := 0 to 31 do gMap[x, y] := 0;
-  for x := 32 to 224 do gMonsters[x].mType := 0;
+  for x := 32 to 224 do gMonsters[x].mType := mtNone;
   for x := 0 to 95 do
     for y := 0 to 95 do gCollision[x, y] := 0;
   wallLen := GetLevelByte(data, 4);
