@@ -8,6 +8,7 @@ Procedures: every body in <srcdir>/segNN.inc is preceded by an offset line `{ $X
 the entry point is n*$10000 + 4 + offset. The description is the comment block between the
 offset line and the header (MATCHED/REUSED/offset notes dropped); the Pascal header is kept too.
 Globals: `name: type;  { A5-NNNN ... }` in Gauntlet.pas (the first A5 offset on the line).
+Constants: `name = value;` in the const section; the sync turns them into enums by prefix.
 Used by the Ghidra sync script (docs: ANALYSIS.md, "Ghidra").
 """
 import glob, json, os, re, sys
@@ -86,9 +87,17 @@ def globals_(srcdir):
     return res
 
 
+def constants(srcdir):
+    """The const section of Gauntlet.pas: [name, value, comment] in source order."""
+    src = open(os.path.join(srcdir, 'Gauntlet.pas'), encoding='mac_roman').read()
+    sec = src[src.index('\nconst'):src.index('\ntype')]
+    return [[m[1], int(m[2]), (m[3] or '').strip()]
+            for m in re.finditer(r'^  (\w+) = (\d+);[ ]*(?:\{([^}]*)\})?', sec, re.M)]
+
+
 if __name__ == '__main__':
     srcdir, out = sys.argv[1:3]
-    d = dict(procs=procs(srcdir), globals=globals_(srcdir))
+    d = dict(procs=procs(srcdir), globals=globals_(srcdir), constants=constants(srcdir))
     json.dump(d, open(out, 'w'), indent=1)
-    print(out, len(d['procs']), 'procedures,', len(d['globals']), 'globals,',
+    print(out, len(d['procs']), 'procedures,', len(d['globals']), 'globals,', len(d['constants']), 'constants,',
           sum(1 for p in d['procs'] if not p['desc']), 'without description')

@@ -1,4 +1,4 @@
-// Apply the recreated source's names, comments and record types to a Gauntlet program in Ghidra.
+// Apply the recreated source's names, comments, record types and constants (as enums) to a Gauntlet program in Ghidra.
 // Input: the JSON written by tools/ghidra_names.py (arg 1), "dry" as arg 2 to only report.
 // CODE n is loaded at n*$10000 (entry = n*$10000 + 4 + source offset); A5 = $200000.
 //@category Gauntlet
@@ -32,8 +32,25 @@ public class GauntletSyncNames extends GhidraScript {
     s.replaceAtOffset(off, t, t.getLength(), name, c);
   }
 
-  void makeTypes() {
+  /** One-byte enum from the source constants with this prefix; of two names for one value the first wins. */
+  DataType enumOf(JsonObject d, String name, String prefix) {
+    EnumDataType e = new EnumDataType(cat, name, 1, dtm);
+    Set<Long> seen = new HashSet<>();
+    for (JsonElement x : d.getAsJsonArray("constants")) {
+      JsonArray c = x.getAsJsonArray();
+      String n = c.get(0).getAsString();
+      long v = c.get(1).getAsLong();
+      if (n.matches(prefix + "[A-Z].*") && seen.add(v)) e.add(n, v, c.get(2).getAsString());
+    }
+    return put(e);
+  }
+
+  void makeTypes(JsonObject d) {
     dtm = currentProgram.getDataTypeManager();
+    DataType ps = enumOf(d, "PlayerState", "ps"), mt = enumOf(d, "MonsterType", "mt"),
+             ma = enumOf(d, "MonsterAction", "ma"), sk = enumOf(d, "ShotKind", "sk");
+    enumOf(d, "GameState", "st");
+    enumOf(d, "GridId", "id");
     DataType b = SignedByteDataType.dataType, w = ShortDataType.dataType, l = IntegerDataType.dataType;
     types.put("integer", w); types.put("longint", l); types.put("signedbyte", b);
     types.put("boolean", BooleanDataType.dataType); types.put("char", CharDataType.dataType);
@@ -65,8 +82,8 @@ public class GauntletSyncNames extends GhidraScript {
     StructureDataType pr = st("PlayerRec", 38);
     field(pr, 0, b, "pClass", "0 Elf, 1 Valkyrie, 2 Warrior, 3 Wizard");
     field(pr, 1, b, "pFrame", "animation frame (SpriteSet 2nd index)");
-    field(pr, 2, b, "pDir", "facing direction mask 1 up 2 right 4 down 8 left");
-    field(pr, 3, b, "pState", "1 walking, 2 firing, 3 melee, 4 leaving by an exit");
+    field(pr, 2, b, "pDir", "facing direction mask 1 up 2 left 4 down 8 right");
+    field(pr, 3, ps, "pState", "1 walking, 2 firing, 3 melee, 4 leaving by an exit");
     field(pr, 4, new ArrayDataType(b, 6, 1), "pPowers", "power-up owned flags");
     String[] ws = {"pShield", "pMagic", "pShotSpeed", "pShotPower", "pMelee", "pCapacity", "pKeys", "pPotions"};
     for (int i = 0; i < ws.length; i++) field(pr, 10 + 2 * i, w, ws[i], null);
@@ -74,16 +91,16 @@ public class GauntletSyncNames extends GhidraScript {
     field(pr, 30, l, "pHealth", null); field(pr, 34, l, "pScore", null);
     put(pr);
     StructureDataType mr = st("MonsterRec", 14);
-    field(mr, 0, b, "mType", "1 ghost, 2 grunt, 3 sorcerer, 4 lobber, 5 demon, 6 death; 0 free");
+    field(mr, 0, mt, "mType", "1 ghost, 2 grunt, 3 sorcerer, 4 lobber, 5 demon, 6 death; 0 free");
     field(mr, 1, b, "mFrame", "0..3 walk, 4 special, 5 melee");
     field(mr, 2, w, "mStrength", null);
     field(mr, 4, w, "mY", null); field(mr, 6, w, "mX", null);
     field(mr, 8, b, "mDir", null);
-    field(mr, 9, b, "mAction", "1 walking, 2 special action, 3 melee");
+    field(mr, 9, ma, "mAction", "1 walking, 2 special action, 3 melee");
     field(mr, 10, l, "mStamp", "frame counter at spawn (never read)");
     put(mr);
     StructureDataType sr = st("ShotRec", 12);
-    field(sr, 0, b, "sKind", "1..4 hero class+1, 5 fireball, 6 rock, 7 hit spark; 0 free");
+    field(sr, 0, sk, "sKind", "1..4 hero class+1, 5 fireball, 6 rock, 7 hit spark; 0 free");
     field(sr, 2, P, "sTarget", null); field(sr, 6, P, "sPos", null);
     field(sr, 10, b, "sDir", null); field(sr, 11, b, "sStep", null);
     put(sr);
@@ -121,7 +138,7 @@ public class GauntletSyncNames extends GhidraScript {
     String[] a = getScriptArgs();
     boolean dry = a.length > 1 && a[1].equals("dry");
     JsonObject d = JsonParser.parseReader(new FileReader(a[0])).getAsJsonObject();
-    if (!dry) makeTypes(); else { dtm = currentProgram.getDataTypeManager(); }
+    if (!dry) makeTypes(d); else { dtm = currentProgram.getDataTypeManager(); }
     FunctionManager fm = currentProgram.getFunctionManager();
     SymbolTable symtab = currentProgram.getSymbolTable();
     Listing listing = currentProgram.getListing();
@@ -188,6 +205,11 @@ public class GauntletSyncNames extends GhidraScript {
         gl++;
       }
       DataType t = pascal(g.get("type").getAsString());
+      if (name.equals("gState")) t = types.get("gamestate");
+      if (name.equals("gCollision") && t != null) {
+        DataType id = types.get("gridid");
+        t = new ArrayDataType(new ArrayDataType(id, 96, 1), 96, 96);
+      }
       if (t == null) { untyped.add(name + ": " + g.get("type").getAsString()); continue; }
       try {
         listing.clearCodeUnits(at, at.add(t.getLength() - 1), false);
