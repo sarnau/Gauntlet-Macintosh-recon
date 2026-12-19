@@ -529,10 +529,10 @@ end;
 function CollisionSpotFree(x: integer; y: integer): boolean;
 begin
   CollisionSpotFree := false;
-  if gCollision[x, y] in [253, 250, 251, 252] then exit;
-  if gCollision[x + 2, y] in [253, 250, 251, 252] then exit;
-  if gCollision[x, y + 2] in [253, 250, 251, 252] then exit;
-  if gCollision[x + 2, y + 2] in [253, 250, 251, 252] then exit;
+  if gCollision[x, y] in [idWall, idDoor, idSpecial, idBreakable] then exit;
+  if gCollision[x + 2, y] in [idWall, idDoor, idSpecial, idBreakable] then exit;
+  if gCollision[x, y + 2] in [idWall, idDoor, idSpecial, idBreakable] then exit;
+  if gCollision[x + 2, y + 2] in [idWall, idDoor, idSpecial, idBreakable] then exit;
   CollisionSpotFree := true;
 end;
 
@@ -541,7 +541,7 @@ end;
 procedure RemoveMonster(m: integer);
 begin
   with gMonsters[m] do begin
-    PlaceCollisionWrapped(mX, mY, 0);
+    PlaceCollisionWrapped(mX, mY, idFree);
     mType := mtNone;
   end;
 end;
@@ -551,16 +551,16 @@ end;
 procedure SnapPlayerToCell(player: integer);
 var x, y: integer;
 begin
-  PlaceCollisionWrapped(gPlayers[player].x, gPlayers[player].y, 0);
+  PlaceCollisionWrapped(gPlayers[player].x, gPlayers[player].y, idFree);
   x := g_CellToPixel[gPixelToCell[gPlayers[player].x]];
   y := g_CellToPixel[gPixelToCell[gPlayers[player].y]];
   SetPt(gPlayers[player].pPos, x, y);
-  if gCollision[x, y] in [32..224] then RemoveMonster(gCollision[x, y]);
-  if gCollision[gColTable[x + 2], y] in [32..224] then RemoveMonster(gCollision[gColTable[x + 2], y]);
-  if gCollision[x, gColTable[y + 2]] in [32..224] then RemoveMonster(gCollision[x, gColTable[y + 2]]);
-  if gCollision[gColTable[x + 2], gColTable[y + 2]] in [32..224] then
+  if gCollision[x, y] in [idFirstMon..idLastMon] then RemoveMonster(gCollision[x, y]);
+  if gCollision[gColTable[x + 2], y] in [idFirstMon..idLastMon] then RemoveMonster(gCollision[gColTable[x + 2], y]);
+  if gCollision[x, gColTable[y + 2]] in [idFirstMon..idLastMon] then RemoveMonster(gCollision[x, gColTable[y + 2]]);
+  if gCollision[gColTable[x + 2], gColTable[y + 2]] in [idFirstMon..idLastMon] then
     RemoveMonster(gCollision[gColTable[x + 2], gColTable[y + 2]]);
-  PlaceCollisionWrapped(x, y, player + 253);
+  PlaceCollisionWrapped(x, y, player + idPlayer0);
 end;
 
 { $1D02 JT[114] 758 bytes, frame 38, saves regs }
@@ -579,12 +579,12 @@ begin
   x := gColTable[g_DirVectors[dir].h * 3 + x];
   y := gColTable[g_DirVectors[dir].v * 3 + y];
   SetPt(gPlayers[player].pPos, x, y);
-  if gCollision[x, y] in [32..224] then RemoveMonster(gCollision[x, y]);
-  if gCollision[gColTable[x + 2], y] in [32..224] then RemoveMonster(gCollision[gColTable[x + 2], y]);
-  if gCollision[x, gColTable[y + 2]] in [32..224] then RemoveMonster(gCollision[x, gColTable[y + 2]]);
-  if gCollision[gColTable[x + 2], gColTable[y + 2]] in [32..224] then
+  if gCollision[x, y] in [idFirstMon..idLastMon] then RemoveMonster(gCollision[x, y]);
+  if gCollision[gColTable[x + 2], y] in [idFirstMon..idLastMon] then RemoveMonster(gCollision[gColTable[x + 2], y]);
+  if gCollision[x, gColTable[y + 2]] in [idFirstMon..idLastMon] then RemoveMonster(gCollision[x, gColTable[y + 2]]);
+  if gCollision[gColTable[x + 2], gColTable[y + 2]] in [idFirstMon..idLastMon] then
     RemoveMonster(gCollision[gColTable[x + 2], gColTable[y + 2]]);
-  PlaceCollisionWrapped(x, y, player + 253);
+  PlaceCollisionWrapped(x, y, player + idPlayer0);
 end;
 
 { $1FF8 JT[115] 264 bytes, frame 2, saves regs }

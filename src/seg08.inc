@@ -34,10 +34,10 @@ end;
 function IsArea2x2Free;
 begin
   IsArea2x2Free := false;
-  if gCollision[x, y] > 0 then exit;
-  if gCollision[x + 2, y] > 0 then exit;
-  if gCollision[x, y + 2] > 0 then exit;
-  if gCollision[x + 2, y + 2] > 0 then exit;
+  if gCollision[x, y] > idFree then exit;
+  if gCollision[x + 2, y] > idFree then exit;
+  if gCollision[x, y + 2] > idFree then exit;
+  if gCollision[x + 2, y + 2] > idFree then exit;
   IsArea2x2Free := true;
 end;
 
@@ -67,33 +67,33 @@ begin
   case dir of
     0: ;  { no direction: nothing moves }
     1: begin  { up: free the bottom row y+2, fill the row above, y-1 }
-        gCollision[x, gColTable[y + 2]] := 0;
-        gCollision[gColTable[x + 1], gColTable[y + 2]] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
+        gCollision[x, gColTable[y + 2]] := idFree;
+        gCollision[gColTable[x + 1], gColTable[y + 2]] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
         gCollision[x, gColTable[y + 95]] := id;
         gCollision[gColTable[x + 1], gColTable[y + 95]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 95]] := id;
       end;
     4: begin  { down: free the top row y, fill the row below, y+3 }
-        gCollision[x, y] := 0;
-        gCollision[gColTable[x + 1], y] := 0;
-        gCollision[gColTable[x + 2], y] := 0;
+        gCollision[x, y] := idFree;
+        gCollision[gColTable[x + 1], y] := idFree;
+        gCollision[gColTable[x + 2], y] := idFree;
         gCollision[x, gColTable[y + 3]] := id;
         gCollision[gColTable[x + 1], gColTable[y + 3]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 3]] := id;
       end;
     8: begin  { right: free the left column x, fill the column x+3 }
-        gCollision[x, y] := 0;
-        gCollision[x, gColTable[y + 1]] := 0;
-        gCollision[x, gColTable[y + 2]] := 0;
+        gCollision[x, y] := idFree;
+        gCollision[x, gColTable[y + 1]] := idFree;
+        gCollision[x, gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 3], y] := id;
         gCollision[gColTable[x + 3], gColTable[y + 1]] := id;
         gCollision[gColTable[x + 3], gColTable[y + 2]] := id;
       end;
     2: begin  { left: free the right column x+2, fill the column x-1 }
-        gCollision[gColTable[x + 2], y] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 1]] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
+        gCollision[gColTable[x + 2], y] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 1]] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 95], y] := id;
         gCollision[gColTable[x + 95], gColTable[y + 1]] := id;
         gCollision[gColTable[x + 95], gColTable[y + 2]] := id;
@@ -101,11 +101,11 @@ begin
     { up and right: free the bottom row and left column, fill the row above and the column to the
       right }
     9: begin
-        gCollision[gColTable[x + 1], gColTable[y + 2]] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
-        gCollision[x, y] := 0;
-        gCollision[x, gColTable[y + 1]] := 0;
-        gCollision[x, gColTable[y + 2]] := 0;
+        gCollision[gColTable[x + 1], gColTable[y + 2]] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
+        gCollision[x, y] := idFree;
+        gCollision[x, gColTable[y + 1]] := idFree;
+        gCollision[x, gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 1], gColTable[y + 95]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 95]] := id;
         gCollision[gColTable[x + 3], gColTable[y + 95]] := id;
@@ -115,11 +115,11 @@ begin
     { up and left: free the bottom row and right column, fill the row above and the column to the
       left }
     3: begin
-        gCollision[x, gColTable[y + 2]] := 0;
-        gCollision[gColTable[x + 1], gColTable[y + 2]] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
-        gCollision[gColTable[x + 2], y] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 1]] := 0;
+        gCollision[x, gColTable[y + 2]] := idFree;
+        gCollision[gColTable[x + 1], gColTable[y + 2]] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
+        gCollision[gColTable[x + 2], y] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 1]] := idFree;
         gCollision[gColTable[x + 1], gColTable[y + 95]] := id;
         gCollision[x, gColTable[y + 95]] := id;
         gCollision[gColTable[x + 95], gColTable[y + 95]] := id;
@@ -129,11 +129,11 @@ begin
     { down and left: free the top row and right column, fill the row below and the column to the
       left }
     6: begin
-        gCollision[x, y] := 0;
-        gCollision[gColTable[x + 1], y] := 0;
-        gCollision[gColTable[x + 2], y] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 1]] := 0;
-        gCollision[gColTable[x + 2], gColTable[y + 2]] := 0;
+        gCollision[x, y] := idFree;
+        gCollision[gColTable[x + 1], y] := idFree;
+        gCollision[gColTable[x + 2], y] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 1]] := idFree;
+        gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 95], gColTable[y + 1]] := id;
         gCollision[gColTable[x + 95], gColTable[y + 2]] := id;
         gCollision[gColTable[x + 95], gColTable[y + 3]] := id;
@@ -143,11 +143,11 @@ begin
     { down and right: free the top row and left column, fill the row below and the column to the
       right }
     12: begin
-        gCollision[x, y] := 0;
-        gCollision[gColTable[x + 1], y] := 0;
-        gCollision[gColTable[x + 2], y] := 0;
-        gCollision[x, gColTable[y + 1]] := 0;
-        gCollision[x, gColTable[y + 2]] := 0;
+        gCollision[x, y] := idFree;
+        gCollision[gColTable[x + 1], y] := idFree;
+        gCollision[gColTable[x + 2], y] := idFree;
+        gCollision[x, gColTable[y + 1]] := idFree;
+        gCollision[x, gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 3], gColTable[y + 3]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 3]] := id;
         gCollision[gColTable[x + 1], gColTable[y + 3]] := id;
@@ -166,17 +166,17 @@ end;
 procedure MarkPlayerCell(p, id: integer);
 var cx, cy: integer;
 begin
-  PlaceCollisionObject(gPlayers[p].x, gPlayers[p].y, 0);
+  PlaceCollisionObject(gPlayers[p].x, gPlayers[p].y, idFree);
   cx := g_CellToPixel[gPixelToCell[gPlayers[p].x]];
   cy := g_CellToPixel[gPixelToCell[gPlayers[p].y]];
   ERASESPR(gPlayers[p].x, gPlayers[p].y);
   SetPt(gPlayers[p].pPos, cx, cy);
-  if gCollision[cx, cy] in [32..224] then KillMonster(gCollision[cx, cy]);
-  if gCollision[gColTable[cx + 2], cy] in [32..224] then
+  if gCollision[cx, cy] in [idFirstMon..idLastMon] then KillMonster(gCollision[cx, cy]);
+  if gCollision[gColTable[cx + 2], cy] in [idFirstMon..idLastMon] then
     KillMonster(gCollision[gColTable[cx + 2], cy]);
-  if gCollision[cx, gColTable[cy + 2]] in [32..224] then
+  if gCollision[cx, gColTable[cy + 2]] in [idFirstMon..idLastMon] then
     KillMonster(gCollision[cx, gColTable[cy + 2]]);
-  if gCollision[gColTable[cx + 2], gColTable[cy + 2]] in [32..224] then
+  if gCollision[gColTable[cx + 2], gColTable[cy + 2]] in [idFirstMon..idLastMon] then
     KillMonster(gCollision[gColTable[cx + 2], gColTable[cy + 2]]);
   PlaceCollisionObject(cx, cy, id);
 end;
@@ -204,7 +204,7 @@ begin
       if gP2Controls = 0 then gShowPointer := 0;
     end;
     if gPlayers[3 - p].pState <> psOut then MarkPlayerCell(3 - p, 256 - p);
-    if pKeys > 0 then MarkPlayerCell(p, 7) else MarkPlayerCell(p, 19);
+    if pKeys > 0 then MarkPlayerCell(p, idKey) else MarkPlayerCell(p, idBones);
     if (gPlayers[1].pState = psOut) and (gPlayers[2].pState = psOut) then begin
       gState := stMenu;
       DisableItem(GetMHandle(2), 1);
@@ -263,10 +263,10 @@ end;
 { combines two collision values: ids above 253 win, then non-zero, then the smaller one }
 function CombineHits(a, b: integer): integer;
 begin
-  if a > 253 then CombineHits := a
-  else if b > 253 then CombineHits := b
-  else if b = 0 then CombineHits := a
-  else if a = 0 then CombineHits := b
+  if a > idWall then CombineHits := a
+  else if b > idWall then CombineHits := b
+  else if b = idFree then CombineHits := a
+  else if a = idFree then CombineHits := b
   else if a < b then CombineHits := a
   else CombineHits := b;
 end;
@@ -300,7 +300,7 @@ end;
 procedure RemoveObject;
 begin
   ERASESPR(x, y);
-  PlaceCollisionObject(x, y, 0);
+  PlaceCollisionObject(x, y, idFree);
 end;
 
 { $173E JT[136] 286 bytes, frame 34 }
@@ -310,8 +310,8 @@ procedure HitGenerator;
 var g: integer;
 begin
   g := gCollision[x, y];
-  if not (g in [17..31]) then exit;
-  if g in [17, 20, 23, 26, 29] then
+  if not (g in [idFirstGen..idLastGen]) then exit;
+  if g in [idGenGhost, idGenGrunt, idGenSorcerer, idGenLobber, idGenDemon] then
     RemoveObject(g_CellToPixel[gPixelToCell[x]], g_CellToPixel[gPixelToCell[y]])
   else
     PlaceCollisionObject(g_CellToPixel[gPixelToCell[x]], g_CellToPixel[gPixelToCell[y]], g - 1);
@@ -323,7 +323,7 @@ procedure KillMonster;
 begin
   with gMonsters[m] do begin
     ERASESPR(mX, mY);
-    PlaceCollisionObject(mX, mY, 0);
+    PlaceCollisionObject(mX, mY, idFree);
     mType := mtNone;
   end;
 end;
@@ -344,7 +344,7 @@ end;
 procedure SpawnMonster;
 var i: integer;
 begin
-  for i := 32 to 224 do
+  for i := idFirstMon to idLastMon do
     if gMonsters[i].mType = mtNone then begin
       with gMonsters[i] do begin
         PlaceCollisionObject(x, y, i);

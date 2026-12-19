@@ -59,23 +59,23 @@ var
       case pen of
         1: begin
              gMap[x, y] := 57;
-             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 251);
+             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
            end;
         2: begin
              gMap[x, y] := 12;
-             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 250);
+             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
            end;
         4: begin
              gMap[x, y] := 16;
-             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 250);
+             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
            end;
         5, 6: begin
              gMap[x, y] := 41;
-             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 253);
+             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
            end;
         7: begin
              gMap[x, y] := 22;
-             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 253);
+             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
            end;
         otherwise
       end;
@@ -94,23 +94,23 @@ var
     case pen of
       1: begin
            gMap[x, y] := 57;
-           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 251);
+           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
          end;
       2: begin
            gMap[x, y] := 12;
-           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 250);
+           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
          end;
       4: begin
            gMap[x, y] := 16;
-           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 250);
+           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
          end;
       5, 6: begin
            gMap[x, y] := 41;
-           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 253);
+           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
          end;
       7: begin
            gMap[x, y] := 22;
-           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 253);
+           PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
          end;
       otherwise
     end;
@@ -178,33 +178,33 @@ var
   begin
     gMap[x, y] := 0;
     case code of
-      19: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 1);   { treasure }
-      20: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 8);   { food }
-      21: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 4);   { food }
-      22: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 10);  { potion }
-      23: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 10);  { potion }
-      24: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 6);   { amulet }
-      31: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 7);   { key }
-      32..34: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 32 + 17); { generators }
-      35..37: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 35 + 20);
-      38..40: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 38 + 29);
-      41..43: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 41 + 26);
-      44..46: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 44 + 23);
+      19: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idTreasure);  { treasure }
+      20: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idCider);     { cider }
+      21: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idFood);      { food }
+      22: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idPotion);    { potion }
+      23: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idPotion);    { potion }
+      24: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idAmulet);    { amulet }
+      31: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idKey);       { key }
+      32..34: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 32 + idGenGhost); { generators }
+      35..37: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 35 + idGenGrunt);
+      38..40: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 38 + idGenDemon);
+      41..43: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 41 + idGenLobber);
+      44..46: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 44 + idGenSorcerer);
       47: begin                                              { trap tile }
             gMap[x, y] := 8;
-            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 251);
+            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
           end;
       48: begin                                              { transporter }
             gMap[x, y] := 60;
-            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 251);
+            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
           end;
       51: begin                                              { breakable wall }
             gMap[x, y] := 40;
-            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 252);
+            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idBreakable);
           end;
       54..56: begin                                          { exit, exit 4, exit 8 }
             gMap[x, y] := code + 57 - 54;
-            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 251);
+            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
           end;
       63: SetPt(gStartCell, x, y);                             { player start }
       64..66: SpawnMonster(g_CellToPixel[x], g_CellToPixel[y], mtGhost, code - 63); { ghost }
@@ -334,7 +334,7 @@ begin
       gCollision[cx, 98 - cy] := c;
     end;
   gStartCell.v := 32 - gStartCell.v;
-  for m := 32 to 224 do
+  for m := idFirstMon to idLastMon do
     gMonsters[m].mY := gColTable[96 - gMonsters[m].mY];
 end;
 
@@ -357,7 +357,7 @@ begin
       gCollision[98 - cx, cy] := c;
     end;
   gStartCell.h := 32 - gStartCell.h;
-  for m := 32 to 224 do
+  for m := idFirstMon to idLastMon do
     gMonsters[m].mX := gColTable[96 - gMonsters[m].mX];
 end;
 
@@ -406,14 +406,14 @@ begin
   err := FSRead(refNum, count, data);
   for x := 0 to 31 do
     for y := 0 to 31 do gMap[x, y] := 0;
-  for x := 32 to 224 do gMonsters[x].mType := mtNone;
+  for x := idFirstMon to idLastMon do gMonsters[x].mType := mtNone;
   for x := 0 to 95 do
-    for y := 0 to 95 do gCollision[x, y] := 0;
+    for y := 0 to 95 do gCollision[x, y] := idFree;
   wallLen := GetLevelByte(data, 4);
   DecodeWallStream(wallLen, data);
   if n = 31 then begin
     gMap[18, 2] := 0;
-    PlaceCollisionObject(g_CellToPixel[18], g_CellToPixel[2], 0);
+    PlaceCollisionObject(g_CellToPixel[18], g_CellToPixel[2], idFree);
   end;
   objEnd := GetLevelByte(data, 1);
   if BitTst(data, 16) then objEnd := objEnd + 256;
@@ -422,14 +422,14 @@ begin
   gTopWall := true;
   for x := 0 to 31 do begin
     gMap[x, 0] := 22;
-    PlaceCollisionObject(g_CellToPixel[x], 0, 253);
+    PlaceCollisionObject(g_CellToPixel[x], 0, idWall);
   end;
   { byte 1 bit 7 clear: left border wall }
   gLeftWall := not BitTst(data, 8);
   if gLeftWall then
     for x := 1 to 31 do begin
       gMap[0, x] := 22;
-      PlaceCollisionObject(0, g_CellToPixel[x], 253);
+      PlaceCollisionObject(0, g_CellToPixel[x], idWall);
     end;
   if n > 7 then begin
     if odd(Random) then MirrorMapA;
@@ -439,16 +439,16 @@ begin
       repeat
         x := Random and 31;
         y := Random and 31;
-      until gCollision[g_CellToPixel[x], g_CellToPixel[y]] = 0;
-      PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], abs(Random) mod 6 + 10 + 1);
+      until gCollision[g_CellToPixel[x], g_CellToPixel[y]] = idFree;
+      PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], abs(Random) mod 6 + idPotion + 1);
     end;
     if (Random and 3) = 0 then begin
       { poisoned cider }
       repeat
         x := Random and 31;
         y := Random and 31;
-      until gCollision[g_CellToPixel[x], g_CellToPixel[y]] = 0;
-      PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], 9);
+      until gCollision[g_CellToPixel[x], g_CellToPixel[y]] = idFree;
+      PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idPoison);
     end;
   end;
   AutoTileWalls;
@@ -489,7 +489,7 @@ begin
   if gPlayers[1].pState <> psOut then
     with gPlayers[1] do begin
       SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
-      PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], 254);
+      PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], idPlayer1);
     end;
   if gPlayers[2].pState <> psOut then
     with gPlayers[2] do
@@ -502,11 +502,11 @@ begin
                                          g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
         SetPt(pPos, g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
               g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
-        PlaceCollisionObject(x, y, 255);
+        PlaceCollisionObject(x, y, idPlayer2);
       end
       else begin
         SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
-        PlaceCollisionObject(x, y, 255);
+        PlaceCollisionObject(x, y, idPlayer2);
       end;
 end;
 
@@ -538,7 +538,7 @@ begin
   if gPlayers[1].pState <> psOut then
     with gPlayers[1] do begin
       SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
-      PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], 254);
+      PlaceCollisionObject(g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v], idPlayer1);
     end;
   { player 2 starts on the start cell when alone, otherwise on the first free neighbouring cell }
   if gPlayers[2].pState <> psOut then
@@ -553,10 +553,10 @@ begin
                                          g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
         SetPt(pPos, g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
               g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
-        PlaceCollisionObject(x, y, 255);
+        PlaceCollisionObject(x, y, idPlayer2);
       end
       else begin
         SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
-        PlaceCollisionObject(x, y, 255);
+        PlaceCollisionObject(x, y, idPlayer2);
       end;
 end;

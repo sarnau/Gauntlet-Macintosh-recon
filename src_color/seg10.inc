@@ -31,7 +31,7 @@ procedure OpenDoorWithKey(player, row, col: integer);
   begin
     if gMap[row, col] in [11, 12, 15, 13, 16, 18] then begin
       SetFloorShadow(row, col);
-      PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 0);
+      PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
       OpenDoorCell((row + 1) and 31, col);
       OpenDoorCell((row - 1) and 31, col);
       OpenDoorCell(row, (col + 1) and 31);
@@ -39,13 +39,13 @@ procedure OpenDoorWithKey(player, row, col: integer);
     end
     else if gMap[row, col] in [11..21] then begin
       SetFloorShadow(row, col);
-      PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 0);
+      PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
     end;
   end;
 begin
   if gPlayers[player].pKeys < 1 then exit;
   PlaySound(6);
-  ERASEITE(7, gPlayers[player].pKeys, player);
+  ERASEITE(idKey, gPlayers[player].pKeys, player);
   gPlayers[player].pKeys := gPlayers[player].pKeys - 1;
   if gMap[row, col] in [11..21] then gMap[row, col] := 11;
   OpenDoorCell(row, col);
@@ -60,13 +60,13 @@ begin
   for row := 0 to 31 do
     for col := 0 to 31 do
       case gCollision[g_CellToPixel[row], g_CellToPixel[col]] of
-        250: begin
+        idDoor: begin
                SetFloorShadow(row, col);
-               PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 0);
+               PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
              end;
-        7: begin
+        idKey: begin
              SetFloorShadow(row, col);
-             PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 0);
+             PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
              DRAWBLOC(g_CellToPixel[(row + 1) and 31], g_CellToPixel[col],
                       g_TilePtrByCell[gMap[(row + 1) and 31, col]]);
            end;
@@ -85,7 +85,7 @@ begin
       if gMap[row, col] in [22..56] then begin
                 DRAWBLOC(g_CellToPixel[row], g_CellToPixel[col], g_TilePtrByCell[57]);
         gMap[row, col] := 57;
-        PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 251);
+        PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idSpecial);
       end;
 end;
 
@@ -101,7 +101,7 @@ begin
     for col := 0 to 31 do
       if gMap[row, col] in [8..10] then begin
         SetFloorShadow(row, col);
-        PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 0);
+        PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
       end
       else if gMap[row, col] in [41..56] then begin
         mask := gMap[row, col] - 41;
@@ -126,7 +126,7 @@ begin
                    g_TilePtrByCell[gMap[(row + 1) and 31, col]]);
         end;
         SetFloorShadow(row, col);
-        PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], 0);
+        PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
         if gMap[row, (col - 1) and 31] in [0..7] then SetFloorShadow(row, (col - 1) and 31);
         if gMap[(row + 1) and 31, (col - 1) and 31] in [0..7] then
           SetFloorShadow((row + 1) and 31, (col - 1) and 31);
@@ -147,7 +147,7 @@ begin
     for col := left to left + 14 do begin
       obj := gCollision[g_CellToPixel[col and 31] + 1,
                                   g_CellToPixel[row and 31] + 1];
-      if obj in [32..224] then
+      if obj in [idFirstMon..idLastMon] then
         for hit := 1 to magic do
           with gMonsters[obj] do
             if mType = mtDeath then begin
@@ -160,7 +160,7 @@ begin
               gPlayers[player].pScore := gPlayers[player].pScore + 25;
             end;
       if magic > 1 then
-        if obj in [17..31] then
+        if obj in [idFirstGen..idLastGen] then
           for hit := 1 to magic - 1 do begin
             HitGenerator(g_CellToPixel[col], g_CellToPixel[row]);
             gPlayers[player].pScore := gPlayers[player].pScore + 10;
@@ -177,7 +177,7 @@ procedure UseMagicPotion(player: integer);
 begin
   if gPlayers[player].pPotions <= 0 then exit;
   MagicBlast(player, gPlayers[player].pMagic);
-  ERASEITE(10, gPlayers[player].pPotions, player);
+  ERASEITE(idPotion, gPlayers[player].pPotions, player);
   gPlayers[player].pPotions := gPlayers[player].pPotions - 1;
 end;
 
@@ -192,13 +192,13 @@ begin
   ProbeForTarget := 0;
   obj := gCollision[gColTable[x + gDirProbes[dir, 1].dx],
                               gColTable[y + gDirProbes[dir, 1].dy]];
-  if obj in [32..224, 17..31] then ProbeForTarget := obj;
+  if obj in [idFirstMon..idLastMon, idFirstGen..idLastGen] then ProbeForTarget := obj;
   obj := gCollision[gColTable[x + gDirProbes[dir, 2].dx],
                               gColTable[y + gDirProbes[dir, 2].dy]];
-  if obj in [32..224, 17..31] then ProbeForTarget := obj;
+  if obj in [idFirstMon..idLastMon, idFirstGen..idLastGen] then ProbeForTarget := obj;
   obj := gCollision[gColTable[x + gDirProbes[dir, 3].dx],
                               gColTable[y + gDirProbes[dir, 3].dy]];
-  if obj in [32..224, 17..31] then ProbeForTarget := obj;
+  if obj in [idFirstMon..idLastMon, idFirstGen..idLastGen] then ProbeForTarget := obj;
 end;
 
 { $0DA6 JT[178] 1284 bytes, frame 132, saves regs; B&W CODE 11 $0D52 JT[178] ReadControls similar
@@ -286,12 +286,12 @@ var unused, item: integer;
       with gPlayers[player] do
         if pPowers[slot] <> 0 then begin
           case slot of
-            11: pShield := pShield - 1;
-            12: pMagic := pMagic - 1;
-            13: pShotSpeed := pShotSpeed - 1;
-            14: pShotPower := pShotSpeed - 1;
-            15: pMelee := pMelee - 1;
-            16: pCapacity := pCapacity - 5;
+            idPowShield: pShield := pShield - 1;
+            idPowMagic: pMagic := pMagic - 1;
+            idPowShotSpeed: pShotSpeed := pShotSpeed - 1;
+            idPowShotPower: pShotPower := pShotSpeed - 1;
+            idPowMelee: pMelee := pMelee - 1;
+            idPowCapacity: pCapacity := pCapacity - 5;
           end;
           pPowers[slot] := 0;
           ERASEITE(slot + 10, 0, player);
@@ -302,65 +302,65 @@ begin
   item := gCollision[ux, uy];
   with gPlayers[player] do
     case item of
-      4, 5, 8: begin   { food, cider }
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+      idFood, idFood2, idCider: begin   { food, cider }
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pHealth := pHealth + 100;
           pScore := pScore + 100;
           PlaySound(9);
         end;
-      9: begin   { poisoned cider }
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+      idPoison: begin   { poisoned cider }
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           DamagePlayer(player, 100, 0);
           PoisonRemovePower;
           PlaySound(g_CellToPixel[player] + 15);
         end;
-      1..3: begin   { treasure }
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+      idTreasure..idLastTreasure: begin   { treasure }
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           if gInTreasureRoom = 0 then pScore := pScore + 100
           else if player = 1 then gP1Treasure := gP1Treasure + 1
           else gP2Treasure := gP2Treasure + 1;
           PlaySound(8);
         end;
-      6: begin   { amulet: invisibility }
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+      idAmulet: begin   { amulet: invisibility }
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           if player = 1 then g_P1InvisTimer := 256
           else g_P2InvisTimer := 256;
           PlaySound(7);
         end;
-      7: if pKeys + pPotions < pCapacity then begin   { key }
+      idKey: if pKeys + pPotions < pCapacity then begin   { key }
           pKeys := pKeys + 1;
-          DRAWITEM(7, pKeys, player);
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+          DRAWITEM(idKey, pKeys, player);
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
           PlaySound(7);
         end;
-      10: if pKeys + pPotions < pCapacity then begin   { magic potion }
+      idPotion: if pKeys + pPotions < pCapacity then begin   { magic potion }
           pPotions := pPotions + 1;
-          DRAWITEM(10, pPotions, player);
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+          DRAWITEM(idPotion, pPotions, player);
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
           PlaySound(8);
         end;
-      11..16:   { power potions }
+      idPowShield..idPowCapacity:   { power potions }
         if pPowers[item - 10] = 0 then begin
           pPowers[item - 10] := 1;
           DRAWITEM(item, 0, player);
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
           case item of
-            11: pShield := pShield + 1;
-            12: pMagic := pMagic + 1;
-            13: pShotSpeed := pShotSpeed + 1;
-            14: pShotPower := pShotSpeed + 1;   { bug: should be pShotPower + 1 }
-            15: pMelee := pMelee + 1;
-            16: pCapacity := pCapacity + 5;
+            idPowShield: pShield := pShield + 1;
+            idPowMagic: pMagic := pMagic + 1;
+            idPowShotSpeed: pShotSpeed := pShotSpeed + 1;
+            idPowShotPower: pShotPower := pShotSpeed + 1;   { bug: should be pShotPower + 1 }
+            idPowMelee: pMelee := pMelee + 1;
+            idPowCapacity: pCapacity := pCapacity + 5;
           end;
           PlaySound(8);
         end
         else if pKeys + pPotions < pCapacity then begin   { second copy: a magic potion }
           pPotions := pPotions + 1;
-          DRAWITEM(10, pPotions, player);
-          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], 0);
+          DRAWITEM(idPotion, pPotions, player);
+          PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
           PlaySound(8);
         end;
@@ -425,22 +425,22 @@ begin
       ux := g_CellToPixel[i];
       uy := g_CellToPixel[j];
       { a player stands there: give up, nobody moves }
-      if (gCollision[ux, uy] in [254..255]) or
-         (gCollision[ux + 2, uy] in [254..255]) or
-         (gCollision[ux, uy + 2] in [254..255]) or
-         (gCollision[ux + 2, uy + 2] in [254..255]) then exit;
+      if (gCollision[ux, uy] in [idPlayer1..idPlayer2]) or
+         (gCollision[ux + 2, uy] in [idPlayer1..idPlayer2]) or
+         (gCollision[ux, uy + 2] in [idPlayer1..idPlayer2]) or
+         (gCollision[ux + 2, uy + 2] in [idPlayer1..idPlayer2]) then exit;
       { monsters on the landing cell are killed (telefrag) }
-      if gCollision[ux, uy] in [32..224] then
+      if gCollision[ux, uy] in [idFirstMon..idLastMon] then
         TelefragMonster(player, gCollision[ux, uy]);
-      if gCollision[gColTable[ux + 2], uy] in [32..224] then
+      if gCollision[gColTable[ux + 2], uy] in [idFirstMon..idLastMon] then
         TelefragMonster(player, gCollision[gColTable[ux + 2], uy]);
-      if gCollision[ux, gColTable[uy + 2]] in [32..224] then
+      if gCollision[ux, gColTable[uy + 2]] in [idFirstMon..idLastMon] then
         TelefragMonster(player, gCollision[ux, gColTable[uy + 2]]);
-      if gCollision[gColTable[ux + 2], gColTable[uy + 2]] in [32..224] then
+      if gCollision[gColTable[ux + 2], gColTable[uy + 2]] in [idFirstMon..idLastMon] then
         TelefragMonster(player, gCollision[gColTable[ux + 2], gColTable[uy + 2]]);
       { move the player: mark the new cell, free the old one }
-      PlaceCollisionObject(ux, uy, player + 253);
-      PlaceCollisionObject(gPlayers[player].x, gPlayers[player].y, 0);
+      PlaceCollisionObject(ux, uy, player + idPlayer0);
+      PlaceCollisionObject(gPlayers[player].x, gPlayers[player].y, idFree);
       SetPt(gPlayers[player].pPos, ux, uy);
       PlaySound(13);
       { and hold the player still for 2 frames }
@@ -466,9 +466,9 @@ begin
         pState := psLeaving;
         pFrame := 3;
         pDir := 9;
-        PlaceCollisionObject(x, y, 0);
+        PlaceCollisionObject(x, y, idFree);
         SetPt(pPos, g_CellToPixel[cx], g_CellToPixel[cy]);
-        PlaceCollisionObject(x, y, player + 253);
+        PlaceCollisionObject(x, y, player + idPlayer0);
         PlaySound(1);
       end;
     8..10: TrapRemovesWalls;
@@ -492,7 +492,7 @@ begin
            6: begin
                 pDir := gNextDir[pDir];
                 if pDir = 12 then begin
-                  PlaceCollisionObject(x, y, 251);
+                  PlaceCollisionObject(x, y, idSpecial);
                   if player = 1 then begin
                     gP1InPlay := false;
                     if g_P1InvisTimer = 0 then g_P1InvisTimer := -1;
@@ -510,7 +510,7 @@ begin
            pState := psWalking;
            for k := 1 to 3 do begin
              obj := gCollision[gColTable[x + gDirProbes[pDir, k].dx], gColTable[y + gDirProbes[pDir, k].dy]];
-             if obj in [32..224] then begin
+             if obj in [idFirstMon..idLastMon] then begin
                if gMonsters[obj].mType <> mtDeath then begin
                  MeleeHitMonster(obj);
                  pScore := pScore + 25;
@@ -523,7 +523,7 @@ begin
                end;
                exit;
              end;
-             if obj in [17..31] then begin
+             if obj in [idFirstGen..idLastGen] then begin
                HitGenerator(gColTable[x + gDirProbes[pDir, k].dx], gColTable[y + gDirProbes[pDir, k].dy]);
                pScore := pScore + 10;
                gIdleTimer := 384;
@@ -535,7 +535,7 @@ begin
            PlaySound(player + 15);
            pFrame := 1;
            pState := psWalking;
-           MoveActor(x, y, 0, player + 253);
+           MoveActor(x, y, 0, player + idPlayer0);
            gShots[player].sKind := pClass + skElf;
            SetPt(gShots[player].sPos, gColTable[x + g_DirVectors[pDir].h * 2],
                  gColTable[y + g_DirVectors[pDir].v * 2]);
@@ -547,20 +547,20 @@ begin
            if gShots[player].sKind = skNone then begin
              pState := psFiring;
              pFrame := 4;
-             MoveActor(x, y, 0, player + 253);
+             MoveActor(x, y, 0, player + idPlayer0);
            end
-           else MoveActor(x, y, 0, player + 253);
+           else MoveActor(x, y, 0, player + idPlayer0);
          end
-         else if dir = 0 then MoveActor(x, y, 0, player + 253)
+         else if dir = 0 then MoveActor(x, y, 0, player + idPlayer0)
          else if IsOnScreen(x + gDirProbes[dir, 2].dx, y + gDirProbes[dir, 2].dy) then begin
            pDir := dir;
            pFrame := (pFrame + 1) mod 4;
            if dir in [9, 3, 12, 6] then begin   { diagonal: drop a blocked axis }
              if gCollision[gColTable[x + gDirProbes[dir, 1].dx],
-                           gColTable[y + gDirProbes[dir, 1].dy]] in [253, 252] then
+                           gColTable[y + gDirProbes[dir, 1].dy]] in [idWall, idBreakable] then
                dir := ord(dir) and 5;
              if gCollision[gColTable[x + gDirProbes[dir, 3].dx],
-                           gColTable[y + gDirProbes[dir, 3].dy]] in [253, 252] then
+                           gColTable[y + gDirProbes[dir, 3].dy]] in [idWall, idBreakable] then
                dir := ord(dir) and 10;
            end;
            for k := 1 to 3 do begin
@@ -568,7 +568,7 @@ begin
              uy := gColTable[y + gDirProbes[dir, k].dy];
              obj := gCollision[ux, uy];
              case obj of
-               32..224: begin
+               idFirstMon..idLastMon: begin
                    if gMonsters[obj].mType = mtGhost then begin   { ghost }
                      DamagePlayer(player, gMonsters[obj].mStrength * 10, gMonsters[obj].mStrength);
                      KillMonster(obj);
@@ -579,27 +579,27 @@ begin
                    else pState := psMelee;
                    exit;
                  end;
-               17..31: if pClass in [1, 2] then begin
+               idFirstGen..idLastGen: if pClass in [1, 2] then begin
                      pState := psMelee;
                      exit;
                    end
                    else exit;
-               1..16: begin
+               idTreasure..idPowCapacity: begin
                    PickupItem(ux, uy, player);
                    exit;
                  end;
-               251: begin
+               idSpecial: begin
                    StepOnSpecialCell(ux, uy, player);
                    exit;
                  end;
-               250: begin
+               idDoor: begin
                    OpenDoorWithKey(player, gPixelToCell[ux], gPixelToCell[uy]);
                    exit;
                  end;
-               253, 252, 254, 255: exit;
+               idWall, idBreakable, idPlayer1, idPlayer2: exit;
              end;
            end;
-           MoveActor(x, y, dir, player + 253);
+           MoveActor(x, y, dir, player + idPlayer0);
          end;
     end;
 end;

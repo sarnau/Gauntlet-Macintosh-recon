@@ -76,7 +76,7 @@ begin
   repeat
     dir := Random and 15;
   until dir in [1, 2, 3, 4, 6, 8, 9, 12];
-  gen := kind - 17 + 3;
+  gen := kind - idFirstGen + 3;
   if IsArea2x2Free(g_CellToPixel[(x + g_DirVectors[dir].h) and 31],
                    g_CellToPixel[(y + g_DirVectors[dir].v) and 31]) then
     SpawnMonster(g_CellToPixel[(x + g_DirVectors[dir].h) and 31],
@@ -134,7 +134,7 @@ begin
             sy := gColTable[sy + g_DirVectors[sDir].v];
             hit := gCollision[sx, sy];
             case hit of
-              32..224: begin
+              idFirstMon..idLastMon: begin
                 with gMonsters[hit] do
                   if mType <> mtDeath then begin
                     mStrength := mStrength - gPlayers[i].pShotPower;
@@ -143,27 +143,27 @@ begin
                 sKind := skHitSpark;
                 gIdleTimer := 384;
               end;
-              17..31: begin
+              idFirstGen..idLastGen: begin
                 HitGenerator(sx, sy);
                 if gPlayers[i].pShotPower > 1 then HitGenerator(sx, sy);
                 sKind := skHitSpark;
                 gIdleTimer := 384;
               end;
-              8..9: begin
-                PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
+              idCider..idPoison: begin
+                PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], idFree);
                 ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
                 sKind := skHitSpark;
-                if hit = 8 then QueueSpeech(i, 5);
+                if hit = idCider then QueueSpeech(i, 5);
               end;
-              10..16: begin
-                PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
+              idPotion..idPowCapacity: begin
+                PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], idFree);
                 ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
                 sKind := skHitSpark;
                 MagicBlast(i, 1);
               end;
-              1..3, 253, 250:
+              idTreasure..idLastTreasure, idWall, idDoor:
                 sKind := skHitSpark;
-              252: begin
+              idBreakable: begin
                 { a breakable wall: wear it down, remove it at the third hit }
                 sKind := skHitSpark;
                 mapCol := gPixelToCell[sx];
@@ -173,7 +173,7 @@ begin
                   40: gMap[mapCol, mapRow] := 39;
                   38: begin
                     SetFloorShadow(mapCol, mapRow);
-                    PlaceCollisionObject(g_CellToPixel[mapCol], g_CellToPixel[mapRow], 0);
+                    PlaceCollisionObject(g_CellToPixel[mapCol], g_CellToPixel[mapRow], idFree);
                     if gMap[(mapCol + 1) and 31, mapRow] in [0..7] then
                       SetFloorShadow((mapCol + 1) and 31, mapRow);
                     if gMap[(mapCol + 1) and 31, (mapRow - 1) and 31] in [0..7] then
@@ -183,11 +183,11 @@ begin
                   end;
                 end;
               end;
-              254, 255: begin
+              idPlayer1, idPlayer2: begin
                 { the other player }
-                if sKind = skFireball then DamagePlayer(hit - 253, 10, 1)
-                else if gShotsStun <> 0 then StunPlayer(hit - 253)
-                else if gShotsHurt <> 0 then DamagePlayer(hit - 253, 20, 2);
+                if sKind = skFireball then DamagePlayer(hit - idPlayer0, 10, 1)
+                else if gShotsStun <> 0 then StunPlayer(hit - idPlayer0)
+                else if gShotsHurt <> 0 then DamagePlayer(hit - idPlayer0, 20, 2);
                 sKind := skHitSpark;
                 PlaySound(3);
                 gIdleTimer := 384;
@@ -221,8 +221,8 @@ begin
           if abs(sx) + abs(sy) < 5 then begin
             sKind := skHitSpark;
             hit := gCollision[sTarget.h, sTarget.v];
-            if hit in [254..255] then begin
-              if hit = 254 then DamagePlayer(1, 10, 1)
+            if hit in [idPlayer1..idPlayer2] then begin
+              if hit = idPlayer1 then DamagePlayer(1, 10, 1)
               else DamagePlayer(2, 10, 1);
               PlaySound(3);
               gIdleTimer := 384;
@@ -261,27 +261,27 @@ begin
               sy := gColTable[sy + g_DirVectors[sDir].v];
               hit := gCollision[sx, sy];
               case hit of
-                32..224: begin
+                idFirstMon..idLastMon: begin
                   if gMonsters[hit].mType <> mtDeath then MeleeHitMonster(hit);
                   sKind := skHitSpark;
                 end;
-                17..31: begin
+                idFirstGen..idLastGen: begin
                   HitGenerator(sx, sy);
                   sKind := skHitSpark;
                 end;
-                8..9: begin
-                  PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
+                idCider..idPoison: begin
+                  PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], idFree);
                   ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
                   sKind := skHitSpark;
                 end;
-                10..16: begin
-                  PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
+                idPotion..idPowCapacity: begin
+                  PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], idFree);
                   ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
                   sKind := skHitSpark;
                 end;
-                1..3, 253, 250:
+                idTreasure..idLastTreasure, idWall, idDoor:
                   sKind := skHitSpark;
-                252: begin
+                idBreakable: begin
                   sKind := skHitSpark;
                   mapCol := gPixelToCell[sx];
                   mapRow := gPixelToCell[sy];
@@ -290,7 +290,7 @@ begin
                     40: gMap[mapCol, mapRow] := 39;
                     38: begin
                       SetFloorShadow(mapCol, mapRow);
-                      PlaceCollisionObject(g_CellToPixel[mapCol], g_CellToPixel[mapRow], 0);
+                      PlaceCollisionObject(g_CellToPixel[mapCol], g_CellToPixel[mapRow], idFree);
                       if gMap[(mapCol + 1) and 31, mapRow] in [0..7] then
                         SetFloorShadow((mapCol + 1) and 31, mapRow);
                       if gMap[(mapCol + 1) and 31, (mapRow - 1) and 31] in [0..7] then
@@ -300,8 +300,8 @@ begin
                     end;
                   end;
                 end;
-                254, 255: begin
-                  DamagePlayer(hit - 253, 10, 1);
+                idPlayer1, idPlayer2: begin
+                  DamagePlayer(hit - idPlayer0, 10, 1);
                   sKind := skHitSpark;
                   PlaySound(3);
                   gIdleTimer := 256;
@@ -504,20 +504,20 @@ begin
         for x := viewCol + 14 downto viewCol do begin
           what := gCollision[g_CellToPixel[x and 31], g_CellToPixel[y and 31]];
           case what of
-            1..3: begin
-              PlaceCollisionObject(g_CellToPixel[x and 31], g_CellToPixel[y and 31], anim + 1);
+            idTreasure..idLastTreasure: begin
+              PlaceCollisionObject(g_CellToPixel[x and 31], g_CellToPixel[y and 31], anim + idTreasure);
               DRAWSPRI(g_CellToPixel[x and 31], g_CellToPixel[y and 31],
                        gObjPic[SignedByte(what)], gObjShd[SignedByte(what)]);
             end;
-            4..16:
+            idFood..idPowCapacity:
               DRAWSPRI(g_CellToPixel[x and 31], g_CellToPixel[y and 31],
                        gObjPic[SignedByte(what)], gObjShd[SignedByte(what)]);
-            17..31: begin
+            idFirstGen..idLastGen: begin
               if Random mod 12 = 0 then GeneratorSpawn(x, y, what);
               DRAWSPRI(g_CellToPixel[x and 31], g_CellToPixel[y and 31],
                        gObjPic[SignedByte(what)], gObjShd[SignedByte(what)]);
             end;
-            251:
+            idSpecial:
               case gMap[x and 31, y and 31] of
                 60..62: begin
                   gMap[x, y] := anim + 60;
@@ -530,14 +530,14 @@ begin
                            g_TilePtrByCell[SignedByte(anim + 8)]);
                 end;
               end;
-            32..224:
+            idFirstMon..idLastMon:
               with gMonsters[what] do
                 DRAWSPRI(mX, mY, gMonPic[mType, mDir, mFrame], gMonShd[mType, mDir, mFrame]);
-            254:
+            idPlayer1:
               if not odd(g_P1InvisTimer) then
                 with gPlayers[1] do
                   DRAWSPRI(x, y, gHeroPic[1, pDir, pFrame], gHeroShd[1, pDir, pFrame]);
-            255:
+            idPlayer2:
               if not odd(g_P2InvisTimer) then
                 with gPlayers[2] do
                   DRAWSPRI(x, y, gHeroPic[2, pDir, pFrame], gHeroShd[2, pDir, pFrame]);

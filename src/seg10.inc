@@ -50,9 +50,9 @@ begin
     mFrame := (mFrame + 1) mod 4;
     if dir <> 0 then mDir := dir else dir := mDir;
     if dir in [9, 3, 12, 6] then begin
-      if gCollision[mX + gDirProbes[dir, 1].dx, mY + gDirProbes[dir, 1].dy] in [1..253] then
+      if gCollision[mX + gDirProbes[dir, 1].dx, mY + gDirProbes[dir, 1].dy] in [1..idWall] then
         dir := ord(dir) and 5;
-      if gCollision[mX + gDirProbes[dir, 3].dx, mY + gDirProbes[dir, 3].dy] in [1..253] then
+      if gCollision[mX + gDirProbes[dir, 3].dx, mY + gDirProbes[dir, 3].dy] in [1..idWall] then
         dir := ord(dir) and 10;
     end;
     v := gCollision[gColTable[mX + gDirProbes[dir, 1].dx], gColTable[mY + gDirProbes[dir, 1].dy]];
@@ -61,13 +61,13 @@ begin
     w := gCollision[gColTable[mX + gDirProbes[dir, 3].dx], gColTable[mY + gDirProbes[dir, 3].dy]];
     if w > v then v := w;
     case v of
-      0: MoveActor(mX, mY, dir, m);
-      254, 255:                                        { touches player 1 or 2 }
+      idFree: MoveActor(mX, mY, dir, m);
+      idPlayer1, idPlayer2:                                        { touches player 1 or 2 }
         case mType of
           mtGhost: begin                                     { ghost: hits once and dies }
-               DamagePlayer(v - 253, mStrength * 10, mStrength);
+               DamagePlayer(v - idPlayer0, mStrength * 10, mStrength);
                KillMonster(m);
-               gPlayers[v - 253].pScore := gPlayers[v - 253].pScore + 10;
+               gPlayers[v - idPlayer0].pScore := gPlayers[v - idPlayer0].pScore + 10;
                PlaySound(4);
                gIdleTimer := 384;
              end;
@@ -76,7 +76,7 @@ begin
                mAction := maMelee;
              end;
           mtDeath: begin                                     { death drains 8 }
-               DamagePlayer(v - 253, 8, 0);
+               DamagePlayer(v - idPlayer0, 8, 0);
                mStrength := mStrength - 8;
                if mStrength <= 0 then KillMonster(m);
                PlaySound(11);
@@ -97,9 +97,9 @@ begin
     if dir <> 0 then mDir := dir else dir := mDir;
     mFrame := (mFrame + 1) mod 4;
     if dir in [9, 3, 12, 6] then begin
-      if gCollision[mX + gDirProbes[dir, 1].dx, mY + gDirProbes[dir, 1].dy] in [1..253] then
+      if gCollision[mX + gDirProbes[dir, 1].dx, mY + gDirProbes[dir, 1].dy] in [1..idWall] then
         dir := ord(dir) and 5;
-      if gCollision[mX + gDirProbes[dir, 3].dx, mY + gDirProbes[dir, 3].dy] in [1..253] then
+      if gCollision[mX + gDirProbes[dir, 3].dx, mY + gDirProbes[dir, 3].dy] in [1..idWall] then
         dir := ord(dir) and 10;
     end;
     v := gCollision[gColTable[mX + gDirProbes[dir, 1].dx], gColTable[mY + gDirProbes[dir, 1].dy]];
@@ -107,7 +107,7 @@ begin
     if w > v then v := w;
     w := gCollision[gColTable[mX + gDirProbes[dir, 3].dx], gColTable[mY + gDirProbes[dir, 3].dy]];
     if w > v then v := w;
-    if v = 0 then MoveActor(mX, mY, dir, m);
+    if v = idFree then MoveActor(mX, mY, dir, m);
   end;
 end;
 
@@ -130,7 +130,7 @@ begin
   else if g_OnScreenMonsterCount < 30 then mask := 1;
   phase := mask and gFrameCount;
   g_OnScreenMonsterCount := 0;
-  for i := 32 to 224 do
+  for i := idFirstMon to idLastMon do
     with gMonsters[i] do
       if mType in [mtGhost..mtDeath] then
         if (gColTable[mX - gScroll.h + 3] < 44) and (gColTable[mY - gScroll.v + 2] < 44) then begin
@@ -182,8 +182,8 @@ begin
                    if w > t then t := w;
                    w := gCollision[gColTable[mX + gDirProbes[mDir, 3].dx], gColTable[mY + gDirProbes[mDir, 3].dy]];
                    if w > t then t := w;
-                   if t > 253 then begin
-                     DamagePlayer(t - 253, mStrength * 5, mStrength);
+                   if t > idWall then begin
+                     DamagePlayer(t - idPlayer0, mStrength * 5, mStrength);
                      PlaySound(3);
                      gIdleTimer := 384;
                    end;
@@ -205,7 +205,7 @@ begin
                         0: begin
                              mFrame := 4;
                              mAction := maSpecial;
-                             PlaceCollisionObject(mX, mY, 0);
+                             PlaceCollisionObject(mX, mY, idFree);
                            end;
                         1..6: MonsterStepChase(i, ChooseDirToNearestPlayer(mX, mY));
                         7: MonsterStepChase(i, ord(ChooseDirToNearestPlayer(mX, mY)) and Random);

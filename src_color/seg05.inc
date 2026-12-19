@@ -164,16 +164,16 @@ begin
     for x := x0 + 14 downto x0 do begin
       obj := gCollision[g_CellToPixel[x and 31], g_CellToPixel[y and 31]];
       case obj of
-        1..31:
+        idTreasure..idLastGen:
           DRAWSPRI(g_CellToPixel[x and 31], g_CellToPixel[y and 31],
                    gObjPic[SignedByte(obj)], gObjShd[SignedByte(obj)]);
-        32..224:
+        idFirstMon..idLastMon:
           with gMonsters[obj] do
             DRAWSPRI(mX, mY, gMonPic[mType][mDir, mFrame], gMonShd[mType][mDir, mFrame]);
-        254:
+        idPlayer1:
           with gPlayers[1] do
             DRAWSPRI(x, y, gHeroPic[1][pDir, pFrame], gHeroShd[1][pDir, pFrame]);
-        255:
+        idPlayer2:
           with gPlayers[2] do
             DRAWSPRI(x, y, gHeroPic[2][pDir, pFrame], gHeroShd[2][pDir, pFrame]);
       end;
@@ -530,9 +530,9 @@ begin
     Showpic(9006, 336, 125);
     Showpic(9007, 336, 150);
     for i := 1 to gPlayers[1].pKeys do
-      DRAWITEM(7, i, 1);
+      DRAWITEM(idKey, i, 1);
     for i := 1 to gPlayers[1].pPotions do
-      DRAWITEM(10, i, 1);
+      DRAWITEM(idPotion, i, 1);
     for i := 1 to 6 do
       if boolean(gPlayers[1].pPowers[i]) then
         DRAWITEM(i + 10, 0, 1);
@@ -542,9 +542,9 @@ begin
     Showpic(9006, 336, 250);
     Showpic(9007, 336, 275);
     for i := 1 to gPlayers[2].pKeys do
-      DRAWITEM(7, i, 2);
+      DRAWITEM(idKey, i, 2);
     for i := 1 to gPlayers[2].pPotions do
-      DRAWITEM(10, i, 2);
+      DRAWITEM(idPotion, i, 2);
     for i := 1 to 6 do
       if boolean(gPlayers[2].pPowers[i]) then
         DRAWITEM(i + 10, 0, 2);

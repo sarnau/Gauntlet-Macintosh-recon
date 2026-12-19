@@ -50,6 +50,40 @@ const
   skFireball = 5;       { demon }
   skRock = 6;           { lobber }
   skHitSpark = 7;       { something was hit; gone in the next frame }
+  { gCollision: what stands on a unit of the 96 x 96 grid }
+  idFree = 0;
+  idTreasure = 1;       { 1..3: the frames of its animation }
+  idLastTreasure = 3;
+  idFood = 4;
+  idFood2 = 5;          { has a picture, but no level uses it }
+  idAmulet = 6;
+  idKey = 7;
+  idCider = 8;          { counts as food; unlike idFood it can be shot }
+  idPoison = 9;
+  idPotion = 10;
+  idPowShield = 11;     { 11..16: power potions }
+  idPowMagic = 12;
+  idPowShotSpeed = 13;
+  idPowShotPower = 14;
+  idPowMelee = 15;
+  idPowCapacity = 16;
+  idFirstGen = 17;      { 17..31: generators, three strengths for each monster type }
+  idGenGhost = 17;
+  idBones = 19;         { left by a dead player: the strongest ghost generator }
+  idGenGrunt = 20;
+  idGenSorcerer = 23;
+  idGenLobber = 26;
+  idGenDemon = 29;
+  idLastGen = 31;
+  idFirstMon = 32;      { 32..224: a monster, the id is its slot in gMonsters }
+  idLastMon = 224;
+  idDoor = 250;
+  idSpecial = 251;      { exit, trap or transporter: gMap tells which }
+  idBreakable = 252;
+  idWall = 253;         { wall or trap wall }
+  idPlayer0 = 253;      { player p is idPlayer0 + p }
+  idPlayer1 = 254;
+  idPlayer2 = 255;
 
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }
