@@ -80,7 +80,7 @@ begin
               idCider..idPoison: begin
                 PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], idFree);
                 sKind := skHitSpark;
-                if hit = idCider then QueueSpeech(i, 5);
+                if hit = idCider then QueueSpeech(i, sayShotFood);
               end;
               idPotion..idPowCapacity: begin
                 PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], idFree);
@@ -95,16 +95,16 @@ begin
                 mapCol := gPixelToCell[sx];
                 mapRow := gPixelToCell[sy];
                 case gMap[mapCol, mapRow] of
-                  39: gMap[mapCol, mapRow] := 38;
-                  40: gMap[mapCol, mapRow] := 39;
-                  38: begin
+                  tileBreak1: gMap[mapCol, mapRow] := tileBreak2;
+                  tileBreakable: gMap[mapCol, mapRow] := tileBreak1;
+                  tileBreak2: begin
                     SetFloorShadow(mapCol, mapRow);
                     PlaceCollisionObject(g_CellToPixel[mapCol], g_CellToPixel[mapRow], idFree);
-                    if gMap[(mapCol + 1) and 31, mapRow] in [0..7] then
+                    if gMap[(mapCol + 1) and 31, mapRow] in [tileFloor..tileLastFloor] then
                       SetFloorShadow((mapCol + 1) and 31, mapRow);
-                    if gMap[(mapCol + 1) and 31, (mapRow - 1) and 31] in [0..7] then
+                    if gMap[(mapCol + 1) and 31, (mapRow - 1) and 31] in [tileFloor..tileLastFloor] then
                       SetFloorShadow((mapCol + 1) and 31, (mapRow - 1) and 31);
-                    if gMap[mapCol, (mapRow - 1) and 31] in [0..7] then
+                    if gMap[mapCol, (mapRow - 1) and 31] in [tileFloor..tileLastFloor] then
                       SetFloorShadow(mapCol, (mapRow - 1) and 31);
                   end;
                 end;
@@ -115,7 +115,7 @@ begin
                 else if gShotsStun <> 0 then StunPlayer(hit - idPlayer0)
                 else if gShotsHurt <> 0 then DamagePlayer(hit - idPlayer0, 20, 2);
                 sKind := skHitSpark;
-                PlaySound(3);
+                PlaySound(sndHit);
                 gIdleTimer := 384;
               end;
             otherwise
@@ -138,7 +138,7 @@ begin
             if hit in [idPlayer1..idPlayer2] then begin
               if hit = idPlayer1 then DamagePlayer(1, 10, 1)
               else DamagePlayer(2, 10, 1);
-              PlaySound(3);
+              PlaySound(sndHit);
               gIdleTimer := 384;
             end;
           end
@@ -198,16 +198,16 @@ begin
                   mapCol := gPixelToCell[sx];
                   mapRow := gPixelToCell[sy];
                   case gMap[mapCol, mapRow] of
-                    39: gMap[mapCol, mapRow] := 38;
-                    40: gMap[mapCol, mapRow] := 39;
-                    38: begin
+                    tileBreak1: gMap[mapCol, mapRow] := tileBreak2;
+                    tileBreakable: gMap[mapCol, mapRow] := tileBreak1;
+                    tileBreak2: begin
                       SetFloorShadow(mapCol, mapRow);
                       PlaceCollisionObject(g_CellToPixel[mapCol], g_CellToPixel[mapRow], idFree);
-                      if gMap[(mapCol + 1) and 31, mapRow] in [0..7] then
+                      if gMap[(mapCol + 1) and 31, mapRow] in [tileFloor..tileLastFloor] then
                         SetFloorShadow((mapCol + 1) and 31, mapRow);
-                      if gMap[(mapCol + 1) and 31, (mapRow - 1) and 31] in [0..7] then
+                      if gMap[(mapCol + 1) and 31, (mapRow - 1) and 31] in [tileFloor..tileLastFloor] then
                         SetFloorShadow((mapCol + 1) and 31, (mapRow - 1) and 31);
-                      if gMap[mapCol, (mapRow - 1) and 31] in [0..7] then
+                      if gMap[mapCol, (mapRow - 1) and 31] in [tileFloor..tileLastFloor] then
                         SetFloorShadow(mapCol, (mapRow - 1) and 31);
                     end;
                   end;
@@ -215,7 +215,7 @@ begin
                 idPlayer1, idPlayer2: begin
                   DamagePlayer(hit - idPlayer0, 10, 1);
                   sKind := skHitSpark;
-                  PlaySound(3);
+                  PlaySound(sndHit);
                   gIdleTimer := 256;
                 end;
               otherwise
@@ -301,19 +301,19 @@ begin
   music := GetNamedResource('GSND', 'Brief Music');
   if music <> nil then begin
     HLock(music);
-    gSoundBufs[30] := music^;
-    gSoundLen[30] := GetHandleSize(music);
-    gSoundPrio[30] := 110;
-    PlaySound(30);
+    gSoundBufs[sndMusic] := music^;
+    gSoundLen[sndMusic] := GetHandleSize(music);
+    gSoundPrio[sndMusic] := 110;
+    PlaySound(sndMusic);
     while gCurSound <> 0 do ;
   end;
   while (gCurPrio > 0) and not Button do ;
   if gCurPrio > 0 then begin
     { a click cuts it off: play slot 0 (silence) through slot 29 }
-    gSoundBufs[29] := gSoundBufs[0];
-    gSoundLen[29] := gSoundLen[0];
-    gSoundPrio[29] := 120;
-    gCurSound := 29;
+    gSoundBufs[sndStop] := gSoundBufs[sndSilence];
+    gSoundLen[sndStop] := gSoundLen[sndSilence];
+    gSoundPrio[sndStop] := 120;
+    gCurSound := sndStop;
     while gCurSound <> 0 do ;
   end;
   ReleaseResource(music);
@@ -431,7 +431,7 @@ begin
     COPYTOSC;
     if gState in [stNewGame, stResurrect] then begin
       if gP1Greet <> 0 then begin
-        QueueSpeech(1, 1);
+        QueueSpeech(1, sayWelcome);
         PlayQueuedSpeech;
         frameEnd := TickCount + 6;
         while frameEnd > TickCount do ;
@@ -442,7 +442,7 @@ begin
         frameEnd := TickCount + 100;
         if gP1Greet <> 0 then
           while frameEnd > TickCount do ;
-        QueueSpeech(2, 1);
+        QueueSpeech(2, sayWelcome);
         PlayQueuedSpeech;
         frameEnd := TickCount + 6;
         while frameEnd > TickCount do ;
@@ -460,11 +460,11 @@ begin
         { health drains with time }
         if gP1InPlay then begin
           DamagePlayer(1, 1, 0);
-          if gPlayers[1].pHealth < 100 then PlaySound(14);
+          if gPlayers[1].pHealth < 100 then PlaySound(sndCountDown);
         end;
         if gP2InPlay then begin
           DamagePlayer(2, 1, 0);
-          if gPlayers[2].pHealth < 100 then PlaySound(14);
+          if gPlayers[2].pHealth < 100 then PlaySound(sndCountDown);
         end;
       end;
       ScrollToPlayers;
@@ -498,15 +498,15 @@ begin
             end;
             idSpecial:
               case gMap[x and 31, y and 31] of
-                60..62: begin
-                  gMap[x, y] := anim + 60;
+                tileTransporter..tileLastTransporter: begin
+                  gMap[x, y] := anim + tileTransporter;
                   DRAWBLOC(g_CellToPixel[x and 31], g_CellToPixel[y and 31],
-                           g_TilePtrByCell[SignedByte(anim + 60)]);
+                           g_TilePtrByCell[SignedByte(anim + tileTransporter)]);
                 end;
-                8..10: begin
-                  gMap[x, y] := anim + 8;
+                tileTrap..tileLastTrap: begin
+                  gMap[x, y] := anim + tileTrap;
                   DRAWBLOC(g_CellToPixel[x and 31], g_CellToPixel[y and 31],
-                           g_TilePtrByCell[SignedByte(anim + 8)]);
+                           g_TilePtrByCell[SignedByte(anim + tileTrap)]);
                 end;
               end;
             idFirstMon..idLastMon:
@@ -538,7 +538,7 @@ begin
         if clockTick <= TickCount then begin
           gTreasureClock := gTreasureClock - 1;
           clockTick := TickCount + 60;
-          PlaySound(15);
+          PlaySound(sndHeartBeat);
         end;
         DRAWCLOC(gTreasureClock);
         if gTreasureClock < 1 then gState := stLevelOver;

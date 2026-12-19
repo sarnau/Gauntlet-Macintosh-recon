@@ -99,10 +99,10 @@ begin
   tune := GetNamedResource('GSND', 'Apprentice');
   if tune <> nil then begin
     HLock(tune);
-    gSoundBufs[30] := tune^;
-    gSoundLen[30] := GetHandleSize(tune);
-    gSoundPrio[30] := 100;
-    gCurSound := 30;
+    gSoundBufs[sndMusic] := tune^;
+    gSoundLen[sndMusic] := GetHandleSize(tune);
+    gSoundPrio[sndMusic] := 100;
+    gCurSound := sndMusic;
     while gCurSound > 0 do ;  { wait until the sound task has picked it up }
   end;
   { start on the second picture; the loop flashes the first one for 20 ticks at random intervals
@@ -124,10 +124,10 @@ begin
   { if the tune is still playing, cut it off: play slot 0's silence through slot 29 at priority
     110, then wait until it is taken and done }
   if gCurPrio > 0 then begin
-    gSoundBufs[29] := gSoundBufs[0];
-    gSoundLen[29] := gSoundLen[0];
-    gSoundPrio[29] := 110;
-    gCurSound := 29;
+    gSoundBufs[sndStop] := gSoundBufs[sndSilence];
+    gSoundLen[sndStop] := gSoundLen[sndSilence];
+    gSoundPrio[sndStop] := 110;
+    gCurSound := sndStop;
     while gCurSound > 0 do ;
     while gCurPrio > 0 do ;
   end;
@@ -160,10 +160,10 @@ begin
   if tune = nil then tune := GetNamedResource('GSND', 'Brief Music');
   if tune <> nil then begin
     HLock(tune);
-    gSoundBufs[30] := tune^;
-    gSoundLen[30] := GetHandleSize(tune);
-    gSoundPrio[30] := 100;
-    gCurSound := 30;
+    gSoundBufs[sndMusic] := tune^;
+    gSoundLen[sndMusic] := GetHandleSize(tune);
+    gSoundPrio[sndMusic] := 100;
+    gCurSound := sndMusic;
     while gCurSound > 0 do ;
   end;
   SetRect(r, 0, 0, 4, 4);
@@ -174,10 +174,10 @@ begin
     CopyBits(gOffPort.portBits, gWindow^.portBits, r, r, srcCopy, nil);
   end;
   if gCurPrio > 0 then begin
-    gSoundBufs[29] := gSoundBufs[0];
-    gSoundLen[29] := gSoundLen[0];
-    gSoundPrio[29] := 110;
-    gCurSound := 29;
+    gSoundBufs[sndStop] := gSoundBufs[sndSilence];
+    gSoundLen[sndStop] := gSoundLen[sndSilence];
+    gSoundPrio[sndStop] := 110;
+    gCurSound := sndStop;
     while gCurSound > 0 do ;
     while gCurPrio > 0 do ;
   end;
@@ -297,8 +297,8 @@ begin
   NumberControls(ctls);
   SetPort(dlg);
   DrawDialog(dlg);
-  if (gP2Controls = 4) and boolean(gTwoPlayers) then gP2Controls := (gP1Controls + 1) mod 4;
-  if not boolean(gTwoPlayers) then gP2Controls := 4;
+  if (gP2Controls = ctlNone) and boolean(gTwoPlayers) then gP2Controls := (gP1Controls + 1) mod 4;
+  if not boolean(gTwoPlayers) then gP2Controls := ctlNone;
   ShowControlChoices;
   repeat
     while not GetNextEvent(everyEvent, ev) do ;
@@ -314,14 +314,14 @@ begin
         if hit <> nil then begin
           choice := GetCRefCon(hit);
           case choice of
-            8: if gP2Controls = 0 then SysBeep(1) else gP1Controls := 0;
-            7: if gP2Controls = 1 then SysBeep(1) else gP1Controls := 1;
-            6: if gP2Controls = 2 then SysBeep(1) else gP1Controls := 2;
-            5: if gP2Controls = 3 then SysBeep(1) else gP1Controls := 3;
-            4: if gP1Controls = 0 then SysBeep(1) else gP2Controls := 0;
-            3: if gP1Controls = 1 then SysBeep(1) else gP2Controls := 1;
-            2: if gP1Controls = 2 then SysBeep(1) else gP2Controls := 2;
-            1: if gP1Controls = 3 then SysBeep(1) else gP2Controls := 3;
+            8: if gP2Controls = ctlMouse then SysBeep(1) else gP1Controls := ctlMouse;
+            7: if gP2Controls = ctlKeypad then SysBeep(1) else gP1Controls := ctlKeypad;
+            6: if gP2Controls = ctlLeftKeys then SysBeep(1) else gP1Controls := ctlLeftKeys;
+            5: if gP2Controls = ctlRightKeys then SysBeep(1) else gP1Controls := ctlRightKeys;
+            4: if gP1Controls = ctlMouse then SysBeep(1) else gP2Controls := ctlMouse;
+            3: if gP1Controls = ctlKeypad then SysBeep(1) else gP2Controls := ctlKeypad;
+            2: if gP1Controls = ctlLeftKeys then SysBeep(1) else gP2Controls := ctlLeftKeys;
+            1: if gP1Controls = ctlRightKeys then SysBeep(1) else gP2Controls := ctlRightKeys;
             9, 10: begin
               HiliteNthCtl(ctls, choice, 1);
               while StillDown do ;
@@ -466,13 +466,13 @@ begin
     g_P1InvisTimer := 0;
     gP1StunTimer := 0;
     gP1Greet := 1;
-    if gP1Controls = 0 then gShowPointer := 1;
+    if gP1Controls = ctlMouse then gShowPointer := 1;
   end else begin
     g_P2InvisTimer := 0;
     gP2StunTimer := 0;
     gP2Greet := 1;
-    if gP2Controls = 0 then gShowPointer := 1;
-    if gP2Controls = 4 then gP2Controls := (gP1Controls + 1) mod 4;
+    if gP2Controls = ctlMouse then gShowPointer := 1;
+    if gP2Controls = ctlNone then gP2Controls := (gP1Controls + 1) mod 4;
   end;
   LoadPlayerClass(player, gPlayers[player].pClass);
   case gPlayers[player].pClass of
@@ -598,7 +598,7 @@ begin
   DisableItem(GetMHandle(2), 2);
   if gPlayers[1].pState = psOut then
     with gPlayers[1] do begin
-      if gP1Controls = 4 then gP1Controls := (gP2Controls + 1) mod 4;
+      if gP1Controls = ctlNone then gP1Controls := (gP2Controls + 1) mod 4;
       InitPlayerClass(1);
       gP1InPlay := true;
       pState := psWalking;
@@ -609,7 +609,7 @@ begin
     end
   else
     with gPlayers[2] do begin
-      if gP1Controls = 4 then gP1Controls := (gP2Controls + 1) mod 4;
+      if gP1Controls = ctlNone then gP1Controls := (gP2Controls + 1) mod 4;
       InitPlayerClass(2);
       gP2InPlay := true;
       pState := psWalking;
@@ -619,8 +619,8 @@ begin
       PlaceBesidePartner(2);
     end;
   gTwoPlayers := 1;
-  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> psOut)
-                    or (gP2Controls = 0) and (gPlayers[2].pState <> psOut);
+  boolean(gShowPointer) := (gP1Controls = ctlMouse) and (gPlayers[1].pState <> psOut)
+                    or (gP2Controls = ctlMouse) and (gPlayers[2].pState <> psOut);
 end;
 
 { $20B6 JT[115] 292 bytes, frame 4, saves regs; B&W CODE 7 $2100 JT[116] InitNewGame loose }
@@ -647,8 +647,8 @@ begin
       g_P2InvisTimer := -1;
       gP2Greet := 0;
     end;
-  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> psOut)
-                    or (gP2Controls = 0) and (gPlayers[2].pState <> psOut);
+  boolean(gShowPointer) := (gP1Controls = ctlMouse) and (gPlayers[1].pState <> psOut)
+                    or (gP2Controls = ctlMouse) and (gPlayers[2].pState <> psOut);
   for i := 1 to 117 do gLevelOrder[i] := i;
   for i := 0 to 1023 do
     SwapLevelOrder(abs(Random) mod 110 + 8, abs(Random) mod 110 + 8);
@@ -744,8 +744,8 @@ begin
   else level := gLevelOrder[(gCurLevel - 8) mod 110 + 8];
   SelectFloorSet((level - 1) mod 8);
   SelectWallSet((level - 1) div 4 mod 6);
-  boolean(gShowPointer) := (gP1Controls = 0) and (gPlayers[1].pState <> psOut)
-                    or (gP2Controls = 0) and (gPlayers[2].pState <> psOut);
+  boolean(gShowPointer) := (gP1Controls = ctlMouse) and (gPlayers[1].pState <> psOut)
+                    or (gP2Controls = ctlMouse) and (gPlayers[2].pState <> psOut);
 end;
 
 { $27BC JT[118] 68 bytes, frame 6; B&W CODE 7 $27FE JT[119] DiskFullDialog similar 0.93 }

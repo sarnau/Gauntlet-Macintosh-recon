@@ -69,10 +69,10 @@ begin
     7: h := GetNamedResource('maps', 'Floor7');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(g_TilePtrByCell[0]), 6336);
+  BlockMove(h^, Ptr(g_TilePtrByCell[tileFloor]), 6336);
   ReleaseResource(h);
   CloseResFile(refNum);
-  p := ByteBufPtr(g_TilePtrByCell[0]);
+  p := ByteBufPtr(g_TilePtrByCell[tileFloor]);
   c := 8 - floorSet;
   c := c * 16 + c;
   for i := 0 to 6335 do begin
@@ -100,10 +100,10 @@ begin
     5: h := GetNamedResource('maps', 'Wall5');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(g_TilePtrByCell[22]), 5472);
+  BlockMove(h^, Ptr(g_TilePtrByCell[tileWall]), 5472);
   ReleaseResource(h);
   CloseResFile(refNum);
-  p := ByteBufPtr(g_TilePtrByCell[22]);
+  p := ByteBufPtr(g_TilePtrByCell[tileWall]);
   c := wallSet + 9;
   c := c * 17;
   for i := 0 to 5471 do begin
@@ -125,7 +125,7 @@ begin
   h := gMousePt.h * 5 div 78 + gScroll.h - 1;
   v := gMousePt.v * 7 div 82 + gScroll.v;
   GetMouse(gMousePt);
-  if gP1Controls = 0 then begin
+  if gP1Controls = ctlMouse then begin
     h := gMousePt.h * 7 div 640 + gPlayers[1].x - 3;
     v := gMousePt.v * 7 div 512 + gPlayers[1].y - 3;
   end else begin
@@ -239,7 +239,7 @@ begin
   if n > 10 then
     DRAWNUM(h + 16, v, n div 10)
   else
-    CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+    CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $0A18 JT[89] 96 bytes, frame 4; new }
@@ -247,9 +247,9 @@ end;
 procedure DRAW2DIG(h, v: integer; value: longint);
 var n: longint;
 begin
-  CopyGlyph16(h + 16, v, value mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 16, v, value mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := value div 10;
-  CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $0A78 JT[90] 196 bytes, frame 4; new }
@@ -257,13 +257,13 @@ end;
 procedure DRAW4DIG(h, v: integer; value: longint);
 var n: longint;
 begin
-  CopyGlyph16(h + 48, v, value mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 48, v, value mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := value div 10;
-  CopyGlyph16(h + 32, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 32, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyGlyph16(h + 16, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 16, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $0B3C JT[91] 296 bytes, frame 4; new }
@@ -271,17 +271,17 @@ end;
 procedure DRAW6DIG(h, v: integer; value: longint);
 var n: longint;
 begin
-  CopyGlyph16(h + 80, v, value mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 80, v, value mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := value div 10;
-  CopyGlyph16(h + 64, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 64, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyGlyph16(h + 48, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 48, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyGlyph16(h + 32, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 32, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyGlyph16(h + 16, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h + 16, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[63]);
+  CopyGlyph16(h, v, n mod 10 shl 7 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $0C64 JT[69] 92 bytes, frame 0; B&W CODE 6 $139E JT[74] DRAWSCOR similar 0.67 }
@@ -354,11 +354,11 @@ begin
     row := 225;
   case kind of
     7:
-      CopyGlyph12(n * 12 + 324, row + 75, g_TilePtrByCell[64]);
+      CopyGlyph12(n * 12 + 324, row + 75, g_TilePtrByCell[tileSymbols]);
     10:
-      CopyGlyph12(512 - n * 12, row + 75, g_TilePtrByCell[64] + 256);
+      CopyGlyph12(512 - n * 12, row + 75, g_TilePtrByCell[tileSymbols] + 256);
     11, 12, 13, 14, 15, 16:
-      CopyGlyph16(496 - (kind - 11) * 32, row + 3, (kind + 4 - 11) * 128 + g_TilePtrByCell[64]);
+      CopyGlyph16(496 - (kind - 11) * 32, row + 3, (kind + 4 - 11) * 128 + g_TilePtrByCell[tileSymbols]);
   end;
 end;
 

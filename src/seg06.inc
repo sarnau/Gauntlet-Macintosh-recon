@@ -83,7 +83,7 @@ begin
     7: h := GetNamedResource('maps', 'Floor7');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(g_TilePtrByCell[0]), 1584);
+  BlockMove(h^, Ptr(g_TilePtrByCell[tileFloor]), 1584);
   ReleaseResource(h);
 end;
 
@@ -102,7 +102,7 @@ begin
     5: h := GetNamedResource('maps', 'Wall5');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(g_TilePtrByCell[22]), 1368);
+  BlockMove(h^, Ptr(g_TilePtrByCell[tileWall]), 1368);
   ReleaseResource(h);
 end;
 
@@ -130,7 +130,7 @@ procedure SHOWPOIN;
 var h, v: integer;
 begin
   GetMouse(gMousePt);
-  if gP1Controls = 0 then begin
+  if gP1Controls = ctlMouse then begin
     h := gMousePt.h * 7 div 512 + gPlayers[1].x - 3;
     v := gMousePt.v * 7 div 342 + gPlayers[1].y - 3;
   end else begin
@@ -231,8 +231,8 @@ procedure CopyDigit(dst, src: longint);
   unlike DRAW4DIG and DRAW6DIG). }
 procedure DRAW2DIG(value, dst: longint);
 begin
-  CopyDigit(dst + 2, value mod 10 shl 5 + g_TilePtrByCell[63]);
-  CopyDigit(dst, value div 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(dst + 2, value mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
+  CopyDigit(dst, value div 10 shl 5 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $0ABA JT[90] 912 bytes, frame 4, MacsBug DRAW4DIG }
@@ -240,13 +240,13 @@ end;
 procedure DRAW4DIG(value, offset: longint);
 var n: longint;
 begin
-  CopyDigit(gOffscreen + offset + 6, value mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 6, value mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := value div 10;
-  CopyDigit(gOffscreen + offset + 4, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 4, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyDigit(gOffscreen + offset + 2, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 2, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyDigit(gOffscreen + offset, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $0E4A JT[91] 1368 bytes, frame 4, MacsBug DRAW6DIG }
@@ -254,17 +254,17 @@ end;
 procedure DRAW6DIG(value, offset: longint);
 var n: longint;
 begin
-  CopyDigit(gOffscreen + offset + 10, value mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 10, value mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := value div 10;
-  CopyDigit(gOffscreen + offset + 8, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 8, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyDigit(gOffscreen + offset + 6, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 6, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyDigit(gOffscreen + offset + 4, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 4, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyDigit(gOffscreen + offset + 2, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset + 2, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
   n := n div 10;
-  CopyDigit(gOffscreen + offset, n mod 10 shl 5 + g_TilePtrByCell[63]);
+  CopyDigit(gOffscreen + offset, n mod 10 shl 5 + g_TilePtrByCell[tileDigits]);
 end;
 
 { $13A2 JT[74] 92 bytes, frame 0, MacsBug DRAWSCOR }
@@ -519,16 +519,16 @@ begin
   case kind of
     7:
       if odd(n) then
-        AndGlyph((row + 75) * 64 + gOffscreen + 42 + (n - 1) * 3 div 2, g_TilePtrByCell[64])
+        AndGlyph((row + 75) * 64 + gOffscreen + 42 + (n - 1) * 3 div 2, g_TilePtrByCell[tileSymbols])
       else
-        AndGlyph((row + 75) * 64 + gOffscreen + 42 + (n - 1) * 3 div 2, g_TilePtrByCell[64] + 32);
+        AndGlyph((row + 75) * 64 + gOffscreen + 42 + (n - 1) * 3 div 2, g_TilePtrByCell[tileSymbols] + 32);
     10:
       if odd(n) then
-        AndGlyph((row + 75) * 64 + gOffscreen + 62 - (n - 1) * 3 div 2, g_TilePtrByCell[64] + 96)
+        AndGlyph((row + 75) * 64 + gOffscreen + 62 - (n - 1) * 3 div 2, g_TilePtrByCell[tileSymbols] + 96)
       else
-        AndGlyph((row + 75) * 64 + gOffscreen + 62 - (n - 1) * 3 div 2, g_TilePtrByCell[64] + 64);
+        AndGlyph((row + 75) * 64 + gOffscreen + 62 - (n - 1) * 3 div 2, g_TilePtrByCell[tileSymbols] + 64);
     11, 12, 13, 14, 15, 16:
-      AndGlyph((row + 10) * 64 + gOffscreen - (kind - 10) * 4 + 2, (kind - 7) * 32 + g_TilePtrByCell[64]);
+      AndGlyph((row + 10) * 64 + gOffscreen - (kind - 10) * 4 + 2, (kind - 7) * 32 + g_TilePtrByCell[tileSymbols]);
   end;
 end;
 

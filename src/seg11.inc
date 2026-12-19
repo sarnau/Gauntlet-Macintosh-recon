@@ -25,7 +25,7 @@ procedure OpenDoorWithKey(player: integer; row: integer; col: integer);
   { Flood fill: clear (row, col) if it is a door piece and recurse into its neighbours. }
   procedure OpenDoorCell(row: integer; col: integer);
   begin
-    if gMap[row, col] in [11, 12, 15, 13, 16, 18] then begin
+    if gMap[row, col] in [tileDoorUL, tileDoorV, tileDoorUR, tileDoorDL, tileDoorH, tileDoorDR] then begin
       SetFloorShadow(row, col);
       PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
       OpenDoorCell((row + 1) and 31, col);
@@ -33,17 +33,17 @@ procedure OpenDoorWithKey(player: integer; row: integer; col: integer);
       OpenDoorCell(row, (col + 1) and 31);
       OpenDoorCell(row, (col - 1) and 31);
     end
-    else if gMap[row, col] in [11..21] then begin
+    else if gMap[row, col] in [tileFirstDoor..tileLastDoor] then begin
       SetFloorShadow(row, col);
       PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
     end;
   end;
 begin
   if gPlayers[player].pKeys < 1 then exit;
-  PlaySound(6);
+  PlaySound(sndDoor);
   ERASEITE(idKey, gPlayers[player].pKeys, player);
   gPlayers[player].pKeys := gPlayers[player].pKeys - 1;
-  if gMap[row, col] in [11..21] then gMap[row, col] := 11;
+  if gMap[row, col] in [tileFirstDoor..tileLastDoor] then gMap[row, col] := tileDoorUL;
   OpenDoorCell(row, col);
 end;
 
@@ -52,10 +52,10 @@ end;
 procedure IdleOpenDoors;
 var row, col: integer;
 begin
-  PlaySound(6);
+  PlaySound(sndDoor);
   for row := 0 to 31 do
     for col := 0 to 31 do begin
-      if gMap[row, col] in [11..21] then SetFloorShadow(row, col);
+      if gMap[row, col] in [tileFirstDoor..tileLastDoor] then SetFloorShadow(row, col);
       if gCollision[g_CellToPixel[row], g_CellToPixel[col]] in [idKey, idDoor] then
         PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
     end;
@@ -66,12 +66,12 @@ end;
 procedure IdleWallsToExits;
 var row, col: integer;
 begin
-  PlaySound(6);
+  PlaySound(sndDoor);
   for row := 0 to 31 do
     for col := 0 to 31 do
-      if gMap[row, col] in [22..56] then begin
-                DRAWBLOC(g_CellToPixel[row], g_CellToPixel[col], g_TilePtrByCell[57]);
-        gMap[row, col] := 57;
+      if gMap[row, col] in [tileWall..tileLastTrapWall] then begin
+                DRAWBLOC(g_CellToPixel[row], g_CellToPixel[col], g_TilePtrByCell[tileExit]);
+        gMap[row, col] := tileExit;
         PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idSpecial);
       end;
 end;
@@ -83,15 +83,15 @@ end;
 procedure TrapRemovesWalls;
 var row, col, mask: integer;
 begin
-  PlaySound(6);
+  PlaySound(sndDoor);
   for row := 0 to 31 do
     for col := 0 to 31 do
-      if gMap[row, col] in [8..10] then begin
+      if gMap[row, col] in [tileTrap..tileLastTrap] then begin
         SetFloorShadow(row, col);
         PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
       end
-      else if gMap[row, col] in [41..56] then begin
-        mask := gMap[row, col] - 41;
+      else if gMap[row, col] in [tileTrapWall..tileLastTrapWall] then begin
+        mask := gMap[row, col] - tileTrapWall;
         if (mask and 1) > 0 then begin
           gMap[row, (col - 1) and 31] := gMap[row, (col - 1) and 31] - 4;
           DRAWBLOC(g_CellToPixel[row], g_CellToPixel[(col - 1) and 31],
@@ -114,10 +114,10 @@ begin
         end;
         SetFloorShadow(row, col);
         PlaceCollisionObject(g_CellToPixel[row], g_CellToPixel[col], idFree);
-        if gMap[row, (col - 1) and 31] in [0..7] then SetFloorShadow(row, (col - 1) and 31);
-        if gMap[(row + 1) and 31, (col - 1) and 31] in [0..7] then
+        if gMap[row, (col - 1) and 31] in [tileFloor..tileLastFloor] then SetFloorShadow(row, (col - 1) and 31);
+        if gMap[(row + 1) and 31, (col - 1) and 31] in [tileFloor..tileLastFloor] then
           SetFloorShadow((row + 1) and 31, (col - 1) and 31);
-        if gMap[(row + 1) and 31, col] in [0..7] then SetFloorShadow((row + 1) and 31, col);
+        if gMap[(row + 1) and 31, col] in [tileFloor..tileLastFloor] then SetFloorShadow((row + 1) and 31, col);
       end;
 end;
 
@@ -126,7 +126,7 @@ end;
 procedure MagicBlast;
 var left, top, col, row, hit, obj: integer;
 begin
-  PlaySound(2);
+  PlaySound(sndMagic);
   left := gPixelToCell[gScroll.h];
   top := gPixelToCell[gScroll.v];
   for row := top to top + 14 do
@@ -193,7 +193,7 @@ begin
   { BitTst(@keys[i], b) tests key code 8 * i + 7 - b. Directions are bit masks: 1 up, 2 left, 4
     down, 8 right. A later key wins }
   case scheme of
-    2: begin  { left of the keyboard: Q W E / A D / Z X C, fire S or space }
+    ctlLeftKeys: begin  { left of the keyboard: Q W E / A D / Z X C, fire S or space }
          if BitTst(@keys[0], 1) then dir := 6;
          if BitTst(@keys[0], 0) then dir := 4;
          if BitTst(@keys[1], 7) then dir := 12;
@@ -204,7 +204,7 @@ begin
          if BitTst(@keys[1], 1) then dir := 9;
          fire := BitTst(@keys[0], 6) or BitTst(@keys[6], 6);
        end;
-    3: begin  { right of the keyboard: U I O / J L / M , ., fire K or ; }
+    ctlRightKeys: begin  { right of the keyboard: U I O / J L / M , ., fire K or ; }
          if BitTst(@keys[5], 1) then dir := 6;
          if BitTst(@keys[5], 4) then dir := 4;
          if BitTst(@keys[5], 0) then dir := 12;
@@ -215,7 +215,7 @@ begin
          if BitTst(@keys[3], 0) then dir := 9;
          fire := BitTst(@keys[5], 7) or BitTst(@keys[5], 6);
        end;
-    1: begin  { numeric keypad: 7 8 9 / 4 6 / 1 2 3, fire 5 or 0 }
+    ctlKeypad: begin  { numeric keypad: 7 8 9 / 4 6 / 1 2 3, fire 5 or 0 }
          if BitTst(@keys[10], 4) then dir := 6;
          if BitTst(@keys[10], 3) then dir := 4;
          if BitTst(@keys[10], 2) then dir := 12;
@@ -226,7 +226,7 @@ begin
          if BitTst(@keys[11], 3) then dir := 9;
          fire := BitTst(@keys[10], 0) or BitTst(@keys[10], 5);
        end;
-    0: begin  { mouse: walk towards the pointer, fire with the button }
+    ctlMouse: begin  { mouse: walk towards the pointer, fire with the button }
          dir := 0;
          { pointer minus player in units, wrapped: 2..47 is right of or below the player, 48..94
            left of or above; within 1 unit no move }
@@ -284,14 +284,14 @@ begin
           PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pHealth := pHealth + 100;
           pScore := pScore + 100;
-          PlaySound(9);
+          PlaySound(sndFood);
         end;
       idPoison: begin   { poisoned cider }
           ERASESPR(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]]);
           PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           DamagePlayer(player, 100, 0);
           PoisonRemovePower;
-          PlaySound(g_CellToPixel[player] + 15);
+          PlaySound(g_CellToPixel[player] + sndHurtA0);
         end;
       idTreasure..idLastTreasure: begin   { treasure }
           ERASESPR(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]]);
@@ -299,14 +299,14 @@ begin
           if gInTreasureRoom = 0 then pScore := pScore + 100
           else if player = 1 then gP1Treasure := gP1Treasure + 1
           else gP2Treasure := gP2Treasure + 1;
-          PlaySound(8);
+          PlaySound(sndChest);
         end;
       idAmulet: begin   { amulet: invisibility }
           ERASESPR(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]]);
           PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           if player = 1 then g_P1InvisTimer := 256
           else g_P2InvisTimer := 256;
-          PlaySound(7);
+          PlaySound(sndKey);
         end;
       idKey: if pKeys + pPotions < pCapacity then begin   { key }
           pKeys := pKeys + 1;
@@ -314,7 +314,7 @@ begin
           ERASESPR(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]]);
           PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
-          PlaySound(7);
+          PlaySound(sndKey);
         end;
       idPotion: if pKeys + pPotions < pCapacity then begin   { magic potion }
           pPotions := pPotions + 1;
@@ -322,7 +322,7 @@ begin
           ERASESPR(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]]);
           PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
-          PlaySound(8);
+          PlaySound(sndChest);
         end;
       idPowShield..idPowCapacity:   { power potions }
         if pPowers[item - 10] = 0 then begin
@@ -339,7 +339,7 @@ begin
             idPowMelee: pMelee := pMelee + 1;
             idPowCapacity: pCapacity := pCapacity + 5;
           end;
-          PlaySound(8);
+          PlaySound(sndChest);
         end
         else if pKeys + pPotions < pCapacity then begin   { second copy: a magic potion }
           pPotions := pPotions + 1;
@@ -347,7 +347,7 @@ begin
           ERASESPR(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]]);
           PlaceCollisionObject(g_CellToPixel[gPixelToCell[ux]], g_CellToPixel[gPixelToCell[uy]], idFree);
           pScore := pScore + 100;
-          PlaySound(8);
+          PlaySound(sndChest);
         end;
     end;
 end;
@@ -380,7 +380,7 @@ begin
   uy := gPlayers[player].y - gScroll.v;
   for i := left to left + 14 do
     for j := top to top + 14 do
-      if gMap[i and 31, j and 31] in [60..62] then begin
+      if gMap[i and 31, j and 31] in [tileTransporter..tileLastTransporter] then begin
         dist := abs(ux - (g_CellToPixel[i and 31] - gScroll.h))
               + abs(uy - (g_CellToPixel[j and 31] - gScroll.v));
         { more than 6 units away, so not the one the player stands on }
@@ -402,7 +402,7 @@ begin
     dir := gNextDir[dir];
     i := (bestI + g_DirVectors[dir].h) and 31;
     j := (bestJ + g_DirVectors[dir].v) and 31;
-    if (gMap[i, j] in [0..7]) and
+    if (gMap[i, j] in [tileFloor..tileLastFloor]) and
        IsOnScreen(gColTable[g_CellToPixel[i] + 1], gColTable[g_CellToPixel[j] + 1]) then begin
       ux := g_CellToPixel[i];
       uy := g_CellToPixel[j];
@@ -424,7 +424,7 @@ begin
       PlaceCollisionObject(ux, uy, player + idPlayer0);
       PlaceCollisionObject(gPlayers[player].x, gPlayers[player].y, idFree);
       SetPt(gPlayers[player].pPos, ux, uy);
-      PlaySound(13);
+      PlaySound(sndTransporter);
       { and hold the player still for 2 frames }
       if player = 1 then gP1StunTimer := 2
       else gP2StunTimer := 2;
@@ -441,19 +441,19 @@ begin
   cx := gPixelToCell[ux];
   cy := gPixelToCell[uy];
   case gMap[cx, cy] of
-    57..59: with gPlayers[player] do begin   { exits: spin down into the next level }
-        if gMap[cx, cy] = 58 then gNextLevel := 4;   { Exit 4 }
-        if gMap[cx, cy] = 59 then gNextLevel := 8;   { Exit 8 }
+    tileExit..tileExit8: with gPlayers[player] do begin   { exits: spin down into the next level }
+        if gMap[cx, cy] = tileExit4 then gNextLevel := 4;   { Exit 4 }
+        if gMap[cx, cy] = tileExit8 then gNextLevel := 8;   { Exit 8 }
         pState := psLeaving;
         pFrame := 3;
         pDir := 9;
         PlaceCollisionObject(x, y, idFree);
         SetPt(pPos, g_CellToPixel[cx], g_CellToPixel[cy]);
         PlaceCollisionObject(x, y, player + idPlayer0);
-        PlaySound(1);
+        PlaySound(sndExit);
       end;
-    8..10: TrapRemovesWalls;
-    60..62: UseTransporter(ux, uy, player);
+    tileTrap..tileLastTrap: TrapRemovesWalls;
+    tileTransporter..tileLastTransporter: UseTransporter(ux, uy, player);
   end;
 end;
 
@@ -512,7 +512,7 @@ begin
            end;
          end;
       psFiring: begin   { fire a shot }
-           PlaySound(player + 15);
+           PlaySound(player + sndWeapon0);
            pFrame := 1;
            pState := psWalking;
            MoveActor(x, y, 0, player + idPlayer0);
@@ -553,7 +553,7 @@ begin
                      DamagePlayer(player, gMonsters[obj].mStrength * 10, gMonsters[obj].mStrength);
                      KillMonster(obj);
                      pScore := pScore + 10;
-                     PlaySound(4);
+                     PlaySound(sndGhost);
                      gIdleTimer := 384;
                    end
                    else pState := psMelee;

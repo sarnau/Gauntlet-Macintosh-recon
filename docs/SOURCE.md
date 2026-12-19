@@ -232,6 +232,18 @@ tiles 8–10, door pieces 11–21), 22–40 from its wall set (40 the breakable 
 wall graphics again for trap walls, 57–62 further tiles of `MazeMaps` (57 the exit,
 58 and 59 the exits to levels 4 and 8, 60–62 the animated transporter). `g_TilePtrByCell[n]` is the address of tile n's bitmap.
 
+| Tile | Name | Meaning |
+|---|---|---|
+| 0–7 | `tileFloor`..`tileLastFloor` | floor; the number is the shadow mask that `SetFloorShadow` computes |
+| 8–10 | `tileTrap`..`tileLastTrap` | trap tile, animated |
+| 11–21 | `tileFirstDoor`..`tileLastDoor` | door pieces, named after the sides that join: `tileDoorUL` (11), `tileDoorV` (12), `tileDoorDL` (13), `tileDoorUDL` (14), `tileDoorUR` (15), `tileDoorH` (16), `tileDoorULR` (17), `tileDoorDR` (18), `tileDoorUDR` (19), `tileDoorDLR` (20); `AutoTileDoors` never produces 21 |
+| 22–37 | `tileWall`..`tileLastWall` | wall, plus a mask of the neighbours that are walls |
+| 38, 39, 40 | `tileBreak2`, `tileBreak1`, `tileBreakable` | breakable wall after two hits, after one, intact |
+| 41–56 | `tileTrapWall`..`tileLastTrapWall` | trap wall, with the same mask |
+| 57, 58, 59 | `tileExit`, `tileExit4`, `tileExit8` | exit, exit to level 4, exit to level 8 |
+| 60–62 | `tileTransporter`..`tileLastTransporter` | transporter, animated |
+| 63, 64 | `tileDigits`, `tileSymbols` | never in `gMap`: the entries of `g_TilePtrByCell` for the panel's digits and symbols |
+
 **Doors and trap walls.** The cells 11–21 are the doors that a key opens (`OpenDoorWithKey`
 clears the whole connected door; `AutoTileDoors`, `IdleOpenDoors`, `gDoorsOpened`). The cells 41–56
 are trap walls: drawn as walls, removed by `TrapRemovesWalls` when a player steps on a trap tile.
@@ -269,6 +281,10 @@ the plain numbers.
 | `mType` | 0 `mtNone`, 1 `mtGhost`, 2 `mtGrunt`, 3 `mtSorcerer`, 4 `mtLobber`, 5 `mtDemon`, 6 `mtDeath` |
 | `mAction` | 1 `maWalking`, 2 `maSpecial`, 3 `maMelee` |
 | `sKind` | 0 `skNone`, 1 `skElf`, 2 `skValkyrie`, 3 `skWarrior`, 4 `skWizard`, 5 `skFireball`, 6 `skRock`, 7 `skHitSpark` |
+| `gP1Controls`, `gP2Controls` | 0 `ctlMouse`, 1 `ctlKeypad`, 2 `ctlLeftKeys`, 3 `ctlRightKeys`, 4 `ctlNone` |
+| `gMap` | the `tile…` names in the table above |
+| sound slots | the `snd…` names under `LoadSounds` in section 4 (CODE 2) |
+| `QueueSpeech`, parameter `k` | 1 `sayWelcome`, 2 `sayNeedsFood`, 3 `sayAboutToDie`, 4 `sayLifeForce`, 5 `sayShotFood` |
 
 The record types of `Gauntlet.pas`:
 
@@ -541,27 +557,29 @@ Loads the GSND resource `name` into sound slot `slot` with priority `priority`. 
 
 Clears `gSoundBufs[0..30]`, opens `Gauntlet.snds` and loads the fixed sounds. Slot 0 is a silent buffer built by hand. `gCurPrio` is set to 0 and the file is closed.
 
-| slot | prio | GSND |
-|---|---|---|
-| 1 | 100 | Exit |
-| 2 | 70 | Magic |
-| 3 | 40 | Hit |
-| 4 | 40 | Ghost |
-| 6 | 60 | Door |
-| 7 | 50 | Key |
-| 8 | 20 | Chest |
-| 9 | 50 | Food |
-| 10 | 40 | Lobber |
-| 11 | 60 | Death |
-| 12 | 100 | Scream |
-| 13 | 60 | Transporter |
-| 14 | 30 | CountDown |
-| 15 | 60 | HeartBeat |
-| 24 | 150 | Welcome |
-| 25 | 150 | Needs Food Badly |
-| 26 | 150 | Is About to Die |
-| 27 | 150 | Your Life Force is Running Out |
-| 28 | 150 | Shot the Food |
+| slot | name | prio | GSND |
+|---|---|---|---|
+| 1 | `sndExit` | 100 | Exit |
+| 2 | `sndMagic` | 70 | Magic |
+| 3 | `sndHit` | 40 | Hit |
+| 4 | `sndGhost` | 40 | Ghost |
+| 6 | `sndDoor` | 60 | Door |
+| 7 | `sndKey` | 50 | Key |
+| 8 | `sndChest` | 20 | Chest |
+| 9 | `sndFood` | 50 | Food |
+| 10 | `sndLobber` | 40 | Lobber |
+| 11 | `sndDeath` | 60 | Death |
+| 12 | `sndScream` | 100 | Scream |
+| 13 | `sndTransporter` | 60 | Transporter |
+| 14 | `sndCountDown` | 30 | CountDown |
+| 15 | `sndHeartBeat` | 60 | HeartBeat |
+| 24 | `sndWelcome` | 150 | Welcome |
+| 25 | `sndNeedsFood` | 150 | Needs Food Badly |
+| 26 | `sndAboutToDie` | 150 | Is About to Die |
+| 27 | `sndLifeForce` | 150 | Your Life Force is Running Out |
+| 28 | `sndShotFood` | 150 | Shot the Food |
+
+Besides these, `sndSilence` is slot 0, and `sndStop` (29) and `sndMusic` (30) are filled while music plays. Player p's class sounds are p + `sndWeapon0` (the shot), p * 3 + `sndHurtA0` and `sndHurtB0` (the two cries) and p * 3 + `sndClass0` (the spoken class name); `LoadPlayerClass` loads them.
 
 Slot 0 is 746 bytes of 128 (silence) with priority 0. Its first 6 bytes are overwritten with a Sound Driver free-form header: mode 0 and rate $00005500, a Fixed value of about 0.33, roughly 7.4 kHz. Slot 5 stays empty. Slots 16..23 are filled by `LoadPlayerClass`. Slots 29 and 30 are used by the music code in CODE 7 and CODE 12.
 
@@ -1912,7 +1930,7 @@ Never called, and it has no jump-table entry. It would read the three collision 
 
 `procedure SetFloorShadow(x: integer; y: integer)` · JT[134] · [seg08.inc:276](../src/seg08.inc#L276)
 
-Recomputes the drop-shadow variant of floor cell (x, y) in `gMap` and redraws it. Tile number s (0–7) is built from three neighbours, counting cells with values 22..56 (walls, doors and the breakable wall 40):
+Recomputes the drop-shadow variant of floor cell (x, y) in `gMap` and redraws it. Tile number s (0–7) is built from three neighbours, counting cells with values 22..56 (walls, breakable walls and trap walls; doors, 11..21, cast no shadow):
 
 | Neighbour | Adds to s |
 |---|---|
@@ -4142,7 +4160,7 @@ So Color picks door cells by collision id 250 instead of map tile 11..21. These 
 
 `procedure ReadControls(scheme: SignedByte; player: integer; var dir: SignedByte; var fire: boolean; keys: KeyMap)` · [seg10.inc:208](../src_color/seg10.inc#L208)
 
-Reads one player's controls for scheme 2 (keypad), 3 (left keys), 1 (right keys) or 0 (mouse) and returns the direction bits and fire flag. The only difference: at the end of the mouse branch Color stores the computed direction in the new global `gMouseDir`. Nothing in the Color program reads `gMouseDir`, so the store has no effect.
+Reads one player's controls for scheme 1 (keypad), 2 (left keys), 3 (right keys) or 0 (mouse) and returns the direction bits and fire flag. The only difference: at the end of the mouse branch Color stores the computed direction in the new global `gMouseDir`. Nothing in the Color program reads `gMouseDir`, so the store has no effect.
 
 - *Called by:* `MovePlayers`
 - *Assigns:* `gMouseDir`

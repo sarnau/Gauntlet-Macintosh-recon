@@ -137,7 +137,7 @@ The fields were renamed in both builds; both stayed identical.
 | `g5D10` | `gHiddenPotion` : boolean | both | Level extra 'Find the Hidden Potion': LoadLevel places a random power potion (saved) |
 | `g5D13` | `gTwoPlayers` : boolean | both | Two-player game chosen in the Characters dialog |
 | `g5E15` | `gMouseDir` | Color only | Direction mask last computed for the mouse-controlled player (written only, Color only) |
-| `g5E1A` | `gP1Controls` | both | Player 1 control scheme: 0 mouse, 1 right keys, 2 keypad, 3 left keys (saved; ANALYSIS.md calls these 'classes', wrongly) |
+| `g5E1A` | `gP1Controls` | both | Player 1 control scheme: 0 mouse, 1 keypad, 2 left keys, 3 right keys (saved; ANALYSIS.md calls these 'classes', wrongly) |
 | `g5E1B` | `gP2Controls` | both | Player 2 control scheme, 4 = none (one-player game) (saved) |
 | `g5E1C` | `gShowPointer` : boolean | both | A living player uses the mouse: GameLoop draws the pointer sprite (SHOWPOIN) |
 | `g5E28` | `gTreasureClock` | both | Seconds left in the treasure room (30 at entry; 0 ends it) |

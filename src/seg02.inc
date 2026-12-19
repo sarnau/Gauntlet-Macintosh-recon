@@ -45,11 +45,11 @@ var unused: longint;
     player, spare2: integer;
 begin
   ResrvMem(79544);
-  g_TilePtrByCell[64] := ord(NewPtr(320));    { SymbolMaps }
-  g_TilePtrByCell[63] := ord(NewPtr(320));    { NumberMaps }
+  g_TilePtrByCell[tileSymbols] := ord(NewPtr(320));    { SymbolMaps }
+  g_TilePtrByCell[tileDigits] := ord(NewPtr(320));    { NumberMaps }
   gPointerPic[0] := ord(NewPtr(1152));
   gPointerShd[0] := ord(NewPtr(1152));
-  g_TilePtrByCell[0] := ord(NewPtr(3384));    { MazeMaps: 47 tiles }
+  g_TilePtrByCell[tileFloor] := ord(NewPtr(3384));    { MazeMaps: 47 tiles }
   for player := 1 to 2 do begin
     gHeroPic[player][1, 0] := ord(NewPtr(4096));
     gHeroShd[player][1, 0] := ord(NewPtr(4096));
@@ -70,12 +70,12 @@ begin
   end;
   { tiles 0..21 floor set, 22..40 wall set; 41..56 are views into wall tiles 22..37 (trap walls),
     57..62 into MazeMaps tiles 41..46 (exits, transporter), which no set loader replaces }
-  for tile := 0 to 40 do
-    g_TilePtrByCell[tile] := tile * 72 + g_TilePtrByCell[0];
-  for tile := 41 to 56 do
-    g_TilePtrByCell[tile] := (tile - 41) * 72 + g_TilePtrByCell[22];
-  for tile := 57 to 62 do
-    g_TilePtrByCell[tile] := (tile - 56) * 72 + g_TilePtrByCell[40];
+  for tile := tileFloor to tileBreakable do
+    g_TilePtrByCell[tile] := tile * 72 + g_TilePtrByCell[tileFloor];
+  for tile := tileTrapWall to tileLastTrapWall do
+    g_TilePtrByCell[tile] := (tile - tileTrapWall) * 72 + g_TilePtrByCell[tileWall];
+  for tile := tileExit to tileLastTransporter do
+    g_TilePtrByCell[tile] := (tile - 56) * 72 + g_TilePtrByCell[tileBreakable];
   for obj := 1 to 22 do begin
     gObjPic[obj] := (obj - 1) * 128 + gObjPic[1];
     gObjShd[obj] := (obj - 1) * 128 + gObjShd[1];
@@ -182,15 +182,15 @@ var refNum: integer;
 
 begin
   refNum := OpenResFile('Gauntlet.maps');
-  LoadMap('MazeMaps', g_TilePtrByCell[0], 3384);
+  LoadMap('MazeMaps', g_TilePtrByCell[tileFloor], 3384);
   LoadMap('ObjPicMaps', gObjPic[1], 2816);
   LoadMap('ObjShdMaps', gObjShd[1], 2816);
   LoadMap('ShotPicMaps', gShotPic[1, 1], 7168);
   LoadMap('ShotShdMaps', gShotShd[1, 1], 7168);
   LoadMap('PointerMaps', gPointerPic[0], 1152);
   LoadMap('PointerShdw', gPointerShd[0], 1152);
-  LoadMap('SymbolMaps', g_TilePtrByCell[64], 320);
-  LoadMap('NumberMaps', g_TilePtrByCell[63], 320);
+  LoadMap('SymbolMaps', g_TilePtrByCell[tileSymbols], 320);
+  LoadMap('NumberMaps', g_TilePtrByCell[tileDigits], 320);
   LoadMap('GhostPicMaps', gMonPic[1][1, 0], 3072);
   LoadMap('GhostShdMaps', gMonShd[1][1, 0], 3072);
   LoadMap('GruntPicMaps', gMonPic[2][1, 0], 3072);
@@ -239,31 +239,31 @@ begin
   for i := 0 to 30 do
     gSoundBufs[i] := nil;
   refNum := OpenResFile('Gauntlet.snds');
-  LoadSoundSlot(1, 100, 'Exit');
-  LoadSoundSlot(2, 70, 'Magic');
-  LoadSoundSlot(3, 40, 'Hit');
-  LoadSoundSlot(4, 40, 'Ghost');
-  LoadSoundSlot(6, 60, 'Door');
-  LoadSoundSlot(7, 50, 'Key');
-  LoadSoundSlot(8, 20, 'Chest');
-  LoadSoundSlot(9, 50, 'Food');
-  LoadSoundSlot(10, 40, 'Lobber');
-  LoadSoundSlot(11, 60, 'Death');
-  LoadSoundSlot(12, 100, 'Scream');
-  LoadSoundSlot(13, 60, 'Transporter');
-  LoadSoundSlot(14, 30, 'CountDown');
-  LoadSoundSlot(15, 60, 'HeartBeat');
-  LoadSoundSlot(24, 150, 'Welcome');
-  LoadSoundSlot(25, 150, 'Needs Food Badly');
-  LoadSoundSlot(26, 150, 'Is About to Die');
-  LoadSoundSlot(27, 150, 'Your Life Force is Running Out');
-  LoadSoundSlot(28, 150, 'Shot the Food');
-  gSoundBufs[0] := NewPtr(746);
-  gSoundPrio[0] := 0;
-  gSoundLen[0] := GetPtrSize(gSoundBufs[0]);
+  LoadSoundSlot(sndExit, 100, 'Exit');
+  LoadSoundSlot(sndMagic, 70, 'Magic');
+  LoadSoundSlot(sndHit, 40, 'Hit');
+  LoadSoundSlot(sndGhost, 40, 'Ghost');
+  LoadSoundSlot(sndDoor, 60, 'Door');
+  LoadSoundSlot(sndKey, 50, 'Key');
+  LoadSoundSlot(sndChest, 20, 'Chest');
+  LoadSoundSlot(sndFood, 50, 'Food');
+  LoadSoundSlot(sndLobber, 40, 'Lobber');
+  LoadSoundSlot(sndDeath, 60, 'Death');
+  LoadSoundSlot(sndScream, 100, 'Scream');
+  LoadSoundSlot(sndTransporter, 60, 'Transporter');
+  LoadSoundSlot(sndCountDown, 30, 'CountDown');
+  LoadSoundSlot(sndHeartBeat, 60, 'HeartBeat');
+  LoadSoundSlot(sndWelcome, 150, 'Welcome');
+  LoadSoundSlot(sndNeedsFood, 150, 'Needs Food Badly');
+  LoadSoundSlot(sndAboutToDie, 150, 'Is About to Die');
+  LoadSoundSlot(sndLifeForce, 150, 'Your Life Force is Running Out');
+  LoadSoundSlot(sndShotFood, 150, 'Shot the Food');
+  gSoundBufs[sndSilence] := NewPtr(746);
+  gSoundPrio[sndSilence] := 0;
+  gSoundLen[sndSilence] := GetPtrSize(gSoundBufs[sndSilence]);
   for i := 0 to 745 do
-    ByteBufPtr(gSoundBufs[0])^[i] := 128;   { silence }
-  StuffHex(gSoundBufs[0], '0000' + '00005500');   { FFSynthRec header: mode 0, rate $00005500 }
+    ByteBufPtr(gSoundBufs[sndSilence])^[i] := 128;   { silence }
+  StuffHex(gSoundBufs[sndSilence], '0000' + '00005500');   { FFSynthRec header: mode 0, rate $00005500 }
   gCurPrio := 0;
   CloseResFile(refNum);
 end;
@@ -339,28 +339,28 @@ begin
   refNum := OpenResFile('Gauntlet.snds');
   case cls of
     0: begin
-         LoadSoundSlot(player + 15, 20, 'arrow');
-         LoadSoundSlot(player * 3 + 15, 50, 'Eooh');
-         LoadSoundSlot(player * 3 + 16, 50, 'Eow');
-         LoadSoundSlot(player * 3 + 17, 150, 'Elf');
+         LoadSoundSlot(player + sndWeapon0, 20, 'arrow');
+         LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Eooh');
+         LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Eow');
+         LoadSoundSlot(player * 3 + sndClass0, 150, 'Elf');
        end;
     1: begin
-         LoadSoundSlot(player + 15, 20, 'sword');
-         LoadSoundSlot(player * 3 + 15, 50, 'Vooh');
-         LoadSoundSlot(player * 3 + 16, 50, 'Vow');
-         LoadSoundSlot(player * 3 + 17, 150, 'Valkyrie');
+         LoadSoundSlot(player + sndWeapon0, 20, 'sword');
+         LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Vooh');
+         LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Vow');
+         LoadSoundSlot(player * 3 + sndClass0, 150, 'Valkyrie');
        end;
     2: begin
-         LoadSoundSlot(player + 15, 20, 'axe');
-         LoadSoundSlot(player * 3 + 15, 50, 'Wooh');
-         LoadSoundSlot(player * 3 + 16, 50, 'Wow');
-         LoadSoundSlot(player * 3 + 17, 150, 'Warrior');
+         LoadSoundSlot(player + sndWeapon0, 20, 'axe');
+         LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Wooh');
+         LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Wow');
+         LoadSoundSlot(player * 3 + sndClass0, 150, 'Warrior');
        end;
     3: begin
-         LoadSoundSlot(player + 15, 20, 'fireball');
-         LoadSoundSlot(player * 3 + 15, 50, 'Zooh');
-         LoadSoundSlot(player * 3 + 16, 50, 'Zow');
-         LoadSoundSlot(player * 3 + 17, 150, 'Wizard');
+         LoadSoundSlot(player + sndWeapon0, 20, 'fireball');
+         LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Zooh');
+         LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Zow');
+         LoadSoundSlot(player * 3 + sndClass0, 150, 'Wizard');
        end;
   end;
   CloseResFile(refNum);
@@ -386,7 +386,7 @@ begin
     7: h := GetNamedResource('maps', 'Floor7');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(g_TilePtrByCell[0]), 1584);
+  BlockMove(h^, Ptr(g_TilePtrByCell[tileFloor]), 1584);
   ReleaseResource(h);
   CloseResFile(refNum);
 end;
@@ -407,7 +407,7 @@ begin
     5: h := GetNamedResource('maps', 'Wall5');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(g_TilePtrByCell[22]), 1368);
+  BlockMove(h^, Ptr(g_TilePtrByCell[tileWall]), 1368);
   ReleaseResource(h);
   CloseResFile(refNum);
 end;
@@ -495,7 +495,7 @@ begin
   with gSoundPB do begin
     ioCompletion := nil;
     ioRefNum := -4;                  { Sound Driver }
-    ioBuffer := gSoundBufs[0];
+    ioBuffer := gSoundBufs[sndSilence];
     ioReqCount := 746;
   end;
   err := PBWrite(@gSoundPB, true);
@@ -646,8 +646,8 @@ begin
   gTwoPlayers := 0;
   gPlayers[1].pClass := 0;
   gPlayers[2].pClass := 4;
-  gP1Controls := 0;
-  gP2Controls := 4;
+  gP1Controls := ctlMouse;
+  gP2Controls := ctlNone;
   gShowPointer := 1;
   SetPt(gMousePt, 0, 0);
   gSaveName := 'Gaunt Save';

@@ -58,23 +58,23 @@ var
       y := (y + g_DirVectors[dir].v) and 31;
       case pen of
         1: begin
-             gMap[x, y] := 57;
+             gMap[x, y] := tileExit;
              PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
            end;
         2: begin
-             gMap[x, y] := 12;
+             gMap[x, y] := tileDoorV;
              PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
            end;
         4: begin
-             gMap[x, y] := 16;
+             gMap[x, y] := tileDoorH;
              PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
            end;
         5, 6: begin
-             gMap[x, y] := 41;
+             gMap[x, y] := tileTrapWall;
              PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
            end;
         7: begin
-             gMap[x, y] := 22;
+             gMap[x, y] := tileWall;
              PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
            end;
         otherwise
@@ -93,23 +93,23 @@ var
     pen := b1 shr 5;
     case pen of
       1: begin
-           gMap[x, y] := 57;
+           gMap[x, y] := tileExit;
            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
          end;
       2: begin
-           gMap[x, y] := 12;
+           gMap[x, y] := tileDoorV;
            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
          end;
       4: begin
-           gMap[x, y] := 16;
+           gMap[x, y] := tileDoorH;
            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idDoor);
          end;
       5, 6: begin
-           gMap[x, y] := 41;
+           gMap[x, y] := tileTrapWall;
            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
          end;
       7: begin
-           gMap[x, y] := 22;
+           gMap[x, y] := tileWall;
            PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idWall);
          end;
       otherwise
@@ -176,7 +176,7 @@ var
   { Puts one object on the current cell (clearing it first), then moves to the next cell. }
   procedure PlaceObjectCode(code: integer);
   begin
-    gMap[x, y] := 0;
+    gMap[x, y] := tileFloor;
     case code of
       19: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idTreasure);  { treasure }
       20: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idCider);     { cider }
@@ -191,19 +191,19 @@ var
       41..43: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 41 + idGenLobber);
       44..46: PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], code - 44 + idGenSorcerer);
       47: begin                                              { trap tile }
-            gMap[x, y] := 8;
+            gMap[x, y] := tileTrap;
             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
           end;
       48: begin                                              { transporter }
-            gMap[x, y] := 60;
+            gMap[x, y] := tileTransporter;
             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
           end;
       51: begin                                              { breakable wall }
-            gMap[x, y] := 40;
+            gMap[x, y] := tileBreakable;
             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idBreakable);
           end;
       54..56: begin                                          { exit, exit 4, exit 8 }
-            gMap[x, y] := code + 57 - 54;
+            gMap[x, y] := code + tileExit - 54;
             PlaceCollisionObject(g_CellToPixel[x], g_CellToPixel[y], idSpecial);
           end;
       63: SetPt(gStartCell, x, y);                             { player start }
@@ -262,12 +262,12 @@ var x, y: integer;
   { True if map cell (x, y), wrapped to 0..31, holds a wall (22..37) or trap wall (41..56) tile. }
   function IsWallCell(x, y: integer): boolean;
   begin
-    IsWallCell := gMap[x and 31, y and 31] in [22..37, 41..56];
+    IsWallCell := gMap[x and 31, y and 31] in [tileWall..tileLastWall, tileTrapWall..tileLastTrapWall];
   end;
 begin
   for x := 0 to 31 do
     for y := 0 to 31 do
-      if gMap[x, y] in [22..37, 41..56] then begin
+      if gMap[x, y] in [tileWall..tileLastWall, tileTrapWall..tileLastTrapWall] then begin
         if IsWallCell(x, y - 1) then begin
           gMap[x, y] := gMap[x, y] + 1;
           gMap[x, (y - 1) and 31] := gMap[x, (y - 1) and 31] + 4;
@@ -290,27 +290,27 @@ var x, y, mask: integer;
   { True if map cell (x, y), wrapped to 0..31, holds a door tile (11..21). }
   function IsDoorCell(x, y: integer): boolean;
   begin
-    IsDoorCell := gMap[x and 31, y and 31] in [11..21];
+    IsDoorCell := gMap[x and 31, y and 31] in [tileFirstDoor..tileLastDoor];
   end;
 begin
   for x := 0 to 31 do
     for y := 0 to 31 do
-      if gMap[x, y] in [11..21] then begin
+      if gMap[x, y] in [tileFirstDoor..tileLastDoor] then begin
         if IsDoorCell(x, y - 1) then mask := 1 else mask := 0;
         if IsDoorCell(x - 1, y) then mask := mask + 2;
         if IsDoorCell(x, y + 1) then mask := mask + 4;
         if IsDoorCell(x + 1, y) then mask := mask + 8;
         case mask of
-          1, 4, 5: gMap[x, y] := 12;
-          2, 8, 10: gMap[x, y] := 16;
-          3: gMap[x, y] := 11;
-          6: gMap[x, y] := 13;
-          7: gMap[x, y] := 14;
-          9: gMap[x, y] := 15;
-          11: gMap[x, y] := 17;
-          12: gMap[x, y] := 18;
-          13: gMap[x, y] := 19;
-          14: gMap[x, y] := 20;
+          1, 4, 5: gMap[x, y] := tileDoorV;
+          2, 8, 10: gMap[x, y] := tileDoorH;
+          3: gMap[x, y] := tileDoorUL;
+          6: gMap[x, y] := tileDoorDL;
+          7: gMap[x, y] := tileDoorUDL;
+          9: gMap[x, y] := tileDoorUR;
+          11: gMap[x, y] := tileDoorULR;
+          12: gMap[x, y] := tileDoorDR;
+          13: gMap[x, y] := tileDoorUDR;
+          14: gMap[x, y] := tileDoorDLR;
         end;
       end;
 end;
@@ -405,14 +405,14 @@ begin
   count := 512;
   err := FSRead(refNum, count, data);
   for x := 0 to 31 do
-    for y := 0 to 31 do gMap[x, y] := 0;
+    for y := 0 to 31 do gMap[x, y] := tileFloor;
   for x := idFirstMon to idLastMon do gMonsters[x].mType := mtNone;
   for x := 0 to 95 do
     for y := 0 to 95 do gCollision[x, y] := idFree;
   wallLen := GetLevelByte(data, 4);
   DecodeWallStream(wallLen, data);
   if n = 31 then begin
-    gMap[18, 2] := 0;
+    gMap[18, 2] := tileFloor;
     PlaceCollisionObject(g_CellToPixel[18], g_CellToPixel[2], idFree);
   end;
   objEnd := GetLevelByte(data, 1);
@@ -421,14 +421,14 @@ begin
   { the top row is always wall }
   gTopWall := true;
   for x := 0 to 31 do begin
-    gMap[x, 0] := 22;
+    gMap[x, 0] := tileWall;
     PlaceCollisionObject(g_CellToPixel[x], 0, idWall);
   end;
   { byte 1 bit 7 clear: left border wall }
   gLeftWall := not BitTst(data, 8);
   if gLeftWall then
     for x := 1 to 31 do begin
-      gMap[0, x] := 22;
+      gMap[0, x] := tileWall;
       PlaceCollisionObject(0, g_CellToPixel[x], idWall);
     end;
   if n > 7 then begin
@@ -454,7 +454,7 @@ begin
   AutoTileWalls;
   for sx := 0 to 31 do
     for sy := 0 to 31 do
-      if gMap[sx, sy] in [0..7] then SetFloorShadow(sx, sy);
+      if gMap[sx, sy] in [tileFloor..tileLastFloor] then SetFloorShadow(sx, sy);
   AutoTileDoors;
   err := FSClose(refNum);
 end;

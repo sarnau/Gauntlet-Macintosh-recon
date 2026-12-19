@@ -289,16 +289,16 @@ their whole existence. "Who is in front of me?" is an array read plus a `case`, 
 
 **Tiles in `gMap`:**
 
-| Tile | Meaning |
-|---|---|
-| 0–7 | floor, with shadow variants |
-| 8–10 | trap tile, animated |
-| 11–21 | door pieces |
-| 22–37 | walls, 22 plus a neighbour mask |
-| 38–40 | breakable wall, 40 intact and 38 nearly gone |
-| 41–56 | trap walls, 41 plus a neighbour mask; they use the same pictures as 22–37 |
-| 57–59 | exit, exit to 4, exit to 8 |
-| 60–62 | transporter, animated |
+| Tile | Name | Meaning |
+|---|---|---|
+| 0–7 | `tileFloor`.. | floor, with shadow variants |
+| 8–10 | `tileTrap`.. | trap tile, animated |
+| 11–21 | `tileFirstDoor`.. | door pieces |
+| 22–37 | `tileWall`.. | walls, 22 plus a neighbour mask |
+| 38–40 | `tileBreak2`, `tileBreak1`, `tileBreakable` | breakable wall, 40 intact and 38 nearly gone |
+| 41–56 | `tileTrapWall`.. | trap walls, 41 plus a neighbour mask; they use the same pictures as 22–37 |
+| 57–59 | `tileExit`, `tileExit4`, `tileExit8` | exit, exit to 4, exit to 8 |
+| 60–62 | `tileTransporter`.. | transporter, animated |
 
 ### 5.4 The 3×3 footprint
 
@@ -778,7 +778,8 @@ and play waits for sounds to finish at the end of a level. The full comparison i
 - **Duplicated code.** Player 1 and player 2 have separate variables and near-identical blocks. `MoveShots` contains
   its hit logic twice, and `PickNextLevel` and `LoadTreasureRoom` share most of their lines.
 - **Magic numbers.** Ids, tiles and sounds appeared as literals in the recovered program. The recreation
-  names the states, grid ids, monster types and shot kinds; tiles, sounds and directions are still numbers. The ranges in
+  names the states, grid ids, monster types, shot kinds, tiles, sound slots and control schemes; directions and
+  character classes are still numbers. The ranges in
   section 5.3 are repeated in dozens of `case` statements.
 - **Mixed responsibilities.** `GameLoop` sets up levels, schedules, draws, spawns, animates and keeps time.
 

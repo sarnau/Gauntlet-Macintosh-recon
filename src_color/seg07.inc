@@ -195,18 +195,18 @@ procedure PlayerDies;
 var unused: integer;
 begin
   with gPlayers[p] do begin
-    PlaySound(12);
+    PlaySound(sndScream);
     pHealth := 0;
     DRAWSCOR;
     pState := psOut;
     if p = 1 then begin
       gP1InPlay := false;
       g_P1InvisTimer := -1;
-      if gP1Controls = 0 then gShowPointer := 0;
+      if gP1Controls = ctlMouse then gShowPointer := 0;
     end else begin
       gP2InPlay := false;
       g_P2InvisTimer := -1;
-      if gP2Controls = 0 then gShowPointer := 0;
+      if gP2Controls = ctlMouse then gShowPointer := 0;
     end;
     if gPlayers[3 - p].pState <> psOut then MarkPlayerCell(3 - p, 256 - p);
     if pKeys > 0 then MarkPlayerCell(p, idKey) else MarkPlayerCell(p, idBones);
@@ -228,12 +228,12 @@ end;
 procedure DamagePlayer;
 begin
   if (dmg > 1) and (Random and 7 = 0) then
-    PlaySound(g_CellToPixel[p] + 15 + abs(Random) mod 2);
+    PlaySound(g_CellToPixel[p] + sndHurtA0 + abs(Random) mod 2);
   with gPlayers[p] do begin
     dmg := dmg - pShield * mult;
     if dmg < 0 then exit;
     if dmg > pHealth then pHealth := 0 else pHealth := pHealth - dmg;
-    if (pHealth < 400) and (dmg + pHealth > 399) then QueueSpeech(p, abs(Random) mod 3 + 2);
+    if (pHealth < 400) and (dmg + pHealth > 399) then QueueSpeech(p, abs(Random) mod 3 + sayNeedsFood);
   end;
 end;
 
@@ -300,9 +300,9 @@ procedure SetFloorShadow;
 var s: integer;
 begin
   s := 0;
-  if gMap[(x - 1) and 31, y] in [22..56] then s := s + 1;
-  if gMap[(x - 1) and 31, (y + 1) and 31] in [22..56] then s := s + 2;
-  if gMap[x, (y + 1) and 31] in [22..56] then s := s + 4;
+  if gMap[(x - 1) and 31, y] in [tileWall..tileLastTrapWall] then s := s + 1;
+  if gMap[(x - 1) and 31, (y + 1) and 31] in [tileWall..tileLastTrapWall] then s := s + 2;
+  if gMap[x, (y + 1) and 31] in [tileWall..tileLastTrapWall] then s := s + 4;
   gMap[x, y] := s;
   DRAWBLOC(g_CellToPixel[x], g_CellToPixel[y], g_TilePtrByCell[SignedByte(s)]);
 end;
@@ -391,12 +391,12 @@ end;
   k + 23 (25 needs food badly, 26 about to die, 27 life force running out, 28 shot the food). }
 procedure QueueSpeech;
 begin
-  if k = 1 then begin
-    gSpeechFirst := 24;
-    gSpeechNext := p * 3 + 17;
+  if k = sayWelcome then begin
+    gSpeechFirst := sndWelcome;
+    gSpeechNext := p * 3 + sndClass0;
   end else begin
-    gSpeechFirst := p * 3 + 17;
-    gSpeechNext := k + 23;
+    gSpeechFirst := p * 3 + sndClass0;
+    gSpeechNext := k + sndPhrase0;
   end;
 end;
 

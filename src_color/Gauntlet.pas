@@ -84,6 +84,78 @@ const
   idPlayer0 = 253;      { player p is idPlayer0 + p }
   idPlayer1 = 254;
   idPlayer2 = 255;
+  { sound slots: PlaySound, gSoundBufs, gCurSound }
+  sndSilence = 0;
+  sndExit = 1;
+  sndMagic = 2;
+  sndHit = 3;
+  sndGhost = 4;
+  sndDoor = 6;          { also traps and the idle timer }
+  sndKey = 7;           { also the amulet }
+  sndChest = 8;         { also potions }
+  sndFood = 9;
+  sndLobber = 10;
+  sndDeath = 11;
+  sndScream = 12;
+  sndTransporter = 13;
+  sndCountDown = 14;    { health below 100 }
+  sndHeartBeat = 15;    { treasure room clock }
+  sndWelcome = 24;
+  sndNeedsFood = 25;
+  sndAboutToDie = 26;
+  sndLifeForce = 27;
+  sndShotFood = 28;
+  sndStop = 29;         { silence with a high priority, ends the music }
+  sndMusic = 30;
+  { the class sounds of player p }
+  sndWeapon0 = 15;      { p + sndWeapon0: the shot }
+  sndHurtA0 = 15;       { p * 3 + sndHurtA0, sndHurtB0: two cries }
+  sndHurtB0 = 16;
+  sndClass0 = 17;       { p * 3 + sndClass0: the spoken class name }
+  { QueueSpeech: what is said to or about a player; from 2 on it is slot k + sndPhrase0 }
+  sayWelcome = 1;
+  sayNeedsFood = 2;
+  sayAboutToDie = 3;
+  sayLifeForce = 4;
+  sayShotFood = 5;
+  sndPhrase0 = 23;
+  { control schemes: gP1Controls, gP2Controls }
+  ctlMouse = 0;
+  ctlKeypad = 1;
+  ctlLeftKeys = 2;
+  ctlRightKeys = 3;
+  ctlNone = 4;          { not chosen yet }
+  { gMap: the tile of each cell }
+  tileFloor = 0;        { 0..7: plus a mask of the walls that cast a shadow on it }
+  tileLastFloor = 7;
+  tileTrap = 8;         { 8..10: animated }
+  tileLastTrap = 10;
+  tileFirstDoor = 11;   { 11..21: door pieces, named after the sides that join }
+  tileDoorUL = 11;
+  tileDoorV = 12;
+  tileDoorDL = 13;
+  tileDoorUDL = 14;
+  tileDoorUR = 15;
+  tileDoorH = 16;
+  tileDoorULR = 17;
+  tileDoorDR = 18;
+  tileDoorUDR = 19;
+  tileDoorDLR = 20;
+  tileLastDoor = 21;
+  tileWall = 22;        { 22..37: plus a mask of the neighbours that are walls }
+  tileLastWall = 37;
+  tileBreak2 = 38;      { breakable wall after two hits }
+  tileBreak1 = 39;      { after one hit }
+  tileBreakable = 40;
+  tileTrapWall = 41;    { 41..56: looks like 22..37, goes when a trap is stepped on }
+  tileLastTrapWall = 56;
+  tileExit = 57;
+  tileExit4 = 58;       { exit to level 4 }
+  tileExit8 = 59;
+  tileTransporter = 60; { 60..62: animated }
+  tileLastTransporter = 62;
+  tileDigits = 63;      { only in g_TilePtrByCell: the digits and symbols of the panel }
+  tileSymbols = 64;
 
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }

@@ -68,7 +68,7 @@ begin
                DamagePlayer(v - idPlayer0, mStrength * 10, mStrength);
                KillMonster(m);
                gPlayers[v - idPlayer0].pScore := gPlayers[v - idPlayer0].pScore + 10;
-               PlaySound(4);
+               PlaySound(sndGhost);
                gIdleTimer := 384;
              end;
           mtGrunt, mtDemon, mtSorcerer: begin                               { grunt, demon, sorcerer: melee }
@@ -79,7 +79,7 @@ begin
                DamagePlayer(v - idPlayer0, 8, 0);
                mStrength := mStrength - 8;
                if mStrength <= 0 then KillMonster(m);
-               PlaySound(11);
+               PlaySound(sndDeath);
                gIdleTimer := 384;
              end;
         end;
@@ -166,7 +166,7 @@ begin
                         if t = 2 then LaunchProjectile(mX, mY, skRock, 1, gPlayers[2].pPos);
                         mFrame := 1;
                         mAction := maWalking;
-                        if t <> 0 then PlaySound(10);
+                        if t <> 0 then PlaySound(sndLobber);
                       end;
                    mtDemon: begin                            { demon fires from two units ahead }
                         LaunchProjectile(gColTable[g_DirVectors[mDir].h * 2 + mX],
@@ -184,7 +184,7 @@ begin
                    if w > t then t := w;
                    if t > idWall then begin
                      DamagePlayer(t - idPlayer0, mStrength * 5, mStrength);
-                     PlaySound(3);
+                     PlaySound(sndHit);
                      gIdleTimer := 384;
                    end;
                    mFrame := 1;
