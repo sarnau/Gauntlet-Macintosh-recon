@@ -40,6 +40,15 @@ const
   maWalking = 1;
   maSpecial = 2;        { sorcerer: reappear, lobber: throw, demon: fire }
   maMelee = 3;          { strike the player ahead }
+  { sKind: shots; the heroes' weapons are pClass + skElf }
+  skNone = 0;           { free slot }
+  skElf = 1;
+  skValkyrie = 2;
+  skWarrior = 3;        { the axe, it spins }
+  skWizard = 4;
+  skFireball = 5;       { demon }
+  skRock = 6;           { lobber }
+  skHitSpark = 7;       { something was hit; gone in the next frame }
 
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }

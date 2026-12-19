@@ -162,8 +162,8 @@ begin
                               < abs(gColTable[gPlayers[2].x - gScroll.h] - gColTable[mX - gScroll.h])
                                 + abs(gPlayers[2].y - mY) then t := 1
                         else t := 2;
-                        if t = 1 then LaunchProjectile(mX, mY, 6, 1, gPlayers[1].pPos);
-                        if t = 2 then LaunchProjectile(mX, mY, 6, 1, gPlayers[2].pPos);
+                        if t = 1 then LaunchProjectile(mX, mY, skRock, 1, gPlayers[1].pPos);
+                        if t = 2 then LaunchProjectile(mX, mY, skRock, 1, gPlayers[2].pPos);
                         mFrame := 1;
                         mAction := maWalking;
                         if t <> 0 then PlaySound(10);
@@ -171,7 +171,7 @@ begin
                    mtDemon: begin                            { demon fires from two units ahead }
                         LaunchProjectile(gColTable[g_DirVectors[mDir].h * 2 + mX],
                                          gColTable[g_DirVectors[mDir].v * 2 + mY],
-                                         5, mDir, mPos);
+                                         skFireball, mDir, mPos);
                         mFrame := 1;
                         mAction := maWalking;
                       end;

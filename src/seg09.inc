@@ -455,7 +455,7 @@ begin
   if (gStartCell.h > 25) and gLeftWall then gScroll.h := 57;
   if (gStartCell.v < 6) and gTopWall then gScroll.v := 0;
   if (gStartCell.v > 25) and gTopWall then gScroll.v := 57;
-  for k := 1 to 16 do gShots[k].sKind := 0;
+  for k := 1 to 16 do gShots[k].sKind := skNone;
   if gPlayers[1].pState <> psOut then
     with gPlayers[1] do begin
       SetPt(pPos, g_CellToPixel[gStartCell.h], g_CellToPixel[gStartCell.v]);
@@ -502,7 +502,7 @@ begin
   if (gStartCell.h > 25) and gLeftWall then gScroll.h := 57;
   if (gStartCell.v < 6) and gTopWall then gScroll.v := 0;
   if (gStartCell.v > 25) and gTopWall then gScroll.v := 57;
-  for k := 1 to 16 do gShots[k].sKind := 0;  { no shots carry over into the room }
+  for k := 1 to 16 do gShots[k].sKind := skNone;  { no shots carry over into the room }
   { player 1 (if playing) starts on the start cell }
   if gPlayers[1].pState <> psOut then
     with gPlayers[1] do begin

@@ -244,7 +244,7 @@ procedure LaunchProjectile;
 var i: integer;
 begin
   for i := 3 to 16 do
-    if gShots[i].sKind = 0 then begin
+    if gShots[i].sKind = skNone then begin
       with gShots[i] do begin
         sKind := aKind;
         SetPt(sPos, x, y);

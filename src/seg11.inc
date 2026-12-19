@@ -499,7 +499,7 @@ begin
                    pScore := pScore + 25;
                  end;
                  gIdleTimer := 384;
-                 LaunchProjectile(gMonsters[obj].mX, gMonsters[obj].mY, 7, 1, pPos);
+                 LaunchProjectile(gMonsters[obj].mX, gMonsters[obj].mY, skHitSpark, 1, pPos);
                end;
                exit;
              end;
@@ -516,7 +516,7 @@ begin
            pFrame := 1;
            pState := psWalking;
            MoveActor(x, y, 0, player + 253);
-           gShots[player].sKind := pClass + 1;
+           gShots[player].sKind := pClass + skElf;
            SetPt(gShots[player].sPos, gColTable[x + g_DirVectors[pDir].h * 2],
                  gColTable[y + g_DirVectors[pDir].v * 2]);
            gShots[player].sDir := pDir;
@@ -524,7 +524,7 @@ begin
          end;
       psWalking: if fire then begin
            if dir <> 0 then pDir := dir;
-           if gShots[player].sKind = 0 then begin
+           if gShots[player].sKind = skNone then begin
              pState := psFiring;
              pFrame := 4;
              MoveActor(x, y, 0, player + 253);

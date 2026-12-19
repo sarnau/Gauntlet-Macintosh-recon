@@ -109,7 +109,7 @@ var
 begin
   for i := 1 to 2 do
     with gShots[i] do
-      if (sKind > 0) and (sKind <= 7) then begin
+      if (sKind > skNone) and (sKind <= skHitSpark) then begin
         { erase the shot by redrawing the 4 tiles under it }
         mapCol := gPixelToCell[sPos.h];
         mapCol2 := (mapCol + 1) and 31;
@@ -123,13 +123,13 @@ begin
                  g_TilePtrByCell[gMap[mapCol, mapRow2]]);
         DRAWBLOC(g_CellToPixel[mapCol2], g_CellToPixel[mapRow2],
                  g_TilePtrByCell[gMap[mapCol2, mapRow2]]);
-        if sKind = 7 then sKind := 0;
+        if sKind = skHitSpark then sKind := skNone;
         sx := gColTable[sPos.h + 1];
         sy := gColTable[sPos.v + 1];
-        if not IsOnScreen(sx, sy) then sKind := 0;
+        if not IsOnScreen(sx, sy) then sKind := skNone;
         sStep := (sStep + 1) mod 4;
         for step := 1 to gPlayers[i].pShotSpeed * 2 do
-          if sKind in [1..4] then begin
+          if sKind in [skElf..skWizard] then begin
             sx := gColTable[sx + g_DirVectors[sDir].h];
             sy := gColTable[sy + g_DirVectors[sDir].v];
             hit := gCollision[sx, sy];
@@ -140,32 +140,32 @@ begin
                     mStrength := mStrength - gPlayers[i].pShotPower;
                     if mStrength < 1 then KillMonster(hit);
                   end;
-                sKind := 7;
+                sKind := skHitSpark;
                 gIdleTimer := 384;
               end;
               17..31: begin
                 HitGenerator(sx, sy);
                 if gPlayers[i].pShotPower > 1 then HitGenerator(sx, sy);
-                sKind := 7;
+                sKind := skHitSpark;
                 gIdleTimer := 384;
               end;
               8..9: begin
                 PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
                 ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
-                sKind := 7;
+                sKind := skHitSpark;
                 if hit = 8 then QueueSpeech(i, 5);
               end;
               10..16: begin
                 PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
                 ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
-                sKind := 7;
+                sKind := skHitSpark;
                 MagicBlast(i, 1);
               end;
               1..3, 253, 250:
-                sKind := 7;
+                sKind := skHitSpark;
               252: begin
                 { a breakable wall: wear it down, remove it at the third hit }
-                sKind := 7;
+                sKind := skHitSpark;
                 mapCol := gPixelToCell[sx];
                 mapRow := gPixelToCell[sy];
                 case gMap[mapCol, mapRow] of
@@ -185,10 +185,10 @@ begin
               end;
               254, 255: begin
                 { the other player }
-                if sKind = 5 then DamagePlayer(hit - 253, 10, 1)
+                if sKind = skFireball then DamagePlayer(hit - 253, 10, 1)
                 else if gShotsStun <> 0 then StunPlayer(hit - 253)
                 else if gShotsHurt <> 0 then DamagePlayer(hit - 253, 20, 2);
-                sKind := 7;
+                sKind := skHitSpark;
                 PlaySound(3);
                 gIdleTimer := 384;
               end;
@@ -199,7 +199,7 @@ begin
       end;
   for i := 3 to 16 do
     with gShots[i] do
-      if (sKind > 0) and (sKind <= 7) then begin
+      if (sKind > skNone) and (sKind <= skHitSpark) then begin
         mapCol := gPixelToCell[sPos.h];
         mapCol2 := (mapCol + 1) and 31;
         mapRow := gPixelToCell[gColTable[sPos.v - 1]];
@@ -212,14 +212,14 @@ begin
                  g_TilePtrByCell[gMap[mapCol, mapRow2]]);
         DRAWBLOC(g_CellToPixel[mapCol2], g_CellToPixel[mapRow2],
                  g_TilePtrByCell[gMap[mapCol2, mapRow2]]);
-        if sKind = 7 then sKind := 0;
-        if sKind = 6 then begin
+        if sKind = skHitSpark then sKind := skNone;
+        if sKind = skRock then begin
           { a lobber's rock: fly towards the target, landing when close }
           sx := sTarget.h - sPos.h;
           if abs(sx) > 48 then sx := -sx;
           sy := sTarget.v - sPos.v;
           if abs(sx) + abs(sy) < 5 then begin
-            sKind := 7;
+            sKind := skHitSpark;
             hit := gCollision[sTarget.h, sTarget.v];
             if hit in [254..255] then begin
               if hit = 254 then DamagePlayer(1, 10, 1)
@@ -250,39 +250,39 @@ begin
             end;
           end;
         end;
-        if sKind in [1..5] then begin
+        if sKind in [skElf..skFireball] then begin
           sx := gColTable[sPos.h + 1];
           sy := gColTable[sPos.v + 1];
-          if not IsOnScreen(sx, sy) then sKind := 0;
+          if not IsOnScreen(sx, sy) then sKind := skNone;
           sStep := (sStep + 1) mod 4;
           for step := 1 to 5 do
-            if sKind <> 7 then begin
+            if sKind <> skHitSpark then begin
               sx := gColTable[sx + g_DirVectors[sDir].h];
               sy := gColTable[sy + g_DirVectors[sDir].v];
               hit := gCollision[sx, sy];
               case hit of
                 32..224: begin
                   if gMonsters[hit].mType <> mtDeath then MeleeHitMonster(hit);
-                  sKind := 7;
+                  sKind := skHitSpark;
                 end;
                 17..31: begin
                   HitGenerator(sx, sy);
-                  sKind := 7;
+                  sKind := skHitSpark;
                 end;
                 8..9: begin
                   PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
                   ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
-                  sKind := 7;
+                  sKind := skHitSpark;
                 end;
                 10..16: begin
                   PlaceCollisionObject(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]], 0);
                   ERASESPR(g_CellToPixel[gPixelToCell[sx]], g_CellToPixel[gPixelToCell[sy]]);
-                  sKind := 7;
+                  sKind := skHitSpark;
                 end;
                 1..3, 253, 250:
-                  sKind := 7;
+                  sKind := skHitSpark;
                 252: begin
-                  sKind := 7;
+                  sKind := skHitSpark;
                   mapCol := gPixelToCell[sx];
                   mapRow := gPixelToCell[sy];
                   case gMap[mapCol, mapRow] of
@@ -302,7 +302,7 @@ begin
                 end;
                 254, 255: begin
                   DamagePlayer(hit - 253, 10, 1);
-                  sKind := 7;
+                  sKind := skHitSpark;
                   PlaySound(3);
                   gIdleTimer := 256;
                 end;
@@ -546,8 +546,8 @@ begin
       for x := 1 to 16 do
         with gShots[x] do
           case sKind of
-            0: ;
-            3: DRAWSPRI(sPos.h, sPos.v, gShotPic[sKind, g_DirRotations[sDir, sStep]],
+            skNone: ;
+            skWarrior: DRAWSPRI(sPos.h, sPos.v, gShotPic[sKind, g_DirRotations[sDir, sStep]],
                         gShotShd[sKind, g_DirRotations[sDir, sStep]]);
           otherwise
             DRAWSPRI(sPos.h, sPos.v, gShotPic[sKind, sDir], gShotShd[sKind, sDir]);
