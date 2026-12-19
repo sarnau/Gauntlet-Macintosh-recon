@@ -47,18 +47,18 @@ begin
   ResrvMem(79544);
   g_TilePtrByCell[tileSymbols] := ord(NewPtr(320));    { SymbolMaps }
   g_TilePtrByCell[tileDigits] := ord(NewPtr(320));    { NumberMaps }
-  gPointerPic[0] := ord(NewPtr(1152));
-  gPointerShd[0] := ord(NewPtr(1152));
+  gPointerPic[dirNone] := ord(NewPtr(1152));
+  gPointerShd[dirNone] := ord(NewPtr(1152));
   g_TilePtrByCell[tileFloor] := ord(NewPtr(3384));    { MazeMaps: 47 tiles }
   for player := 1 to 2 do begin
-    gHeroPic[player][1, 0] := ord(NewPtr(4096));
-    gHeroShd[player][1, 0] := ord(NewPtr(4096));
+    gHeroPic[player][dirUp, 0] := ord(NewPtr(4096));
+    gHeroShd[player][dirUp, 0] := ord(NewPtr(4096));
   end;
-  gShotPic[1, 1] := ord(NewPtr(7168));
-  gShotShd[1, 1] := ord(NewPtr(7168));
+  gShotPic[skElf, dirUp] := ord(NewPtr(7168));
+  gShotShd[skElf, dirUp] := ord(NewPtr(7168));
   for kind := 1 to 6 do begin
-    gMonPic[kind][1, 0] := ord(NewPtr(3072));
-    gMonShd[kind][1, 0] := ord(NewPtr(3072));
+    gMonPic[kind][dirUp, 0] := ord(NewPtr(3072));
+    gMonShd[kind][dirUp, 0] := ord(NewPtr(3072));
   end;
   gObjPic[1] := ord(NewPtr(2816));
   gObjShd[1] := ord(NewPtr(2816));
@@ -84,37 +84,37 @@ begin
     gObjPic[obj] := ((obj - 23) mod 3) * 128 + gObjPic[20];
     gObjShd[obj] := ((obj - 23) mod 3) * 128 + gObjShd[20];
   end;
-  addr := gShotPic[1, 1];
+  addr := gShotPic[skElf, dirUp];
   for shot := 1 to 7 do
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gShotPic[shot, dir] := addr;
         addr := addr + 128;
       end;
-  addr := gShotShd[1, 1];
+  addr := gShotShd[skElf, dirUp];
   for shot := 1 to 7 do
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gShotShd[shot, dir] := addr;
         addr := addr + 128;
       end;
-  addr := gPointerPic[0];
-  for dir := 0 to 12 do
-    if dir in [0, 1, 2, 3, 4, 6, 8, 9, 12] then begin
+  addr := gPointerPic[dirNone];
+  for dir := dirNone to dirDownRight do
+    if dir in [dirNone, dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
       gPointerPic[dir] := addr;
       addr := addr + 128;
     end;
-  addr := gPointerShd[0];
-  for dir := 0 to 12 do
-    if dir in [0, 1, 2, 3, 4, 6, 8, 9, 12] then begin
+  addr := gPointerShd[dirNone];
+  for dir := dirNone to dirDownRight do
+    if dir in [dirNone, dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
       gPointerShd[dir] := addr;
       addr := addr + 128;
     end;
   { heroes: walk cycle f0 f1 f2 f1, f3 going down an exit (ANALYSIS.md) }
   for player := 1 to 2 do begin
-    addr := gHeroPic[player][1, 0];
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    addr := gHeroPic[player][dirUp, 0];
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gHeroPic[player][dir, 0] := addr;
         gHeroPic[player][dir, 1] := gHeroPic[player][dir, 0] + 1024;
         gHeroPic[player][dir, 2] := gHeroPic[player][dir, 1] + 1024;
@@ -124,9 +124,9 @@ begin
         gHeroPic[player][dir, 6] := gHeroPic[player][dir, 2] + 1024;
         addr := addr + 128;
       end;
-    addr := gHeroShd[player][1, 0];
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    addr := gHeroShd[player][dirUp, 0];
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gHeroShd[player][dir, 0] := addr;
         gHeroShd[player][dir, 1] := gHeroShd[player][dir, 0] + 1024;
         gHeroShd[player][dir, 2] := gHeroShd[player][dir, 1] + 1024;
@@ -138,9 +138,9 @@ begin
       end;
   end;
   for kind := 1 to 6 do begin
-    addr := gMonPic[kind][1, 0];
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    addr := gMonPic[kind][dirUp, 0];
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gMonPic[kind][dir, 0] := addr;
         gMonPic[kind][dir, 1] := gMonPic[kind][dir, 0] + 1024;
         gMonPic[kind][dir, 2] := gMonPic[kind][dir, 1] + 1024;
@@ -149,9 +149,9 @@ begin
         gMonPic[kind][dir, 5] := gMonPic[kind][dir, 2];
         addr := addr + 128;
       end;
-    addr := gMonShd[kind][1, 0];
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    addr := gMonShd[kind][dirUp, 0];
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gMonShd[kind][dir, 0] := addr;
         gMonShd[kind][dir, 1] := gMonShd[kind][dir, 0] + 1024;
         gMonShd[kind][dir, 2] := gMonShd[kind][dir, 1] + 1024;
@@ -185,24 +185,24 @@ begin
   LoadMap('MazeMaps', g_TilePtrByCell[tileFloor], 3384);
   LoadMap('ObjPicMaps', gObjPic[1], 2816);
   LoadMap('ObjShdMaps', gObjShd[1], 2816);
-  LoadMap('ShotPicMaps', gShotPic[1, 1], 7168);
-  LoadMap('ShotShdMaps', gShotShd[1, 1], 7168);
-  LoadMap('PointerMaps', gPointerPic[0], 1152);
-  LoadMap('PointerShdw', gPointerShd[0], 1152);
+  LoadMap('ShotPicMaps', gShotPic[skElf, dirUp], 7168);
+  LoadMap('ShotShdMaps', gShotShd[skElf, dirUp], 7168);
+  LoadMap('PointerMaps', gPointerPic[dirNone], 1152);
+  LoadMap('PointerShdw', gPointerShd[dirNone], 1152);
   LoadMap('SymbolMaps', g_TilePtrByCell[tileSymbols], 320);
   LoadMap('NumberMaps', g_TilePtrByCell[tileDigits], 320);
-  LoadMap('GhostPicMaps', gMonPic[1][1, 0], 3072);
-  LoadMap('GhostShdMaps', gMonShd[1][1, 0], 3072);
-  LoadMap('GruntPicMaps', gMonPic[2][1, 0], 3072);
-  LoadMap('GruntShdMaps', gMonShd[2][1, 0], 3072);
-  LoadMap('DeathPicMaps', gMonPic[6][1, 0], 3072);
-  LoadMap('DeathShdMaps', gMonShd[6][1, 0], 3072);
-  LoadMap('DemonPicMaps', gMonPic[5][1, 0], 3072);
-  LoadMap('DemonShdMaps', gMonShd[5][1, 0], 3072);
-  LoadMap('LobbrPicMaps', gMonPic[4][1, 0], 3072);
-  LoadMap('LobbrShdMaps', gMonShd[4][1, 0], 3072);
-  LoadMap('SorcrPicMaps', gMonPic[3][1, 0], 3072);
-  LoadMap('SorcrShdMaps', gMonShd[3][1, 0], 3072);
+  LoadMap('GhostPicMaps', gMonPic[mtGhost][dirUp, 0], 3072);
+  LoadMap('GhostShdMaps', gMonShd[mtGhost][dirUp, 0], 3072);
+  LoadMap('GruntPicMaps', gMonPic[mtGrunt][dirUp, 0], 3072);
+  LoadMap('GruntShdMaps', gMonShd[mtGrunt][dirUp, 0], 3072);
+  LoadMap('DeathPicMaps', gMonPic[mtDeath][dirUp, 0], 3072);
+  LoadMap('DeathShdMaps', gMonShd[mtDeath][dirUp, 0], 3072);
+  LoadMap('DemonPicMaps', gMonPic[mtDemon][dirUp, 0], 3072);
+  LoadMap('DemonShdMaps', gMonShd[mtDemon][dirUp, 0], 3072);
+  LoadMap('LobbrPicMaps', gMonPic[mtLobber][dirUp, 0], 3072);
+  LoadMap('LobbrShdMaps', gMonShd[mtLobber][dirUp, 0], 3072);
+  LoadMap('SorcrPicMaps', gMonPic[mtSorcerer][dirUp, 0], 3072);
+  LoadMap('SorcrShdMaps', gMonShd[mtSorcerer][dirUp, 0], 3072);
   CloseResFile(refNum);
 end;
 
@@ -314,49 +314,49 @@ begin
   refNum := OpenResFile('Gauntlet.maps');
   { the hero's pictures for the class: 0 elf, 1 valkyrie, 2 warrior, 3 wizard }
   case cls of
-    0: h := GetNamedResource('maps', 'ElfPicMaps');
-    1: h := GetNamedResource('maps', 'ValPicMaps');
-    2: h := GetNamedResource('maps', 'WarPicMaps');
-    3: h := GetNamedResource('maps', 'WizPicMaps');
+    clElf: h := GetNamedResource('maps', 'ElfPicMaps');
+    clValkyrie: h := GetNamedResource('maps', 'ValPicMaps');
+    clWarrior: h := GetNamedResource('maps', 'WarPicMaps');
+    clWizard: h := GetNamedResource('maps', 'WizPicMaps');
   end;
   HLock(h);
   { 4096 bytes of images into this player's sprite table }
-  BlockMove(h^, Ptr(gHeroPic[player][1, 0]), 4096);
+  BlockMove(h^, Ptr(gHeroPic[player][dirUp, 0]), 4096);
   ReleaseResource(h);
   { and the matching masks }
   case cls of
-    0: h := GetNamedResource('maps', 'ElfShdMaps');
-    1: h := GetNamedResource('maps', 'ValShdMaps');
-    2: h := GetNamedResource('maps', 'WarShdMaps');
-    3: h := GetNamedResource('maps', 'WizShdMaps');
+    clElf: h := GetNamedResource('maps', 'ElfShdMaps');
+    clValkyrie: h := GetNamedResource('maps', 'ValShdMaps');
+    clWarrior: h := GetNamedResource('maps', 'WarShdMaps');
+    clWizard: h := GetNamedResource('maps', 'WizShdMaps');
   end;
   HLock(h);
-  BlockMove(h^, Ptr(gHeroShd[player][1, 0]), 4096);
+  BlockMove(h^, Ptr(gHeroShd[player][dirUp, 0]), 4096);
   ReleaseResource(h);
   CloseResFile(refNum);
   { the class sounds: slot 15 + player is the shot, 3 * player + 15..17 the two hurt cries and the
     class name }
   refNum := OpenResFile('Gauntlet.snds');
   case cls of
-    0: begin
+    clElf: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'arrow');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Eooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Eow');
          LoadSoundSlot(player * 3 + sndClass0, 150, 'Elf');
        end;
-    1: begin
+    clValkyrie: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'sword');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Vooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Vow');
          LoadSoundSlot(player * 3 + sndClass0, 150, 'Valkyrie');
        end;
-    2: begin
+    clWarrior: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'axe');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Wooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Wow');
          LoadSoundSlot(player * 3 + sndClass0, 150, 'Warrior');
        end;
-    3: begin
+    clWizard: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'fireball');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Zooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Zow');
@@ -644,8 +644,8 @@ begin
   MakeMouseTask;
   gState := stMenu;
   gTwoPlayers := 0;
-  gPlayers[1].pClass := 0;
-  gPlayers[2].pClass := 4;
+  gPlayers[1].pClass := clElf;
+  gPlayers[2].pClass := clNobody;
   gP1Controls := ctlMouse;
   gP2Controls := ctlNone;
   gShowPointer := 1;

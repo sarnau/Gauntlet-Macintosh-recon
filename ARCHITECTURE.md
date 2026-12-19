@@ -778,8 +778,8 @@ and play waits for sounds to finish at the end of a level. The full comparison i
 - **Duplicated code.** Player 1 and player 2 have separate variables and near-identical blocks. `MoveShots` contains
   its hit logic twice, and `PickNextLevel` and `LoadTreasureRoom` share most of their lines.
 - **Magic numbers.** Ids, tiles and sounds appeared as literals in the recovered program. The recreation
-  names the states, grid ids, monster types, shot kinds, tiles, sound slots and control schemes; directions and
-  character classes are still numbers. The ranges in
+  names the states, grid ids, monster types, shot kinds, tiles, sound slots, control schemes, directions and
+  character classes. The ranges in
   section 5.3 are repeated in dozens of `case` statements.
 - **Mixed responsibilities.** `GameLoop` sets up levels, schedules, draws, spawns, animates and keeps time.
 

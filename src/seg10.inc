@@ -22,19 +22,19 @@ function ChooseDirToNearestPlayer(col, row: integer): SignedByte;
 var p, d: SignedByte; t1, t2: longint;
 begin
   if g_P1InvisTimer <> 0 then
-    if g_P2InvisTimer <> 0 then begin ChooseDirToNearestPlayer := 0; exit; end
+    if g_P2InvisTimer <> 0 then begin ChooseDirToNearestPlayer := dirNone; exit; end
     else p := 2
   else if g_P2InvisTimer <> 0 then p := 1
   else if abs(gColTable[gPlayers[1].x - gScroll.h + 3] - gColTable[col - gScroll.h + 3]) + abs(gPlayers[1].y - row)
         < abs(gColTable[gPlayers[2].x - gScroll.h + 3] - gColTable[col - gScroll.h + 3]) + abs(gPlayers[2].y - row) then
     p := 1
   else p := 2;
-  d := 0;
+  d := dirNone;
   with gPlayers[p] do begin
-    if gColTable[x - gScroll.h + 3] > gColTable[col - gScroll.h + 3] then d := ord(d) or 8;
-    if gColTable[x - gScroll.h + 3] < gColTable[col - gScroll.h + 3] then d := ord(d) or 2;
-    if y > row then d := ord(d) or 4;
-    if y < row then d := ord(d) or 1;
+    if gColTable[x - gScroll.h + 3] > gColTable[col - gScroll.h + 3] then d := ord(d) or dirRight;
+    if gColTable[x - gScroll.h + 3] < gColTable[col - gScroll.h + 3] then d := ord(d) or dirLeft;
+    if y > row then d := ord(d) or dirDown;
+    if y < row then d := ord(d) or dirUp;
   end;
   ChooseDirToNearestPlayer := d;
 end;
@@ -48,12 +48,12 @@ var v, w: integer;
 begin
   with gMonsters[m] do begin
     mFrame := (mFrame + 1) mod 4;
-    if dir <> 0 then mDir := dir else dir := mDir;
-    if dir in [9, 3, 12, 6] then begin
+    if dir <> dirNone then mDir := dir else dir := mDir;
+    if dir in [dirUpRight, dirUpLeft, dirDownRight, dirDownLeft] then begin
       if gCollision[mX + gDirProbes[dir, 1].dx, mY + gDirProbes[dir, 1].dy] in [1..idWall] then
-        dir := ord(dir) and 5;
+        dir := ord(dir) and dirVertical;
       if gCollision[mX + gDirProbes[dir, 3].dx, mY + gDirProbes[dir, 3].dy] in [1..idWall] then
-        dir := ord(dir) and 10;
+        dir := ord(dir) and dirHorizontal;
     end;
     v := gCollision[gColTable[mX + gDirProbes[dir, 1].dx], gColTable[mY + gDirProbes[dir, 1].dy]];
     w := gCollision[gColTable[mX + gDirProbes[dir, 2].dx], gColTable[mY + gDirProbes[dir, 2].dy]];
@@ -94,13 +94,13 @@ var v, w: integer;
 begin
   with gMonsters[m] do begin
     dir := g_DirRotations[dir, 2];   { turned by 180 degrees }
-    if dir <> 0 then mDir := dir else dir := mDir;
+    if dir <> dirNone then mDir := dir else dir := mDir;
     mFrame := (mFrame + 1) mod 4;
-    if dir in [9, 3, 12, 6] then begin
+    if dir in [dirUpRight, dirUpLeft, dirDownRight, dirDownLeft] then begin
       if gCollision[mX + gDirProbes[dir, 1].dx, mY + gDirProbes[dir, 1].dy] in [1..idWall] then
-        dir := ord(dir) and 5;
+        dir := ord(dir) and dirVertical;
       if gCollision[mX + gDirProbes[dir, 3].dx, mY + gDirProbes[dir, 3].dy] in [1..idWall] then
-        dir := ord(dir) and 10;
+        dir := ord(dir) and dirHorizontal;
     end;
     v := gCollision[gColTable[mX + gDirProbes[dir, 1].dx], gColTable[mY + gDirProbes[dir, 1].dy]];
     w := gCollision[gColTable[mX + gDirProbes[dir, 2].dx], gColTable[mY + gDirProbes[dir, 2].dy]];

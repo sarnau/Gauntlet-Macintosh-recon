@@ -65,8 +65,8 @@ begin
   { the actor fills units x..x+2, y..y+2; a step frees the row or column it leaves and fills the
     one it enters (+95 = -1, wrapped by gColTable) }
   case dir of
-    0: ;  { no direction: nothing moves }
-    1: begin  { up: free the bottom row y+2, fill the row above, y-1 }
+    dirNone: ;  { no direction: nothing moves }
+    dirUp: begin  { up: free the bottom row y+2, fill the row above, y-1 }
         gCollision[x, gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 1], gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
@@ -74,7 +74,7 @@ begin
         gCollision[gColTable[x + 1], gColTable[y + 95]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 95]] := id;
       end;
-    4: begin  { down: free the top row y, fill the row below, y+3 }
+    dirDown: begin  { down: free the top row y, fill the row below, y+3 }
         gCollision[x, y] := idFree;
         gCollision[gColTable[x + 1], y] := idFree;
         gCollision[gColTable[x + 2], y] := idFree;
@@ -82,7 +82,7 @@ begin
         gCollision[gColTable[x + 1], gColTable[y + 3]] := id;
         gCollision[gColTable[x + 2], gColTable[y + 3]] := id;
       end;
-    8: begin  { right: free the left column x, fill the column x+3 }
+    dirRight: begin  { right: free the left column x, fill the column x+3 }
         gCollision[x, y] := idFree;
         gCollision[x, gColTable[y + 1]] := idFree;
         gCollision[x, gColTable[y + 2]] := idFree;
@@ -90,7 +90,7 @@ begin
         gCollision[gColTable[x + 3], gColTable[y + 1]] := id;
         gCollision[gColTable[x + 3], gColTable[y + 2]] := id;
       end;
-    2: begin  { left: free the right column x+2, fill the column x-1 }
+    dirLeft: begin  { left: free the right column x+2, fill the column x-1 }
         gCollision[gColTable[x + 2], y] := idFree;
         gCollision[gColTable[x + 2], gColTable[y + 1]] := idFree;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
@@ -100,7 +100,7 @@ begin
       end;
     { up and right: free the bottom row and left column, fill the row above and the column to the
       right }
-    9: begin
+    dirUpRight: begin
         gCollision[gColTable[x + 1], gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
         gCollision[x, y] := idFree;
@@ -114,7 +114,7 @@ begin
       end;
     { up and left: free the bottom row and right column, fill the row above and the column to the
       left }
-    3: begin
+    dirUpLeft: begin
         gCollision[x, gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 1], gColTable[y + 2]] := idFree;
         gCollision[gColTable[x + 2], gColTable[y + 2]] := idFree;
@@ -128,7 +128,7 @@ begin
       end;
     { down and left: free the top row and right column, fill the row below and the column to the
       left }
-    6: begin
+    dirDownLeft: begin
         gCollision[x, y] := idFree;
         gCollision[gColTable[x + 1], y] := idFree;
         gCollision[gColTable[x + 2], y] := idFree;
@@ -142,7 +142,7 @@ begin
       end;
     { down and right: free the top row and left column, fill the row below and the column to the
       right }
-    12: begin
+    dirDownRight: begin
         gCollision[x, y] := idFree;
         gCollision[gColTable[x + 1], y] := idFree;
         gCollision[gColTable[x + 2], y] := idFree;
@@ -353,7 +353,7 @@ begin
         mStrength := strength;
         if kind = mtDeath then mStrength := 200;           { Death }
         SetPt(mPos, x, y);
-        mDir := 4;
+        mDir := dirDown;
         mAction := maWalking;
         mStamp := gFrameCount;
       end;

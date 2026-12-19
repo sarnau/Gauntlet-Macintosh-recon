@@ -133,7 +133,7 @@ begin
     v := gMousePt.v * 7 div 512 + gPlayers[2].y - 3;
   end;
   SetPt(gMousePt, h, v);
-  DRAWSPRI(h, v, gPointerPic[0], gPointerShd[0]);
+  DRAWSPRI(h, v, gPointerPic[dirNone], gPointerShd[dirNone]);
 end;
 
 { $0532 JT[67] 196 bytes, frame 8; B&W CODE 6 $05A0 JT[72] DRAWSCRE similar 0.93 }

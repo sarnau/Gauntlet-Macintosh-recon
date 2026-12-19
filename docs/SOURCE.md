@@ -220,8 +220,9 @@ a partly visible row and column are covered. `gScroll` (units) is the top left c
 view; it runs 0..95. `ScrollToPlayers` always keeps `v` in 0..57 (`LoadLevel` always sets
 `gTopWall`), and keeps `h` in 0..57 too when `gLeftWall` says the map does not wrap sideways.
 
-**Directions** are 4‑bit masks: 1 up, 2 left, 4 down, 8 right; the eight used are 1, 2, 3, 4, 6,
-8, 9, 12. Direction tables are indexed by the mask: `g_DirVectors` (the unit step), `gDirProbes`
+**Directions** are 4‑bit masks: 1 `dirUp`, 2 `dirLeft`, 4 `dirDown`, 8 `dirRight`, and the diagonals 3 `dirUpLeft`,
+6 `dirDownLeft`, 9 `dirUpRight`, 12 `dirDownRight`; 0 is `dirNone`. `and` with 5 `dirVertical` or 10 `dirHorizontal`
+keeps one axis of a diagonal. Direction tables are indexed by the mask: `g_DirVectors` (the unit step), `gDirProbes`
 (three units to probe ahead of a 3×3‑unit actor), `g_DirRotations[dir, k]` (dir turned by k×90° anticlockwise for k = 0..3; entries 4..7 are 0),
 `gNextDir` (the next of the eight directions turning anticlockwise, up → up-left → left → … ; used to search around a cell and to spin a player in an exit). Sprite frames are stored
 for those eight masks in the order 1, 2, 3, 4, 6, 8, 9, 12.
@@ -277,6 +278,8 @@ the plain numbers.
 
 | Field | Constants |
 |---|---|
+| `pClass` | 0 `clElf`, 1 `clValkyrie`, 2 `clWarrior`, 3 `clWizard`, 4 `clNobody` (no second player) |
+| `pDir`, `mDir`, `sDir` | the `dir…` names under *Directions* above. For a rock or a hit spark `sDir` is a picture number instead, so the source keeps those as plain numbers |
 | `pState` | 0 `psOut`, 1 `psWalking`, 2 `psFiring`, 3 `psMelee`, 4 `psLeaving` |
 | `mType` | 0 `mtNone`, 1 `mtGhost`, 2 `mtGrunt`, 3 `mtSorcerer`, 4 `mtLobber`, 5 `mtDemon`, 6 `mtDeath` |
 | `mAction` | 1 `maWalking`, 2 `maSpecial`, 3 `maMelee` |

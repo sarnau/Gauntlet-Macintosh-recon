@@ -418,7 +418,7 @@ begin
           end;
           1: if boolean(gTwoPlayers) then begin
             gTwoPlayers := 0;
-            gPlayers[2].pClass := 4;
+            gPlayers[2].pClass := clNobody;
             gPlayers[2].pState := psOut;
             changed := true;
           end;
@@ -427,14 +427,14 @@ begin
             gTwoPlayers := 1;
             gPlayers[2].pClass := (gPlayers[1].pClass + 1) mod 4;
           end;
-          3: if gPlayers[2].pClass = 0 then SysBeep(1) else gPlayers[1].pClass := 0;
-          4: if gPlayers[2].pClass = 1 then SysBeep(1) else gPlayers[1].pClass := 1;
-          5: if gPlayers[2].pClass = 2 then SysBeep(1) else gPlayers[1].pClass := 2;
-          6: if gPlayers[2].pClass = 3 then SysBeep(1) else gPlayers[1].pClass := 3;
-          7: if gPlayers[1].pClass = 0 then SysBeep(1) else gPlayers[2].pClass := 0;
-          8: if gPlayers[1].pClass = 1 then SysBeep(1) else gPlayers[2].pClass := 1;
-          9: if gPlayers[1].pClass = 2 then SysBeep(1) else gPlayers[2].pClass := 2;
-          10: if gPlayers[1].pClass = 3 then SysBeep(1) else gPlayers[2].pClass := 3;
+          3: if gPlayers[2].pClass = clElf then SysBeep(1) else gPlayers[1].pClass := clElf;
+          4: if gPlayers[2].pClass = clValkyrie then SysBeep(1) else gPlayers[1].pClass := clValkyrie;
+          5: if gPlayers[2].pClass = clWarrior then SysBeep(1) else gPlayers[1].pClass := clWarrior;
+          6: if gPlayers[2].pClass = clWizard then SysBeep(1) else gPlayers[1].pClass := clWizard;
+          7: if gPlayers[1].pClass = clElf then SysBeep(1) else gPlayers[2].pClass := clElf;
+          8: if gPlayers[1].pClass = clValkyrie then SysBeep(1) else gPlayers[2].pClass := clValkyrie;
+          9: if gPlayers[1].pClass = clWarrior then SysBeep(1) else gPlayers[2].pClass := clWarrior;
+          10: if gPlayers[1].pClass = clWizard then SysBeep(1) else gPlayers[2].pClass := clWizard;
         end;
         if (choice in [3..6]) and (gPlayers[1].pState <> psOut)
           or (choice in [7..10]) and (gPlayers[2].pState <> psOut) then changed := true;
@@ -481,25 +481,25 @@ begin
   end;
   LoadPlayerClass(player, gPlayers[player].pClass);
   case gPlayers[player].pClass of
-    0: { Elf }
+    clElf: { Elf }
       StuffHex(@gPlayers[player],
         '00' + '01' + '00' + '01' + '00' + '00' + '00' + '00' + '00' + '00' +
         '0001' + '0003' + '0004' + '0001' + '0001' + '000A' +
         '0000' + '0000' + '0000' + '0000' +
         '000007D0' + '00000000');
-    1: { Valkyrie }
+    clValkyrie: { Valkyrie }
       StuffHex(@gPlayers[player],
         '01' + '01' + '00' + '01' + '00' + '00' + '00' + '00' + '00' + '00' +
         '0003' + '0002' + '0003' + '0001' + '0001' + '000A' +
         '0000' + '0000' + '0000' + '0000' +
         '000007D0' + '00000000');
-    2: { Warrior }
+    clWarrior: { Warrior }
       StuffHex(@gPlayers[player],
         '02' + '01' + '00' + '01' + '00' + '00' + '00' + '00' + '00' + '00' +
         '0002' + '0001' + '0003' + '0002' + '0001' + '000A' +
         '0000' + '0000' + '0000' + '0000' +
         '000007D0' + '00000000');
-    3: { Wizard }
+    clWizard: { Wizard }
       StuffHex(@gPlayers[player],
         '03' + '01' + '00' + '01' + '00' + '00' + '00' + '00' + '00' + '00' +
         '0000' + '0004' + '0003' + '0001' + '0001' + '000A' +
@@ -571,10 +571,10 @@ var dir: SignedByte;
 begin
   x := gPlayers[3 - player].x;
   y := gPlayers[3 - player].y;
-  dir := 3;
+  dir := dirUpLeft;
   repeat
     dir := gNextDir[dir];
-  until (dir = 3) or CollisionSpotFree(gColTable[g_DirVectors[dir].h * 3 + x],
+  until (dir = dirUpLeft) or CollisionSpotFree(gColTable[g_DirVectors[dir].h * 3 + x],
                                gColTable[g_DirVectors[dir].v * 3 + y]);
   x := gColTable[g_DirVectors[dir].h * 3 + x];
   y := gColTable[g_DirVectors[dir].v * 3 + y];

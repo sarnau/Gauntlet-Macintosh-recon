@@ -156,6 +156,24 @@ const
   tileLastTransporter = 62;
   tileDigits = 63;      { only in g_TilePtrByCell: the digits and symbols of the panel }
   tileSymbols = 64;
+  { pClass: character classes }
+  clElf = 0;
+  clValkyrie = 1;
+  clWarrior = 2;
+  clWizard = 3;
+  clNobody = 4;         { no second player }
+  { directions, bit masks: dir, pDir, mDir, sDir (for rocks and hit sparks sDir is a picture number) }
+  dirNone = 0;
+  dirUp = 1;
+  dirLeft = 2;
+  dirUpLeft = 3;
+  dirDown = 4;
+  dirDownLeft = 6;
+  dirRight = 8;
+  dirUpRight = 9;
+  dirDownRight = 12;
+  dirVertical = 5;      { dirUp + dirDown: and with it drops the sideways part }
+  dirHorizontal = 10;   { dirLeft + dirRight }
 
 type
   SpriteSet = array[0..12, 0..6] of longint;  { [direction mask, animation frame] -> address; 364 bytes }

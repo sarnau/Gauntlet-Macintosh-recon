@@ -194,54 +194,54 @@ begin
     down, 8 right. A later key wins }
   case scheme of
     ctlLeftKeys: begin  { left of the keyboard: Q W E / A D / Z X C, fire S or space }
-         if BitTst(@keys[0], 1) then dir := 6;
-         if BitTst(@keys[0], 0) then dir := 4;
-         if BitTst(@keys[1], 7) then dir := 12;
-         if BitTst(@keys[0], 7) then dir := 2;
-         if BitTst(@keys[0], 5) then dir := 8;
-         if BitTst(@keys[1], 3) then dir := 3;
-         if BitTst(@keys[1], 2) then dir := 1;
-         if BitTst(@keys[1], 1) then dir := 9;
+         if BitTst(@keys[0], 1) then dir := dirDownLeft;
+         if BitTst(@keys[0], 0) then dir := dirDown;
+         if BitTst(@keys[1], 7) then dir := dirDownRight;
+         if BitTst(@keys[0], 7) then dir := dirLeft;
+         if BitTst(@keys[0], 5) then dir := dirRight;
+         if BitTst(@keys[1], 3) then dir := dirUpLeft;
+         if BitTst(@keys[1], 2) then dir := dirUp;
+         if BitTst(@keys[1], 1) then dir := dirUpRight;
          fire := BitTst(@keys[0], 6) or BitTst(@keys[6], 6);
        end;
     ctlRightKeys: begin  { right of the keyboard: U I O / J L / M , ., fire K or ; }
-         if BitTst(@keys[5], 1) then dir := 6;
-         if BitTst(@keys[5], 4) then dir := 4;
-         if BitTst(@keys[5], 0) then dir := 12;
-         if BitTst(@keys[4], 1) then dir := 2;
-         if BitTst(@keys[4], 2) then dir := 8;
-         if BitTst(@keys[4], 7) then dir := 3;
-         if BitTst(@keys[4], 5) then dir := 1;
-         if BitTst(@keys[3], 0) then dir := 9;
+         if BitTst(@keys[5], 1) then dir := dirDownLeft;
+         if BitTst(@keys[5], 4) then dir := dirDown;
+         if BitTst(@keys[5], 0) then dir := dirDownRight;
+         if BitTst(@keys[4], 1) then dir := dirLeft;
+         if BitTst(@keys[4], 2) then dir := dirRight;
+         if BitTst(@keys[4], 7) then dir := dirUpLeft;
+         if BitTst(@keys[4], 5) then dir := dirUp;
+         if BitTst(@keys[3], 0) then dir := dirUpRight;
          fire := BitTst(@keys[5], 7) or BitTst(@keys[5], 6);
        end;
     ctlKeypad: begin  { numeric keypad: 7 8 9 / 4 6 / 1 2 3, fire 5 or 0 }
-         if BitTst(@keys[10], 4) then dir := 6;
-         if BitTst(@keys[10], 3) then dir := 4;
-         if BitTst(@keys[10], 2) then dir := 12;
-         if BitTst(@keys[10], 1) then dir := 2;
-         if BitTst(@keys[11], 7) then dir := 8;
-         if BitTst(@keys[11], 6) then dir := 3;
-         if BitTst(@keys[11], 4) then dir := 1;
-         if BitTst(@keys[11], 3) then dir := 9;
+         if BitTst(@keys[10], 4) then dir := dirDownLeft;
+         if BitTst(@keys[10], 3) then dir := dirDown;
+         if BitTst(@keys[10], 2) then dir := dirDownRight;
+         if BitTst(@keys[10], 1) then dir := dirLeft;
+         if BitTst(@keys[11], 7) then dir := dirRight;
+         if BitTst(@keys[11], 6) then dir := dirUpLeft;
+         if BitTst(@keys[11], 4) then dir := dirUp;
+         if BitTst(@keys[11], 3) then dir := dirUpRight;
          fire := BitTst(@keys[10], 0) or BitTst(@keys[10], 5);
        end;
     ctlMouse: begin  { mouse: walk towards the pointer, fire with the button }
-         dir := 0;
+         dir := dirNone;
          { pointer minus player in units, wrapped: 2..47 is right of or below the player, 48..94
            left of or above; within 1 unit no move }
          dx := gColTable[gMousePt.h - gScroll.h] - gColTable[gPlayers[player].x - gScroll.h];
          dy := gColTable[gMousePt.v - gScroll.v] - gColTable[gPlayers[player].y - gScroll.v];
          { go sideways unless the pointer is more than three times as far up or down }
          case gColTable[dx] of
-           2..47: if abs(dx * 3) > abs(dy) then dir := ord(dir) or 8;
-           48..94: if abs(dx * 3) > abs(dy) then dir := ord(dir) or 2;
+           2..47: if abs(dx * 3) > abs(dy) then dir := ord(dir) or dirRight;
+           48..94: if abs(dx * 3) > abs(dy) then dir := ord(dir) or dirLeft;
          end;
          { go up or down unless the pointer is more than three times as far sideways; both give a
            diagonal }
          case gColTable[dy] of
-           2..47: if abs(dx) < dy * 3 then dir := ord(dir) or 4;
-           48..94: if abs(dx) < abs(dy * 3) then dir := ord(dir) or 1;
+           2..47: if abs(dx) < dy * 3 then dir := ord(dir) or dirDown;
+           48..94: if abs(dx) < abs(dy * 3) then dir := ord(dir) or dirUp;
          end;
          if Button then fire := true;
        end;
@@ -394,7 +394,7 @@ begin
   { start at a random one of the eight directions }
   repeat
     start := Random and 15;
-  until start in [1, 2, 3, 4, 6, 8, 9, 12];
+  until start in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight];
   { walk around the target transporter's eight neighbours for the first floor cell that is on
     screen }
   dir := start;
@@ -446,7 +446,7 @@ begin
         if gMap[cx, cy] = tileExit8 then gNextLevel := 8;   { Exit 8 }
         pState := psLeaving;
         pFrame := 3;
-        pDir := 9;
+        pDir := dirUpRight;
         PlaceCollisionObject(x, y, idFree);
         SetPt(pPos, g_CellToPixel[cx], g_CellToPixel[cy]);
         PlaceCollisionObject(x, y, player + idPlayer0);
@@ -467,11 +467,11 @@ begin
       psLeaving: case pFrame of   { going down an exit: spin }
            3: begin
                 pDir := gNextDir[pDir];
-                if pDir = 9 then pFrame := 6;
+                if pDir = dirUpRight then pFrame := 6;
               end;
            6: begin
                 pDir := gNextDir[pDir];
-                if pDir = 12 then begin
+                if pDir = dirDownRight then begin
                   PlaceCollisionObject(x, y, idSpecial);
                   if player = 1 then begin
                     gP1InPlay := false;
@@ -515,7 +515,7 @@ begin
            PlaySound(player + sndWeapon0);
            pFrame := 1;
            pState := psWalking;
-           MoveActor(x, y, 0, player + idPlayer0);
+           MoveActor(x, y, dirNone, player + idPlayer0);
            gShots[player].sKind := pClass + skElf;
            SetPt(gShots[player].sPos, gColTable[x + g_DirVectors[pDir].h * 2],
                  gColTable[y + g_DirVectors[pDir].v * 2]);
@@ -523,25 +523,25 @@ begin
            gShots[player].sStep := 0;
          end;
       psWalking: if fire then begin
-           if dir <> 0 then pDir := dir;
+           if dir <> dirNone then pDir := dir;
            if gShots[player].sKind = skNone then begin
              pState := psFiring;
              pFrame := 4;
-             MoveActor(x, y, 0, player + idPlayer0);
+             MoveActor(x, y, dirNone, player + idPlayer0);
            end
-           else MoveActor(x, y, 0, player + idPlayer0);
+           else MoveActor(x, y, dirNone, player + idPlayer0);
          end
-         else if dir = 0 then MoveActor(x, y, 0, player + idPlayer0)
+         else if dir = dirNone then MoveActor(x, y, dirNone, player + idPlayer0)
          else if IsOnScreen(x + gDirProbes[dir, 2].dx, y + gDirProbes[dir, 2].dy) then begin
            pDir := dir;
            pFrame := (pFrame + 1) mod 4;
-           if dir in [9, 3, 12, 6] then begin   { diagonal: drop a blocked axis }
+           if dir in [dirUpRight, dirUpLeft, dirDownRight, dirDownLeft] then begin   { diagonal: drop a blocked axis }
              if gCollision[gColTable[x + gDirProbes[dir, 1].dx],
                            gColTable[y + gDirProbes[dir, 1].dy]] in [idWall, idBreakable] then
-               dir := ord(dir) and 5;
+               dir := ord(dir) and dirVertical;
              if gCollision[gColTable[x + gDirProbes[dir, 3].dx],
                            gColTable[y + gDirProbes[dir, 3].dy]] in [idWall, idBreakable] then
-               dir := ord(dir) and 10;
+               dir := ord(dir) and dirHorizontal;
            end;
            for k := 1 to 3 do begin
              ux := gColTable[x + gDirProbes[dir, k].dx];
@@ -559,7 +559,7 @@ begin
                    else pState := psMelee;
                    exit;
                  end;
-               idFirstGen..idLastGen: if pClass in [1, 2] then begin
+               idFirstGen..idLastGen: if pClass in [clValkyrie, clWarrior] then begin
                      pState := psMelee;
                      exit;
                    end
@@ -593,9 +593,9 @@ var dir1, dir2: SignedByte;
     spare1, spare2: longint;
     keys: KeyMap;
 begin
-  dir1 := 0;
+  dir1 := dirNone;
   fire1 := false;
-  dir2 := 0;
+  dir2 := dirNone;
   fire2 := false;
   GetKeys(keys);
   if magic1 = true then magic1 := false

@@ -105,39 +105,39 @@ begin
   refNum := OpenResFile('M2Gauntlet.maps');
   { the hero's pictures for the class: 0 elf, 1 valkyrie, 2 warrior, 3 wizard }
   case cls of
-    0: h := GetNamedResource('maps', 'ElfPicMaps');
-    1: h := GetNamedResource('maps', 'ValPicMaps');
-    2: h := GetNamedResource('maps', 'WarPicMaps');
-    3: h := GetNamedResource('maps', 'WizPicMaps');
+    clElf: h := GetNamedResource('maps', 'ElfPicMaps');
+    clValkyrie: h := GetNamedResource('maps', 'ValPicMaps');
+    clWarrior: h := GetNamedResource('maps', 'WarPicMaps');
+    clWizard: h := GetNamedResource('maps', 'WizPicMaps');
   end;
   HLock(h);
   { 32 frames at 16x16, doubled to 32x32; Color sprites have no separate mask }
-  ExpandSprites(h, gHeroPic[player][1, 0], 32);
+  ExpandSprites(h, gHeroPic[player][dirUp, 0], 32);
   ReleaseResource(h);
   CloseResFile(refNum);
   { the class sounds: slot 15 + player is the shot, 3 * player + 15..17 the two hurt cries and the
     class name }
   refNum := OpenResFile('Gauntlet.snds');
   case cls of
-    0: begin
+    clElf: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'arrow');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Eooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Eow');
          LoadSoundSlot(player * 3 + sndClass0, 150, 'Elf');
        end;
-    1: begin
+    clValkyrie: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'sword');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Vooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Vow');
          LoadSoundSlot(player * 3 + sndClass0, 150, 'Valkyrie');
        end;
-    2: begin
+    clWarrior: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'axe');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Wooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Wow');
          LoadSoundSlot(player * 3 + sndClass0, 150, 'Warrior');
        end;
-    3: begin
+    clWizard: begin
          LoadSoundSlot(player + sndWeapon0, 20, 'fireball');
          LoadSoundSlot(player * 3 + sndHurtA0, 50, 'Zooh');
          LoadSoundSlot(player * 3 + sndHurtB0, 50, 'Zow');
@@ -304,14 +304,14 @@ var unused: longint;
 begin
   g_TilePtrByCell[tileSymbols] := ord(NewPtr(1280));   { SymbolMaps }
   g_TilePtrByCell[tileDigits] := ord(NewPtr(1280));   { NumberMaps }
-  gPointerPic[0] := ord(NewPtr(4608));
+  gPointerPic[dirNone] := ord(NewPtr(4608));
   g_TilePtrByCell[tileFloor] := ord(NewPtr(11808));   { MazeMaps: 41 tiles }
   g_TilePtrByCell[tileExit] := ord(NewPtr(1728));   { 6 more tiles }
   for player := 1 to 2 do
-    gHeroPic[player][1, 0] := ord(NewPtr(16384));
-  gShotPic[1, 1] := ord(NewPtr(28672));
+    gHeroPic[player][dirUp, 0] := ord(NewPtr(16384));
+  gShotPic[skElf, dirUp] := ord(NewPtr(28672));
   for kind := 1 to 6 do
-    gMonPic[kind][1, 0] := ord(NewPtr(12288));
+    gMonPic[kind][dirUp, 0] := ord(NewPtr(12288));
   gObjPic[1] := ord(NewPtr(11264));
   if MemError <> 0 then begin
     SysBeep(1);
@@ -334,31 +334,31 @@ begin
     gObjPic[obj] := ((obj - 23) mod 3) * 512 + gObjPic[20];
     gObjShd[obj] := ((obj - 23) mod 3) * 512 + gObjShd[20];
   end;
-  addr := gShotPic[1, 1];
+  addr := gShotPic[skElf, dirUp];
   for shot := 1 to 7 do
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gShotPic[shot, dir] := addr;
         addr := addr + 512;
       end;
-  addr := gShotShd[1, 1];
+  addr := gShotShd[skElf, dirUp];
   for shot := 1 to 7 do
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gShotShd[shot, dir] := addr;
         addr := addr + 512;
       end;
-  addr := gPointerPic[0];
-  for dir := 0 to 12 do
-    if dir in [0, 1, 2, 3, 4, 6, 8, 9, 12] then begin
+  addr := gPointerPic[dirNone];
+  for dir := dirNone to dirDownRight do
+    if dir in [dirNone, dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
       gPointerPic[dir] := addr;
       addr := addr + 512;
     end;
   { heroes: walk cycle f0 f1 f2 f1, f3 going down an exit (ANALYSIS.md) }
   for player := 1 to 2 do begin
-    addr := gHeroPic[player][1, 0];
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    addr := gHeroPic[player][dirUp, 0];
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gHeroPic[player][dir, 0] := addr;
         gHeroPic[player][dir, 1] := gHeroPic[player][dir, 0] + 4096;
         gHeroPic[player][dir, 2] := gHeroPic[player][dir, 1] + 4096;
@@ -370,9 +370,9 @@ begin
       end;
   end;
   for kind := 1 to 6 do begin
-    addr := gMonPic[kind][1, 0];
-    for dir := 1 to 12 do
-      if dir in [1, 2, 3, 4, 6, 8, 9, 12] then begin
+    addr := gMonPic[kind][dirUp, 0];
+    for dir := dirUp to dirDownRight do
+      if dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight] then begin
         gMonPic[kind][dir, 0] := addr;
         gMonPic[kind][dir, 1] := gMonPic[kind][dir, 0] + 4096;
         gMonPic[kind][dir, 2] := gMonPic[kind][dir, 1] + 4096;
@@ -406,12 +406,12 @@ begin
   ReleaseResource(h);
   h := GetNamedResource('maps', 'ShotPicMaps');
   HLock(h);
-  ExpandSprites(h, gShotPic[1, 1], 56);
+  ExpandSprites(h, gShotPic[skElf, dirUp], 56);
   ReleaseResource(h);
   { the mouse pointer images, copied as they are }
   h := GetNamedResource('maps', 'PointerMaps');
   HLock(h);
-  BlockMove(h^, Ptr(gPointerPic[0]), 4608);
+  BlockMove(h^, Ptr(gPointerPic[dirNone]), 4608);
   ReleaseResource(h);
   { the status-panel symbols and the digits, copied as they are }
   h := GetNamedResource('maps', 'SymbolMaps');
@@ -425,27 +425,27 @@ begin
   { the monsters, 24 frames each: gMonPic 1 ghost, 2 grunt, 3 sorcerer, 4 lobber, 5 demon, 6 Death }
   h := GetNamedResource('maps', 'GhostPicMaps');
   HLock(h);
-  ExpandSprites(h, gMonPic[1][1, 0], 24);
+  ExpandSprites(h, gMonPic[mtGhost][dirUp, 0], 24);
   ReleaseResource(h);
   h := GetNamedResource('maps', 'GruntPicMaps');
   HLock(h);
-  ExpandSprites(h, gMonPic[2][1, 0], 24);
+  ExpandSprites(h, gMonPic[mtGrunt][dirUp, 0], 24);
   ReleaseResource(h);
   h := GetNamedResource('maps', 'DeathPicMaps');
   HLock(h);
-  ExpandSprites(h, gMonPic[6][1, 0], 24);
+  ExpandSprites(h, gMonPic[mtDeath][dirUp, 0], 24);
   ReleaseResource(h);
   h := GetNamedResource('maps', 'DemonPicMaps');
   HLock(h);
-  ExpandSprites(h, gMonPic[5][1, 0], 24);
+  ExpandSprites(h, gMonPic[mtDemon][dirUp, 0], 24);
   ReleaseResource(h);
   h := GetNamedResource('maps', 'LobbrPicMaps');
   HLock(h);
-  ExpandSprites(h, gMonPic[4][1, 0], 24);
+  ExpandSprites(h, gMonPic[mtLobber][dirUp, 0], 24);
   ReleaseResource(h);
   h := GetNamedResource('maps', 'SorcrPicMaps');
   HLock(h);
-  ExpandSprites(h, gMonPic[3][1, 0], 24);
+  ExpandSprites(h, gMonPic[mtSorcerer][dirUp, 0], 24);
   ReleaseResource(h);
   CloseResFile(refNum);
 end;
@@ -779,8 +779,8 @@ begin
   SetScreenColors;
   gState := stMenu;
   gTwoPlayers := 0;
-  gPlayers[1].pClass := 0;
-  gPlayers[2].pClass := 4;
+  gPlayers[1].pClass := clElf;
+  gPlayers[2].pClass := clNobody;
   gP1Controls := ctlMouse;
   gP2Controls := ctlNone;
   gPlayers[1].pState := psOut;

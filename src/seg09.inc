@@ -465,10 +465,10 @@ begin
     with gPlayers[2] do
       if gPlayers[1].pState <> psOut then begin
         { player 2 goes on the first free neighbour of the start cell }
-        dir := 3;
+        dir := dirUpLeft;
         repeat
           dir := gNextDir[dir];
-        until (dir = 3) or IsArea2x2Free(g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
+        until (dir = dirUpLeft) or IsArea2x2Free(g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
                                          g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
         SetPt(pPos, g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
               g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
@@ -515,10 +515,10 @@ begin
       if gPlayers[1].pState <> psOut then begin
         { try the eight neighbours in gNextDir order; if none is free, dir ends back at 3 (up and
           left) }
-        dir := 3;
+        dir := dirUpLeft;
         repeat
           dir := gNextDir[dir];
-        until (dir = 3) or IsArea2x2Free(g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
+        until (dir = dirUpLeft) or IsArea2x2Free(g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
                                          g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);
         SetPt(pPos, g_CellToPixel[(gStartCell.h + g_DirVectors[dir].h) and 31],
               g_CellToPixel[(gStartCell.v + g_DirVectors[dir].v) and 31]);

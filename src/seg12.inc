@@ -75,7 +75,7 @@ var
 begin
   repeat
     dir := Random and 15;
-  until dir in [1, 2, 3, 4, 6, 8, 9, 12];
+  until dir in [dirUp, dirLeft, dirUpLeft, dirDown, dirDownLeft, dirRight, dirUpRight, dirDownRight];
   gen := kind - idFirstGen + 3;
   if IsArea2x2Free(g_CellToPixel[(x + g_DirVectors[dir].h) and 31],
                    g_CellToPixel[(y + g_DirVectors[dir].v) and 31]) then
@@ -433,14 +433,14 @@ begin
       if gPlayers[1].pState <> psOut then begin
         gPlayers[1].pState := psWalking;
         gPlayers[1].pFrame := 1;
-        gPlayers[1].pDir := 4;
+        gPlayers[1].pDir := dirDown;
         gP1InPlay := true;
         if g_P1InvisTimer = -1 then g_P1InvisTimer := 0;
       end;
       if gPlayers[2].pState <> psOut then begin
         gPlayers[2].pState := psWalking;
         gPlayers[2].pFrame := 1;
-        gPlayers[2].pDir := 4;
+        gPlayers[2].pDir := dirDown;
         gP2InPlay := true;
         if g_P2InvisTimer = -1 then g_P2InvisTimer := 0;
       end;

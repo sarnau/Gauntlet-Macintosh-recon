@@ -138,7 +138,7 @@ begin
     v := gMousePt.v * 7 div 342 + gPlayers[2].y - 3;
   end;
   SetPt(gMousePt, h, v);
-  DRAWSPRI(h, v, gPointerPic[0], gPointerShd[0]);
+  DRAWSPRI(h, v, gPointerPic[dirNone], gPointerShd[dirNone]);
 end;
 
 { $0584 JT[71] 32 bytes, frame 0, MacsBug HIDEPOIN }
