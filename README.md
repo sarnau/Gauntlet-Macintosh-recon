@@ -11,6 +11,9 @@ original disk's. How this is checked is described under [Proof](#proof).
 - **[ANALYSIS.md](ANALYSIS.md):** the analysis. It covers the media, program structure, compiler,
   graphics, level format, monster AI, scoring and items, sound, the save format, bugs, and the
   source recreation.
+- **[ARCHITECTURE.md](ARCHITECTURE.md):** how the game is designed and works as a whole: segments and
+  layers, the state machine, the world model, one frame step by step, rendering, actors, levels, sound,
+  saved games, memory, the Color port, and what its design does well and badly.
 - **[docs/TURBO_RULES.md](docs/TURBO_RULES.md):** how Turbo Pascal 1.1 lays out code. The
   recreation depends on these rules, and each is backed by an experiment in
   `research/turbo_experiments/`.

@@ -12,9 +12,11 @@ The source is two Applesauce A2R flux captures, imaged by 4am on 2020‑01‑09.
 - **Format:** standard Mac GCR, format byte `$22` (double‑sided, 2:1 interleave), 12→8 sectors per track by speed zone.
 - **No copy protection.** All 1600 sectors per disk decode with valid checksums. The flux shows no non‑standard tracks, and the code has no key‑disk, serial or manual check.
 - **Identical on both disks:** `Level Data` is byte‑identical, and `Gauntlet.snds` has identical resources; its two copies differ only in 121 bytes of leftover memory in the fork header and map handles, and in the Finder metadata.
-- **Credits:** the `IRON` signature resources read "Gauntlet ©1985, 1989 Tengen" (B&W) and "Atari™ Gauntlet ©1989, 1986 Tengen" (Color). `SIZE` asks for 640 KB.
+- **Credits:** the `IRON` signature resources read "Gauntlet ©1985, 1989 Tengen" (B&W) and "Atari™ Gauntlet ©1989, 1986 Tengen" (Color). `SIZE` asks for 675,840 bytes (660 KB).
 
 ## 2. Program structure
+
+How the parts work together (layers, states, the world model, one frame, rendering, memory) is described in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 The main logic is compiled Pascal (A6 stack frames, no symbols). Graphics routines are hand‑written 68000 assembly with old‑style MacsBug names.
 
